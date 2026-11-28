@@ -1076,4 +1076,81 @@ function M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)
 end
 
 
+
+-- EEex v1.1.7 ALREADY implements QueueResponseStringOnAIBase() using
+-- CAIScriptFile:ParseResponseString() + CGameAIBase:virtual_InsertAction().
+-- DO NOT call that API here. It appends to the queue and cannot establish
+-- manual/EPS ownership, actor identity or whether an attack round has ended.
+-- The instant EEex executor is explicitly forbidden for weapon actions.
+-- Build a quarantined, one-action SCRIPT STRING only, with NO actor-name
+-- guards / per-party-slot BAF and NO native code execution.
+function M.composeUniversalQueuedActionCandidate(review)
+ if type(review)~='table' or
+    review.schema~=M.schema or
+    review.status~='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH' or
+    review.readOnly~=true or review.sourceOnly~=true or
+    review.executable~=false or review.dispatchAuthorized~=false or
+    review.inventoryMoveAuthorized~=false or review.ordersSent~=0 or
+    review.engineActionCalls~=0 or
+    review.independentEngineEvidenceAuthenticated~=false or
+    review.nativeR39FinalRecheckStillRequired~=true or
+    type(review.pendingWeaponChange)~='table' then
+  return result('HOLD_UNIVERSAL_QUEUE_RESPONSE_NOT_STAGED') end
+ local p=review.pendingWeaponChange
+ if not integer(p.actorId,1,2147483647) or
+    not integer(p.targetActorId,1,2147483647) or
+    p.actorId==p.targetActorId or
+    p.actorId~=review.actorId or
+    p.targetActorId~=review.targetActorId or
+    p.snapshotId~=review.modelSnapshotId or
+    type(p.snapshotId)~='string' or #p.snapshotId==0 or
+    not integer(p.tick,0,1e12) or
+    not integer(review.proposedRoundEpoch,0,1e12) or
+    p.modelOnly~=true or p.manualEpsOriginVerified~=false or
+    p.safeRoundBoundaryVerified~=false or
+    p.requireTypedNativeInstall~=true then
+  return result('HOLD_UNIVERSAL_QUEUE_ACTOR_TARGET_SESSION_MISMATCH') end
+ local slots={'SLOT_WEAPON0','SLOT_WEAPON1','SLOT_WEAPON2',
+              'SLOT_WEAPON3'}
+ local response,engineAction
+ if p.kind=='SELECT_ALREADY_EQUIPPED_QUICKSLOT' then
+  if not integer(p.targetSlot,0,3) or
+     p.sourceSlot~=nil or type(p.weaponIdOrResref)~='string' or
+     #p.weaponIdOrResref==0 then
+   return result('HOLD_UNIVERSAL_QUEUE_QUICKSLOT_INVALID') end
+  -- SelectWeaponAbility is already native-compiled in the project's R29
+  -- lineage. Only the whitelisted numeric slot is interpolated.
+  engineAction='SelectWeaponAbility'
+  response=engineAction..'('..slots[p.targetSlot+1]..',0)'
+ elseif p.kind=='EQUIP_BACKPACK_TO_EMPTY_QUICKSLOT' then
+  if not integer(p.sourceSlot,18,33) or
+     not integer(p.targetSlot,35,38) or
+     not ref(p.weaponIdOrResref) then
+   return result('HOLD_UNIVERSAL_QUEUE_BACKPACK_OR_RESREF_INVALID') end
+  -- XEquipItem acts by RESREF, not by raw source slot or item instance.
+  -- R39 FINAL verification MUST prove singleton + lawful destination.
+  -- "Myself" is resolved on the verified actor AIBase by the engine;
+  -- never encode a fixed character or InPartySlot number here.
+  engineAction='XEquipItem'
+  response=engineAction..'("'..p.weaponIdOrResref:upper()..
+           '",Myself,'..slots[p.targetSlot-34]..',EQUIP)'
+ else
+  return result('HOLD_UNIVERSAL_QUEUE_OPERATION_NOT_WHITELISTED') end
+ return result('SOURCE_ONLY_UNIVERSAL_QUEUED_RESPONSE_PREVIEW',{
+  responseStringPreview=response,engineActionName=engineAction,
+  expectedActorId=p.actorId,expectedTargetActorId=p.targetActorId,
+  expectedSnapshotId=p.snapshotId,expectedRoundEpoch=review.proposedRoundEpoch,
+  expectedSourceSlot=p.sourceSlot,expectedTargetSlot=p.targetSlot,
+  dynamicParserReference='EEex_Action_QueueResponseStringOnAIBase',
+  sourceAPI='Bubb13/EEex v1.1.7 EEex_Action.lua lines 56-77',
+  actorBinding='Myself_ON_EXACT_VERIFIED_AI_BASE_ONLY',
+  queuedNotInstant=true,nativeParserExecuted=false,
+  nativeApiAvailableInUserEETVerified=false,
+  nativeActorAndRoundOriginProven=false,
+  itemTransferSemanticsVerified=false,
+  requiresIndependentFinalNativeR39Proof=true,
+  actualGameActionsQueued=0})
+end
+
+
 return M
