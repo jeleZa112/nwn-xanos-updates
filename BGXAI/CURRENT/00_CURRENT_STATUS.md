@@ -1,5 +1,16 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 29.11.2026 — UNIVERSAL EEex RESPONSE ROUTE, CI 104×3 PASS
+
+**Новый конкретный код, без game DEPLOY:** существующий V4 дополнен `M.composeUniversalQueuedActionCandidate(review)`: потребляет проверенный источник `reviewPendingAtBoundary` и **только строит** whitelist строку `SelectWeaponAbility(SLOT_WEAPONn,0)` или `XEquipItem("RESREF",Myself,SLOT_WEAPONn,EQUIP)` для любого числового actorId. Не зависит от `*GCLERIC`, имени, фиксированного портрета или нового BAF. Вывод сохраняет `sourceOnly=true`, `dispatchAuthorized=false`, `ordersSent=0`, `nativeParserExecuted=false`; слот рюкзака 18..33 отличается от целевого quickslot 35..38, item ref строгий, подмена actor/target/slot отклоняется. **НЕ устанавливать/не исполнять предложенную строку**: настоящий native R39 final proof обязателен.
+
+**Подтверждённый upstream-кандидат на универсальный исполнитель:** `Bubb13/EEex v1.1.7 EEex_Action.lua` (строки 15–77): `EEex_Action_ParseResponseString` и `EEex_Action_QueueResponseStringOnAIBase` поддерживают компиляцию строки действия и постановку в очередь конкретного `CGameAIBase`. Это *source-level API*, не доказательство исполнимости именно в установленном EET и не доказательство безопасной границы. `EEex_Action_ExecuteResponseStringOnAIBaseInstantly` для такого оружия ЗАПРЕЩЁН; это не безопасный обход текущего раунда.
+
+**Evidence:** код [a07fd54](https://github.com/jeleZa112/nwn-xanos-updates/commit/a07fd54bf27453dfa2ecf095d2044d76129d060c), +8 тестов [44797fd](https://github.com/jeleZa112/nwn-xanos-updates/commit/44797fd5e5852a727a477c32e85cf1b66aea297b), GitHub Actions [46185687421](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46185687421): **104/104 PASS каждый** на Lua5.3/5.4/LuaJIT; статический denylist игровых вызовов PASS. `CODE/TEST=PASS; DEPLOY=NO; LIVE=NO`. В игре по-прежнему R49 #160 без подтверждённого переноса посоха. Исторические V6/R29, EPS, один updater без изменений.
+
+**ОСТАЛОСЬ P0:** нативно обоснованная оценка всех альтернативных предметов при текущих бафах и фактической цели + независимая аттестация user/EPS/round ownership и current-session actor binding; затем безопасное R39 recheck/typed guarded installation. Не выдавать `QueueResponseString` за самодостаточный разрешитель `XEquipItem`.
+
+
 **Срез:** 29.11.2026 · ветка `bg-eet-ai`. **Этот файл — короткая навигационная капсула, а НЕ самостоятельный новый план**. При любом расхождении проверять HEAD и оригинальные доказательства. Архивные инструкции о переустановке R38/R49 не исполнять.
 
 ## Сразу после открытия нового чата
@@ -7,7 +18,7 @@
 
 ## Доказано / не доказано
 - **LIVE:** в установленной EET подтверждались переключения Халида лук→меч с R29/V6 и пассивное R37; не повторять эти испытания. R49 — подтверждённая пользовательская установка **WeiDU #160**, но **STAF01 в игре не переместился**, пользователь подтвердил AI ON. R50 #161 **не установлен**; совет запускать menu187 отменён.
-- **CODE+TEST, НЕ GAME DEPLOY:** универсальный V3/V4 анализирует текущего персонажа, выбранную цель, экипированные слоты и рюкзак 18..33; формирует `pendingWeaponChange`, но `dispatchAuthorized=false`. В исходный V4 добавлен универсальный `reviewPendingAtBoundary` для actor+target, текущей атаки/очереди, EPS/manual, запрета повтора в раунде и условий переноса предмета. **GitHub Actions [46184569227](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46184569227): 96/96 source/mock PASS на Lua 5.3, 5.4, LuaJIT**. Код [cf18c8c](https://github.com/jeleZa112/nwn-xanos-updates/commit/cf18c8c6416ee82ec8aa6d845c5a3f3128409a1e), тесты [653fcc9](https://github.com/jeleZa112/nwn-xanos-updates/commit/653fcc901714619a7d1fa97b89ffedf6d2f23395).
+- **CODE+TEST, НЕ GAME DEPLOY:** универсальный V3/V4 анализирует текущего персонажа, выбранную цель, экипированные слоты и рюкзак 18..33; формирует `pendingWeaponChange`, но `dispatchAuthorized=false`. В исходный V4 добавлен универсальный `reviewPendingAtBoundary` для actor+target, текущей атаки/очереди, EPS/manual, запрета повтора в раунде и условий переноса предмета. **GitHub Actions [46185687421](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46185687421): 104/104 source/mock PASS на Lua 5.3, 5.4, LuaJIT** (ранее 96/96 в [46184569227](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46184569227)). Код [cf18c8c](https://github.com/jeleZa112/nwn-xanos-updates/commit/cf18c8c6416ee82ec8aa6d845c5a3f3128409a1e), тесты [653fcc9](https://github.com/jeleZa112/nwn-xanos-updates/commit/653fcc901714619a7d1fa97b89ffedf6d2f23395).
 - **НЕ ГОТОВО:** доказанные нативные *итоговые* APR/THAC0 и эффекты **альтернативного** оружия в текущем игровом сеансе; достоверная проверка вражеских иммунитетов, origin ручных/EPS приказов и окончания раунда; конечная повторная проверка в исполнительном R39. Автономная экипировка всей партии **не работает**.
 
 ## Карта ВСЕХ направлений BGXAI (не только оружие)
