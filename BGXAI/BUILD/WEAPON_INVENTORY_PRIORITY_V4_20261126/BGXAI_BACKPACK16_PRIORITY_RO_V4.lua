@@ -974,4 +974,106 @@ function M.planAutoBatchNativeAbility0(p)
 end
 
 
+-- Strict UNIVERSAL per-actor/per-target handoff review at a later observation.
+-- It is deliberately a SOURCE-ONLY contract, not a trustworthy engine
+-- attestation, a second observer, a dispatcher or an alternative stats reader.
+-- 0 queued actions alone NEVER proves the active six-second attack ended.
+-- Even mocked positive evidence only stages a final native R39 recheck.
+function M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)
+ if type(decision)~='table' or
+    (decision.status~='STAGE_DECISION_AWAIT_INDEPENDENT_MANUAL_EPS_ROUND_PROOF' and
+     decision.status~='DEFER_KNOWN_NONEMPTY_ACTION_QUEUE') or
+    decision.sourceOnly~=true or decision.readOnly~=true or
+    decision.dispatchAuthorized~=false or decision.executable~=false or
+    decision.inventoryMoveAuthorized~=false or
+    type(decision.pendingWeaponChange)~='table' or
+    type(r37)~='table' or
+    r37.schema~='BGXAI_R27_SINGLE_CALLBACK_SELECTED_RO_V1' or
+    r37.status~='CURRENT_SELECTED_SAME_CALLBACK_SOURCE_CANDIDATE' or
+    r37.sameLuaListenerInvocation~=true or r37.queueSnapshotStable~=true or
+    r37.dispatchAuthorized~=false or r37.ordersSent~=0 or
+    r37.actionOriginVerified~=false or r37.manualEpsQueueVerified~=false or
+    type(scene)~='table' then
+  return result('HOLD_BOUNDARY_SOURCE_CONTRACT_INCOMPLETE') end
+ local p=decision.pendingWeaponChange
+ if not integer(p.actorId,1,2147483647) or
+    not integer(p.targetActorId,1,2147483647) or
+    p.actorId==p.targetActorId or
+    p.actorId~=r37.actor or p.actorId~=scene.actorId or
+    p.targetActorId~=scene.targetActorId or
+    not integer(p.tick,0,1e12) or
+    p.tick~=scene.tick or p.snapshotId~=scene.snapshotId or
+    type(p.snapshotId)~='string' or #p.snapshotId==0 or
+    p.modelOnly~=true or p.manualEpsOriginVerified~=false or
+    p.safeRoundBoundaryVerified~=false or
+    p.requireTypedNativeInstall~=true or
+    type(p.weaponIdOrResref)~='string' or
+    #p.weaponIdOrResref==0 or #p.weaponIdOrResref>128 then
+  return result('HOLD_BOUNDARY_ACTOR_TARGET_OR_DECISION_DRIFT') end
+ if p.kind=='SELECT_ALREADY_EQUIPPED_QUICKSLOT' then
+  if not integer(p.targetSlot,0,3) or p.sourceSlot~=nil then
+   return result('HOLD_BOUNDARY_WEAPON_OPERATION_INVALID') end
+ elseif p.kind=='EQUIP_BACKPACK_TO_EMPTY_QUICKSLOT' then
+  if not integer(p.sourceSlot,18,33) or
+     not integer(p.targetSlot,35,38) or
+     not ref(p.weaponIdOrResref) then
+   return result('HOLD_BOUNDARY_WEAPON_OPERATION_INVALID') end
+ else
+  return result('HOLD_BOUNDARY_WEAPON_OPERATION_INVALID') end
+ if not integer(r37.queuedActionsRaw,0,512) or
+    not integer(r37.actionRaw,0,65535) then
+  return result('HOLD_BOUNDARY_ACTION_STATE_UNKNOWN') end
+ if r37.queuedActionsRaw>0 then
+  return result('DEFER_BOUNDARY_NONEMPTY_ENGINE_QUEUE',
+   {pendingWeaponChange=p,knownQueuedActions=r37.queuedActionsRaw}) end
+ -- Includes the actual observed 105 -> 92 -> 134 sequence. Never interrupt
+ -- an ongoing attack or infer an idle round from queuedActionsRaw == 0.
+ if r37.actionRaw~=0 then
+  return result('DEFER_BOUNDARY_ACTIVE_ENGINE_ACTION',
+   {pendingWeaponChange=p,activeActionRaw=r37.actionRaw}) end
+ if type(proof)~='table' or
+    proof.source~='NATIVE_CURRENT_SESSION_RECHECK' or
+    proof.actorId~=p.actorId or proof.targetActorId~=p.targetActorId or
+    proof.snapshotId~=p.snapshotId or
+    not integer(proof.tick,p.tick,1e12) or
+    not integer(proof.roundEpoch,0,1e12) or
+    proof.selectedWeaponRaw~=r37.selectedWeaponRaw or
+    proof.selectedAbilityRaw~=r37.selectedAbilityRaw or
+    proof.sameAreaHostileTargetVerified~=true or
+    proof.equipmentIdentityStableVerified~=true then
+  return result('HOLD_BOUNDARY_CURRENT_SESSION_IDENTITY_UNPROVEN') end
+ if previous~=nil then
+  if type(previous)~='table' or
+     not integer(previous.roundEpoch,0,1e12) or
+     not integer(previous.actorId,1,2147483647) then
+   return result('HOLD_BOUNDARY_PREVIOUS_DECISION_UNKNOWN') end
+  if previous.actorId==p.actorId and
+     previous.roundEpoch==proof.roundEpoch then
+   return result('DEFER_BOUNDARY_SAME_ACTOR_ROUND_NO_OSCILLATION') end
+ end
+ if proof.nativeAlternateAprThac0Verified~=true or
+    proof.targetImmunityAndEffectsVerified~=true or
+    proof.classKitProficiencyAmmoVerified~=true then
+  return result('HOLD_BOUNDARY_ALTERNATIVE_EFFECTIVE_STATS_UNPROVEN') end
+ if proof.manualOrdersAbsentVerified~=true or
+    proof.epsProtectedActionsAbsentVerified~=true or
+    proof.safeRoundBoundaryVerified~=true or
+    proof.existingR29V6ActionOwnerAbsentVerified~=true then
+  return result('HOLD_BOUNDARY_MANUAL_EPS_ROUND_OR_EXISTING_SWITCH') end
+ if p.kind=='EQUIP_BACKPACK_TO_EMPTY_QUICKSLOT' and
+    (proof.currentUniqueItemInstanceVerified~=true or
+     proof.emptyPermittedDestinationVerified~=true or
+     proof.itemUsabilityAndChargesVerified~=true) then
+  return result('HOLD_BOUNDARY_ITEM_INSTANCE_OR_DESTINATION_UNPROVEN') end
+ -- Still source-only: caller-provided boolean claims are NOT native proof.
+ -- The existing R39 guarded executor MUST recheck the exact engine state
+ -- itself, including origin and round, before issuing any actual game order.
+ return result('STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH',{
+  pendingWeaponChange=p,actorId=p.actorId,targetActorId=p.targetActorId,
+  proposedRoundEpoch=proof.roundEpoch,modelSnapshotId=p.snapshotId,
+  independentEngineEvidenceAuthenticated=false,
+  nativeR39FinalRecheckStillRequired=true,engineActionCalls=0})
+end
+
+
 return M
