@@ -1089,4 +1089,133 @@ test('native_r37_known_busy_skips_all_live_item_reading',function()
  assert(x.inventoryCaptureCalls==0 and f.getAbilityCalls()==prior)
  contract(x)
 end)
+-- Universal R39-boundary review consumes the EXISTING V4 pending decision.
+-- No engine commands can be issued by any test, even with forged booleans.
+local function boundary_fixture(actor_id,operation)
+ local sprite,obs,ctx,b,q,o,s,c,vm=r37_fixture()
+ if actor_id~=nil then obs.actor=actor_id;s.actorId=actor_id end
+ local advice
+ if operation=='backpack' then
+  advice={status='ADVISE_BACKPACK16_TO_EMPTY_QUICKSLOT_DRYRUN_ONLY',
+   readOnly=true,sourceOnly=true,executable=false,
+   dispatchAuthorized=false,inventoryMoveAuthorized=false,
+   sourceSlot=18,targetSlot=36,candidateResref='HAMM01',
+   topLevelResrefOccurrences=1,topLevelItemMappingComplete=true}
+ else
+  advice={status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
+   readOnly=true,sourceOnly=true,executable=false,
+   dispatchAuthorized=false,inventoryMoveAuthorized=false,
+   suggestedQuickslotIndex=1,bestEquippedWeaponId='SWORD'}
+ end
+ local stage=M.planBattleDecision(advice,obs,s)
+ assert(stage.pendingWeaponChange and
+  stage.status=='STAGE_DECISION_AWAIT_INDEPENDENT_MANUAL_EPS_ROUND_PROOF')
+ local proof={source='NATIVE_CURRENT_SESSION_RECHECK',
+  actorId=s.actorId,targetActorId=s.targetActorId,
+  snapshotId=s.snapshotId,tick=s.tick,roundEpoch=7,
+  selectedWeaponRaw=obs.selectedWeaponRaw,
+  selectedAbilityRaw=obs.selectedAbilityRaw,
+  sameAreaHostileTargetVerified=true,
+  equipmentIdentityStableVerified=true,
+  nativeAlternateAprThac0Verified=true,
+  targetImmunityAndEffectsVerified=true,
+  classKitProficiencyAmmoVerified=true,
+  manualOrdersAbsentVerified=true,
+  epsProtectedActionsAbsentVerified=true,
+  safeRoundBoundaryVerified=true,
+  existingR29V6ActionOwnerAbsentVerified=true,
+  currentUniqueItemInstanceVerified=true,
+  emptyPermittedDestinationVerified=true,
+  itemUsabilityAndChargesVerified=true}
+ return stage,obs,s,proof
+end
+test('boundary_zero_queue_active_attack_105_defers',function()
+ local d,r,s,p=boundary_fixture()
+ assert(r.queuedActionsRaw==0 and r.actionRaw==105)
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='DEFER_BOUNDARY_ACTIVE_ENGINE_ACTION')
+ contract(x)
+end)
+test('boundary_weapon_switch_92_and_attack_134_never_interrupt',function()
+ for _,a in ipairs({92,134}) do
+  local d,r,s,p=boundary_fixture();r.actionRaw=a
+  local x=M.reviewPendingAtBoundary(d,r,s,p)
+  assert(x.status=='DEFER_BOUNDARY_ACTIVE_ENGINE_ACTION')
+  contract(x)
+ end
+end)
+test('boundary_known_queued_eps_attack_defers',function()
+ local d,r,s,p=boundary_fixture();r.queuedActionsRaw=2;r.actionRaw=0
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='DEFER_BOUNDARY_NONEMPTY_ENGINE_QUEUE')
+ contract(x)
+end)
+test('boundary_actor_or_target_stale_fails_closed',function()
+ local d,r,s,p=boundary_fixture();r.actionRaw=0;p.targetActorId=p.targetActorId+1
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_CURRENT_SESSION_IDENTITY_UNPROVEN')
+ contract(x)
+ local d2,r2,s2,p2=boundary_fixture();r2.actionRaw=0;s2.actorId=999
+ local y=M.reviewPendingAtBoundary(d2,r2,s2,p2)
+ assert(y.status=='HOLD_BOUNDARY_ACTOR_TARGET_OR_DECISION_DRIFT')
+ contract(y)
+end)
+test('boundary_unknown_counterfactual_apr_does_not_arm',function()
+ local d,r,s,p=boundary_fixture();r.actionRaw=0
+ p.nativeAlternateAprThac0Verified=false
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_ALTERNATIVE_EFFECTIVE_STATS_UNPROVEN')
+ contract(x)
+end)
+test('boundary_manual_eps_or_existing_R29_V6_owner_unproven',function()
+ local d,r,s,p=boundary_fixture();r.actionRaw=0
+ p.epsProtectedActionsAbsentVerified=false
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_MANUAL_EPS_ROUND_OR_EXISTING_SWITCH')
+ contract(x)
+ p.epsProtectedActionsAbsentVerified=true
+ p.existingR29V6ActionOwnerAbsentVerified=false
+ local y=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(y.status=='HOLD_BOUNDARY_MANUAL_EPS_ROUND_OR_EXISTING_SWITCH')
+ contract(y)
+end)
+test('boundary_backpack_requires_native_instance_and_empty_slot',function()
+ local d,r,s,p=boundary_fixture(nil,'backpack');r.actionRaw=0
+ p.currentUniqueItemInstanceVerified=false
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_ITEM_INSTANCE_OR_DESTINATION_UNPROVEN')
+ contract(x)
+ p.currentUniqueItemInstanceVerified=true
+ p.emptyPermittedDestinationVerified=false
+ local y=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(y.status=='HOLD_BOUNDARY_ITEM_INSTANCE_OR_DESTINATION_UNPROVEN')
+ contract(y)
+end)
+test('boundary_avoids_repeat_per_actor_in_same_round',function()
+ local d,r,s,p=boundary_fixture();r.actionRaw=0
+ local x=M.reviewPendingAtBoundary(d,r,s,p,{actorId=s.actorId,roundEpoch=7})
+ assert(x.status=='DEFER_BOUNDARY_SAME_ACTOR_ROUND_NO_OSCILLATION')
+ contract(x)
+end)
+test('boundary_generic_two_actor_source_only_strict_native_recheck',function()
+ for _,id in ipairs({123,777}) do
+  for _,op in ipairs({'ready','backpack'}) do
+   local d,r,s,p=boundary_fixture(id,op);r.actionRaw=0
+   local x=M.reviewPendingAtBoundary(d,r,s,p)
+   assert(x.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+   assert(x.actorId==id and x.pendingWeaponChange.actorId==id)
+   assert(x.nativeR39FinalRecheckStillRequired==true)
+   assert(x.independentEngineEvidenceAuthenticated==false)
+   contract(x)
+  end
+ end
+end)
+test('boundary_forged_dispatch_permission_never_passes',function()
+ local d,r,s,p=boundary_fixture();r.actionRaw=0
+ d.dispatchAuthorized=true
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_SOURCE_CONTRACT_INCOMPLETE')
+ contract(x)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
