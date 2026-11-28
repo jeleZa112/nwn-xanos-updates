@@ -1,3 +1,15 @@
+## 29.11.2026 — UNIVERSAL PENDING-ACTION BOUNDARY SOURCE CI PASS
+
+**НОВАЯ ПРОВЕРЕННАЯ ДЕЛЬТА (после user architecture correction):** без повторных R50/персональных BAF дополнен **тот же** `BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_BACKPACK16_PRIORITY_RO_V4.lua` функцией `M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)`. Она потребляет **существующий** `pendingWeaponChange` от `planBattleDecision` и проверяет actor→target→snapshot, исходную операцию (готовый слот или рюкзак), непустую очередь, активный action raw (включая 105/92/134 при `queuedActionsRaw=0`), изменение цели/актора, полный набор будущих проверок manual/EPS/round/alternative APR+THAC0, состояние слота/предмета и повторы в рамках `roundEpoch`. При отсутствии любого доказательства — HOLD/DEFER. Даже полностью заполненные mocked proof флаги дают только `STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH`, **НЕ право отправить команду**. Нет новых listener, WeiDU, Game Lua override, локальных состояний, отдельных исполняемых скриптов и обновлятора.
+
+**CODE + TEST:** источник коммит `cf18c8c6416ee82ec8aa6d845c5a3f3128409a1e`, тесты коммит `653fcc901714619a7d1fa97b89ffedf6d2f23395`. GitHub Actions `46184569227` job `weapon-choice-no-game` completed **SUCCESS**; оригинальный V4 regression pack теперь **96/96** синтетических тестов **каждый** на Lua 5.3, Lua 5.4 и LuaJIT. Введено 10 новых тестов: две identity, очередь, action 105/92/134, spoofed permissions, отсутствие native effective APR, неизвестные manual/EPS/R29/V6, backpack item/destination, один actor/round дедупликация. Все результаты `sourceOnly=true, executable=false, dispatchAuthorized=false, ordersSent=0`. Другая ветка `BG_EET_RU` strict join failure не относится к этому V4 PASS.
+
+**DEPLOY/GAME LIVE:** новых игровых установок НЕТ; на компьютере пользователя последний достоверный WeiDU BGXAI — R49 #160, игровая экипировка посоха НЕ наблюдалась. R50 #161 CODE/CI ONLY; предыдущее предложение поставить R50 отменено. Не повторять 176→7/R39 native, R37 capture, R49 gameplay и не просить прежний GAM. Существующие V6/R29/EPS/saves/однофайловый updater не изменялись.
+
+**ПЕРВЫЙ ОТКРЫТЫЙ РУБЕЖ:** текущие альтернативные APR/THAC0/владения/бафы/защита конкретной цели из **установленного EEex+EET**, а не модельный `verified=true`; независимый источник manual/EPS/round action ownership и native R39 final transaction recheck. Только затем — законный typed guarded general runtime deployment и одно LIVE испытание на расходном сохранении. Не считать `reviewPendingAtBoundary` работающей автоэкипировкой.
+
+---
+
 # BGXAI — ЕДИНСТВЕННАЯ КАНОНИЧЕСКАЯ ТОЧКА ВОССТАНОВЛЕНИЯ
 
 ## 29.11.2026 — USER ARCHITECTURE COURSE-CORRECTION: UNIVERSAL AI, R50 PILOT HOLD
