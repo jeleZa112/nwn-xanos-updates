@@ -1218,4 +1218,110 @@ test('boundary_forged_dispatch_permission_never_passes',function()
  contract(x)
 end)
 
+
+-- R39 alternative: built-in EEex 1.1.7 dynamic queued-response API.
+-- Tests never invoke it. The proposed string is NOT permission to act.
+local function queued_fixture(actor,op)
+ local d,r,s,p=boundary_fixture(actor,op);r.actionRaw=0
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+ contract(x)
+ return x
+end
+test('queue_response_universal_two_actors_both_weapon_operations',function()
+ for _,id in ipairs({123,777}) do
+  local ready=M.composeUniversalQueuedActionCandidate(queued_fixture(id,'ready'))
+  assert(ready.status=='SOURCE_ONLY_UNIVERSAL_QUEUED_RESPONSE_PREVIEW')
+  assert(ready.expectedActorId==id and ready.expectedTargetActorId~=id)
+  assert(ready.responseStringPreview=='SelectWeaponAbility(SLOT_WEAPON1,0)')
+  assert(ready.actualGameActionsQueued==0 and ready.queuedNotInstant)
+  assert(ready.nativeParserExecuted==false and
+    ready.requiresIndependentFinalNativeR39Proof==true)
+  contract(ready)
+  local equip=M.composeUniversalQueuedActionCandidate(queued_fixture(id,'backpack'))
+  assert(equip.status=='SOURCE_ONLY_UNIVERSAL_QUEUED_RESPONSE_PREVIEW')
+  assert(equip.expectedActorId==id and equip.expectedSourceSlot==18)
+  assert(equip.responseStringPreview=='XEquipItem("HAMM01",Myself,SLOT_WEAPON1,EQUIP)')
+  assert(equip.actualGameActionsQueued==0 and
+    equip.nativeApiAvailableInUserEETVerified==false)
+  contract(equip)
+ end
+end)
+test('queue_response_only_whitelisted_quickslot_coordinates',function()
+ for i=0,3 do
+  local x=queued_fixture();x.pendingWeaponChange.targetSlot=i
+  local p=M.composeUniversalQueuedActionCandidate(x)
+  assert(p.responseStringPreview=='SelectWeaponAbility(SLOT_WEAPON'..i..',0)')
+  contract(p)
+ end
+ for i=35,38 do
+  local x=queued_fixture(nil,'backpack');x.pendingWeaponChange.targetSlot=i
+  local p=M.composeUniversalQueuedActionCandidate(x)
+  assert(p.responseStringPreview=='XEquipItem("HAMM01",Myself,SLOT_WEAPON'..
+        (i-35)..',EQUIP)')
+  contract(p)
+ end
+end)
+test('queue_response_does_not_translate_backpack_slot_as_quickslot',function()
+ local x=queued_fixture(nil,'backpack')
+ x.pendingWeaponChange.targetSlot=18
+ local p=M.composeUniversalQueuedActionCandidate(x)
+ assert(p.status=='HOLD_UNIVERSAL_QUEUE_BACKPACK_OR_RESREF_INVALID')
+ contract(p)
+end)
+test('queue_response_rejects_stale_actor_and_target',function()
+ local x=queued_fixture();x.pendingWeaponChange.actorId=456
+ local p=M.composeUniversalQueuedActionCandidate(x)
+ assert(p.status=='HOLD_UNIVERSAL_QUEUE_ACTOR_TARGET_SESSION_MISMATCH')
+ contract(p)
+ local y=queued_fixture();y.targetActorId=y.targetActorId+1
+ local q=M.composeUniversalQueuedActionCandidate(y)
+ assert(q.status=='HOLD_UNIVERSAL_QUEUE_ACTOR_TARGET_SESSION_MISMATCH')
+ contract(q)
+end)
+test('queue_response_rejects_backpack_resref_injection',function()
+ for _,v in ipairs({'HAMM01") Stop()', 'HAMM01;Stop()', '', 'HAMM01/S'}) do
+  local x=queued_fixture(nil,'backpack')
+  x.pendingWeaponChange.weaponIdOrResref=v
+  local p=M.composeUniversalQueuedActionCandidate(x)
+  assert(p.status=='HOLD_UNIVERSAL_QUEUE_BACKPACK_OR_RESREF_INVALID')
+  contract(p)
+ end
+end)
+test('queue_response_does_not_turn_pending_or_fake_permissions_into_actions',function()
+ local d,r,s,p=boundary_fixture()
+ local pending=M.planBattleDecision({status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
+  readOnly=true,sourceOnly=true,executable=false,dispatchAuthorized=false,
+  inventoryMoveAuthorized=false,suggestedQuickslotIndex=1,
+  bestEquippedWeaponId='SWORD'},r,s)
+ local x=M.composeUniversalQueuedActionCandidate(pending)
+ assert(x.status=='HOLD_UNIVERSAL_QUEUE_RESPONSE_NOT_STAGED')
+ contract(x)
+ local y=queued_fixture();y.independentEngineEvidenceAuthenticated=true
+ local z=M.composeUniversalQueuedActionCandidate(y)
+ assert(z.status=='HOLD_UNIVERSAL_QUEUE_RESPONSE_NOT_STAGED')
+ contract(z)
+end)
+test('queue_response_no_execute_on_active_round_or_eps_queue',function()
+ local d,r,s,p=boundary_fixture()
+ r.actionRaw=105
+ local staged=M.reviewPendingAtBoundary(d,r,s,p)
+ local x=M.composeUniversalQueuedActionCandidate(staged)
+ assert(x.status=='HOLD_UNIVERSAL_QUEUE_RESPONSE_NOT_STAGED')
+ contract(x)
+ r.actionRaw=0;r.queuedActionsRaw=3
+ local another=M.reviewPendingAtBoundary(d,r,s,p)
+ local y=M.composeUniversalQueuedActionCandidate(another)
+ assert(y.status=='HOLD_UNIVERSAL_QUEUE_RESPONSE_NOT_STAGED')
+ contract(y)
+end)
+test('queue_response_source_never_calls_any_eeex_action_or_game_writer',function()
+ local source=assert(io.open('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_BACKPACK16_PRIORITY_RO_V4.lua','rb')):read('*a')
+ assert(not source:match('EEex_Action_QueueResponseStringOnAIBase%s*%('))
+ assert(not source:match('EEex_Action_ExecuteResponseStringOnAIBaseInstantly%s*%('))
+ assert(not source:match('XEquipItem%s*%('))
+ assert(not source:match('SelectWeaponAbility%s*%('))
+ assert(not source:match('ClearActions%s*%('))
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
