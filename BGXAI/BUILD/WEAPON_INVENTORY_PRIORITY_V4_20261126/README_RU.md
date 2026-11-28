@@ -1,3 +1,11 @@
+## 29.11.2026 — V4 UNIVERSAL PENDING-ACTION BOUNDARY (SOURCE TESTED)
+
+По требованию «не привязывать к персонажу» добавлена функция `M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)` в **исходный V4**, без новой версии планировщика, отдельного BAF/слушателя или обновлятора. Принимает существующее `planBattleDecision().pendingWeaponChange` для любого actorId и конкретной targetActorId, сравнивает actor+target+scene snapshot, не меняет состояние игры. Учитывает, что `queuedActionsRaw=0` не означает окончание действия: raw 105/92/134 и любое другое ненулевое активное действие → `DEFER_BOUNDARY_ACTIVE_ENGINE_ACTION`; непустая очередь → `DEFER_BOUNDARY_NONEMPTY_ENGINE_QUEUE`. Отсутствующие альтернативные effective APR/THAC0, kit/ammo/иммунитеты, manual/EPS/round/owner, уникальный экземпляр предмета и пустой слот → отдельный HOLD. `previous.actorId + roundEpoch` не позволяют повторить одно действие в том же раунде. Все результаты по-прежнему `executable=false, dispatchAuthorized=false, ordersSent=0`; флаг `proof.*Verified=true` от теста **не заменяет** native EEex EET evidence и может вернуть лишь `STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH`.
+
+**Проверка:** [GitHub Actions 46184569227](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46184569227) — job `weapon-choice-no-game` SUCCESS, **96/96 на Lua5.3, 5.4, LuaJIT** (+10 новых негативных/универсальных тестов). Код `cf18c8c`, тесты `653fcc9`. NO NEW GAME INSTALL; сохранён user R49 #160, R50 не устанавливать. Следующая незакрытая дельта — достоверная native counterfactual оценка альтернативного оружия и безопасный true engine owner/round boundary в **существующем** R39, затем отдельная разрешённая установка.
+
+---
+
 ## 29.11.2026 — UNIVERSAL EXECUTION GATE (POST-R49)
 
 **Источник решения:** актуальная каноническая точка `BGXAI/CURRENT/00_RESUME_CURRENT.md`, вершина `bg-eet-ai` `a4dc351f002796057ff5e970bbc9c0b6b5a3c573` и пользовательское требование не привязывать ИИ к конкретному спутнику. Эта запись — контракт реализации в уже существующем V3/V4, НЕ новый runtime и НЕ подтверждение игрового успеха.
