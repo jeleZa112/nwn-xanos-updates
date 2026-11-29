@@ -1,5 +1,17 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 29.11.2026 — ONEFILE 190 V4R INSTALLED LAST162, AWAITING FIRST LIVE RETEST
+
+**REAL USER CONSOLE (2026-11-29):** Same original `BGXAI_UPDATE.cmd`, menu 190, outer exact `INSTALL_BGXAI_V4R_NATIVE_REPAIR_GUARDED`, inner menu 2, exact `INSTALL_BGXAI_V4R_NATIVE_EMPTY_SLOT_FIX_AFTER_LAST161` returned `V4R_NATIVE_CORRECTION_INSTALLED_AWAITING_GAMEPLAY`. Verified fields: `installed=true`, `userApproved=true`, `gameModified=true`, `newWeiDUComponent=162`, `previousComponent161Preserved=true`, `originalR49Preserved=true`, `DPLAYERUnchanged=true`, `gameplayEquippedVerified=false`, `ordersSentAtInstall=0`, `noAutoRetry=true`.
+
+**Exact installed Lua:** `override/M_BGXAW.lua` SHA256 `fa99b828f931e19e66cec9a961d600b37c6fb4905ca851a7c5032d5176c40322`; replaced original Lua SHA256 `1e2e752c30a523c549c112a5337752102da2335a41ba967a08680c698a8eaaa2`. `override/DPLAYER.BCS` unchanged SHA256 `8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3`; `override/BDDEFAI.BCS` unchanged SHA256 `421ca9a8e47559be535713fea9404976eb9243033701892af4748d449961d241`; same `chitin.key` SHA256 `ad67498a222043421c39bcdb2026abf6cdf0fbd160cba51135ab61d6a85d9515`. User backup path `C:\\Users\\Drevo\\Documents\\BGXAI_BACKUPS\\PRE_BGXV4R_raeyrrdg`.
+
+**CURRENT STATUS:** CODE=V4R Lua source present; NATIVE INSTALL=PASS (last #162); LIVE AUTO-EQUIP=NOT VERIFIED. Do not state success in gameplay and do NOT repeat 188, 189, 190 install, prior synthetic suites, or undo on HOLD.
+
+**EXACT NEXT USER ACTION:** One copied/throwaway save, launch via InfinityLoader, AI ON; choose a companion (prefer Jagan) with **all weapon quickslots empty**, offhand empty, a **single ordinary nonmagical melee weapon** (e.g., ordinary quarterstaff) in backpack, not in a hand or ground; close inventory, UNPAUSE (earlier screenshots said `ПАУЗА`), no manual actions and outside combat. Inspect whether item actually moves to weapon0. If NO, capture only the FIRST live reason/witness printed by Lua: `[BGXAI V4R] native idle runtime loaded; actor-independent` → `[BGXAI V4R] universal DPLAYER BCS trigger evaluated` → `HOLD_...` or queued line. This separates auto-loader, assigned BCS and item/scene proof; don't demand repeating trial if existing console already contains this. Do not ask for old screenshots/logs. Treat no-equip as failure requiring source fix, not success.
+
+**Scope** unchanged: generic actor, only idle unarmed first-melee item, NOT universal target-aware APR/THAC0 optimizer; avoid claims of complete BGXAI implementation. Previously suspected empty-CItem and consumed-token defects were source-corrected, but causal role in runtime remains unproven until the actual game observation.
+
 ## 29.11.2026 — ONEFILE 190 UNKNOWN_MODULE FIXED MANIFEST TOKEN (GAME STILL #161)
 
 **USER REAL CMD OUTPUT:** BGXAI_UPDATE.cmd, old verified hub 40cd303fdcf9, menu list ended at Module 189; choice 190 produced HOLD_UPDATER_V2_UNKNOWN_MODULE exit 3. This was a **manifest/index validation failure, not a gameplay install**: no module190 dispatched, no file in game changed, no rollback. The installed user WeiDU component remains #161; do not repeat 189, 188, or rollback.
