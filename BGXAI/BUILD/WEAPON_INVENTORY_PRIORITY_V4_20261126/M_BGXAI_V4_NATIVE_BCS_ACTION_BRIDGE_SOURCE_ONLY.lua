@@ -17,6 +17,7 @@ local M={schema='BGXAI_V4_NATIVE_BCS_ACTION_PHASE_SOURCE_ONLY_V1',
   sourceOnly=true,installed=false,readOnly=true,
   executorActive=false,ordersAttempted=0,queueCalls=0}
 local PENDING={}
+local ATTEMPTED={}
 local epochBound=nil
 local installedPorts=nil
 local TOKEN='INSTALL_BGXAI_V4_UNIVERSAL_NATIVE_ACTION_AFTER_EVIDENCE'
@@ -89,7 +90,8 @@ local function previewValid(v,id)
     v.expectedActorId~=id or
     type(v.responseStringPreview)~='string' or
     type(v.expectedWeaponResref)~='string' or
-    not integer(v.expectedBoundaryTick,0,1e12) then return false end
+    not integer(v.expectedBoundaryTick,0,1e12) or
+    not integer(v.expectedRoundEpoch,0,1e12) then return false end
  -- Never trust arbitrary script fragments, even from the model.
  local action=v.engineActionName
  if action=='SelectWeaponAbility' then
@@ -117,7 +119,7 @@ function M.nativeTrigger()
  local id=field(sprite,'m_id')
  if not M.executorActive or not integer(id,1,2147483647) then return false end
  local e=epoch()
- if not e or e~=epochBound then PENDING={};return false end
+ if not e or e~=epochBound then PENDING={};ATTEMPTED={};return false end
  local ok,v=pcall(installedPorts.getLivePreview,sprite)
  if not ok or not previewValid(v,id) then return false end
  local ok2,item=pcall(installedPorts.getItemReadOnlyProof,sprite,v)
@@ -129,6 +131,9 @@ function M.nativeTrigger()
     item.allTopLevel39SlotsDoubleReadStable~=true or
     item.ordersSent~=0 or item.dispatchAuthorized~=false then return false end
  if not permit('BCS_TRIGGER',sprite,v) then return false end
+ local prior=ATTEMPTED[id]
+ if prior and prior.epoch==e and
+    prior.roundEpoch==v.expectedRoundEpoch then return false end
  -- Token is memory-local, one-shot, actor+session-bound; no actor LOCALS.
  -- Identical script evaluation cannot arm an action twice.
  if PENDING[id] then return false end
@@ -148,6 +153,7 @@ function M.nativeAction()
  -- Consume BEFORE running any external code: no repeated enqueue on failure.
  PENDING[id]=nil
  M.ordersAttempted=M.ordersAttempted+1
+ ATTEMPTED[id]={epoch=state.epoch,roundEpoch=state.preview.expectedRoundEpoch}
  if not M.executorActive or state.actor~=id or
     state.sprite~=sprite or
     state.epoch~=epochBound or epoch()~=state.epoch or
