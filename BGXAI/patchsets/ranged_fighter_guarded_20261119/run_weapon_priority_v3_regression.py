@@ -105,7 +105,7 @@ def _lua(lua: str) -> None:
             (ROOT / 'test_weapon_noninterrupt_integration_v1.lua', r'PASS REAL WEAPON PIPELINE INTEGRATION 11/11 OFFLINE'),
             (ROOT / 'test_weapon_failclosed_matrix_v1.lua', r'PASS WEAPON MATRIX 288/288 READONLY CASES SOURCE ONLY'),
             (ROOT.parents[2] / 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_backpack16_priority_v4.lua',
-             r'BGXAI BACKPACK16 PRIORITY V4 86 synthetic tests PASS')
+             r'BGXAI BACKPACK16 PRIORITY V4 (\d+) synthetic tests PASS')
         ]
         passed = 0
         for path, marker in suites:
@@ -114,20 +114,35 @@ def _lua(lua: str) -> None:
             needs_luaonly = lua_name.startswith(('luatex', 'luahbtex', 'lualatex'))
             result = subprocess.run(([lua, '--luaonly'] if needs_luaonly else [lua]) + [str(path)], cwd=run_cwd, text=True,
                                     capture_output=True, check=False, timeout=20)
-            if result.returncode != 0 or marker not in result.stdout:
+            v4_match = (re.search(marker, result.stdout) if path.name == 'test_backpack16_priority_v4.lua' else None)
+            if result.returncode != 0 or (
+                v4_match is None if path.name == 'test_backpack16_priority_v4.lua' else marker not in result.stdout
+            ):
                 print(result.stdout, file=sys.stderr)
                 print(result.stderr, file=sys.stderr)
                 raise RuntimeError(f'Lua regression failed: {path.name} ({result.returncode})')
             if path.name == 'test_weapon_failclosed_matrix_v1.lua':
                 count = 288 # Cross-product scenarios, not 288 game-play cases.
             elif path.name == 'test_backpack16_priority_v4.lua':
-                count = 86 # Real Lua model tests; footer has no 'PASS ' prefix.
+                # V4 grows as real integration gates are added. An old hardcoded
+                # "86" silently turned correct PASS into a false CI failure.
+                # Verify the exact footer against actual individual PASS rows.
+                count = int(v4_match.group(1))
+                observed = len(re.findall(r'^PASS ', result.stdout, re.M))
+                if count < 86 or observed != count:
+                    raise RuntimeError(
+                        f'V4 count/footer mismatch: footer={count}, observed={observed}')
             else:
                 count = len(re.findall(r'^PASS ', result.stdout, re.M)) - 1
+            if path.name == 'test_backpack16_priority_v4.lua':
+                count_v4 = count
             print(f'PASS {path.name}: {count} offline tests / matrix cases')
             passed += count
-        assert passed == 542, passed
-        print(f'PASS TOTAL {passed}/542 OFFLINE LUA TESTS AND MATRIX CASES; NO GAME DEPLOY')
+        fixed_suites = 72 + 34 + 25 + 26 + 11 + 288
+        if passed != fixed_suites + count_v4:
+            raise RuntimeError(
+                f'Expected fixed suites {fixed_suites} + V4 {count_v4}, got {passed}')
+        print(f'PASS TOTAL {passed}/{passed} OFFLINE LUA TESTS AND MATRIX CASES; NO GAME DEPLOY')
 
 
 def main() -> int:
