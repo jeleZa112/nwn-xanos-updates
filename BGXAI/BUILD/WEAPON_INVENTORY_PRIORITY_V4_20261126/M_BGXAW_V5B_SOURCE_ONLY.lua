@@ -663,9 +663,10 @@ local function pendingGate(actor,id)
  if items and items[p.targetSlot] and items[p.slot] and
     items[p.targetSlot].empty==false and items[p.targetSlot].resref==p.item and
     items[p.slot].empty==true then
-  S.consumed[id]=true
+  S.done[id]=S.done[id] or {}
+  S.done[id][p.kind]=true
   S.verified[id]={item=p.item,source=p.slot,targetSlot=p.targetSlot,
-                  others=p.others}
+                  kind=p.kind,others=p.others}
   S.pending[id]=nil
   S.lastStatus='PHYSICAL_EQUIP_VERIFIED_'..p.item
   print('[BGXAI V5B] PHYSICAL_EQUIP_VERIFIED actor '..tostring(id)..
@@ -682,8 +683,10 @@ local function pendingGate(actor,id)
     not isolated(actor) then return true end
  p.safeIdleChecks=(p.safeIdleChecks or 0)+1
  if p.safeIdleChecks<3 then return true end
- if (S.tries[id] or 0)>=2 then
-  S.consumed[id]=true
+ local tryKey=tostring(id)..':'..tostring(p.kind)
+ if (S.tries[tryKey] or 0)>=2 then
+  S.done[id]=S.done[id] or {}
+  S.done[id][p.kind]=true
   S.pending[id]=nil
   diagnostic('PHYSICAL_EQUIP_FAILED_AFTER_TWO_NATIVE_ATTEMPTS_'..p.item)
   return true
@@ -712,10 +715,18 @@ local function trigger()
  local actor=rawget(_G,'EEex_LuaTrigger_Object')
  if actor==nil or not S.active then return false end
  local id=fld(actor,'m_id')
+ S.currentActorId=id
  if not int(id,1,2147483647) then
   return hold('HOLD_TRIGGER_NATIVE_ACTOR_MISSING') end
+ if not S.seenActors[id] then
+  S.seenActors[id]=true
+  local ai=fld(actor,'m_typeAI')
+  print('[BGXAI V5B] ACTOR_SEEN id='..tostring(id)..
+        ' class='..tostring(fld(ai,'m_Class'))..
+        ' race='..tostring(fld(ai,'m_Race')))
+ end
  if pendingGate(actor,id) then return false end
- if S.consumed[id] then return false end
+ if S.frozen[id] then return false end
  id=context(actor,'TRIGGER')
  if not id then return false end
  local candidate=prove(actor,'TRIGGER')
@@ -766,23 +777,26 @@ end
 local function run()
  local actor=rawget(_G,'EEex_LuaAction_Object')
  local id=fld(actor,'m_id')
+ S.currentActorId=id
  if not int(id,1,2147483647) or not S.active or
-    S.consumed[id] or S.pending[id] then
+    S.frozen[id] or S.pending[id] then
   diagnostic('HOLD_ACTION472_ACTOR_INACTIVE_CONSUMED_OR_PENDING')
-  return -1 end
- if (S.tries[id] or 0)>=2 then
-  S.consumed[id]=true
-  diagnostic('HOLD_ACTION472_TWO_TRIES_EXHAUSTED')
   return -1 end
  S.attempted=S.attempted+1
  local candidate=prove(actor,'ACTION')
  if not candidate then
   diagnostic('HOLD_ACTION472_CURRENT_CONTEXT_OR_ITEM_UNPROVEN')
   return -1 end
+ local tryKey=tostring(id)..':'..tostring(candidate.kind)
+ if (S.tries[tryKey] or 0)>=2 then
+  S.done[id]=S.done[id] or {}
+  S.done[id][candidate.kind]=true
+  diagnostic('HOLD_ACTION472_KIND_TWO_TRIES_EXHAUSTED_'..candidate.kind)
+  return -1 end
  local queue=rawget(_G,'EEex_Action_QueueResponseStringOnAIBase')
  if type(queue)~='function' then
   diagnostic('HOLD_ACTION472_NATIVE_QUEUE_API_MISSING')
-  S.consumed[id]=true
+  S.frozen[id]=true
   return -1 end
  local before=fld(fld(actor,'m_queuedActions'),'m_nCount')
  if before~=0 then
@@ -792,7 +806,7 @@ local function run()
  local action='XEquipItem("'..candidate.item..'",Myself,'..
                tostring(candidate.targetSlot)..',1)'
  if not parsedNativeAction(action,candidate.item,candidate.targetSlot) then
-  S.consumed[id]=true
+  S.frozen[id]=true
   return -1 end
  local snapshot=inventory(actor)
  if not snapshot or snapshot[candidate.targetSlot].empty~=true then
@@ -806,19 +820,20 @@ local function run()
  local ok=pcall(queue,action,actor)
  local after=fld(fld(actor,'m_queuedActions'),'m_nCount')
  if not ok or not int(after,0,512) or after<=before then
-  S.consumed[id]=true
+  S.frozen[id]=true
   diagnostic('HOLD_ACTION472_NATIVE385_NOT_QUEUED')
   return -1 end
- S.tries[id]=(S.tries[id] or 0)+1
+ S.tries[tryKey]=(S.tries[tryKey] or 0)+1
  S.pending[id]={item=candidate.item,slot=candidate.slot,
-                targetSlot=candidate.targetSlot,others=others,
-                safeIdleChecks=0,attempt=S.tries[id]}
+                kind=candidate.kind,targetSlot=candidate.targetSlot,others=others,
+                safeIdleChecks=0,attempt=S.tries[tryKey]}
  S.submitted=S.submitted+1
  S.lastStatus='NATIVE385_QUEUED_PENDING_PHYSICAL_VERIFICATION'
  print('[BGXAI V5B] actor '..tostring(id)..' native385 queued '..
        candidate.item..' source '..tostring(candidate.slot)..
        ' -> '..tostring(candidate.targetSlot)..'; actorPips='..
-       tostring(candidate.actorPips)..'; try='..tostring(S.tries[id])..
+       tostring(candidate.actorPips)..'; kind='..tostring(candidate.kind)..
+        '; try='..tostring(S.tries[tryKey])..
        '; queue='..tostring(after)..'; NOT YET EQUIPPED')
  return -1
 end
@@ -828,7 +843,10 @@ end
 local onDestroy=rawget(_G,'EEex_GameState_AddDestroyedListener')
 if type(onDestroy)=='function' then
  pcall(onDestroy,function()
-  S.consumed={}
+  S.frozen={}
+  S.done={}
+  S.seenActors={}
+  S.currentActorId=nil
   S.pending={}
   S.tries={}
   S.verified={}
@@ -853,7 +871,7 @@ if rawget(_G,'BGXAI_V4ActionGate')==nil and
   return v
  end)
  S.active=true
- S.lastStatus='ACTIVE_SAFE_IDLE_ACTOR_SPECIFIC_KIT_NO_MANUAL_REARM'
+ S.lastStatus='ACTIVE_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_NO_REARM'
  print('[BGXAI V5B] native item eligibility by current actor, no hardcoded CRE')
 end
 rawset(_G,'BGXAI_V4_IDLE_FIRST_LIVE_STATUS',function()
@@ -861,8 +879,8 @@ rawset(_G,'BGXAI_V4_IDLE_FIRST_LIVE_STATUS',function()
   attempted=S.attempted,submitted=S.submitted,
   manualRearmEnabled=false,manualOverridePreserved=true,
   physicalEquipProven=S.lastStatus:find('^PHYSICAL_EQUIP_VERIFIED_')~=nil,
-  scope='ACTOR_FIRST_RANKED_UNIQUE_ORDINARY_MELEE_TO_EMPTY_QUICKSLOT',
+  scope='ACTOR_FIRST_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_ONLY',
   manualEpsAndCombatInstructionsNeverCleared=true,
   targetSpecificDPRRankingInstalled=false,
-  version='V5A_ACTOR_SPECIFIC_KIT_MANUAL_PRIORITY_NOT_COMBAT_SWITCH'}
+  version='V5B_SAFE_IDLE_MULTIPHASE_NOT_COMBAT_SWITCH'}
 end)
