@@ -1,0 +1,60 @@
+name: BGXAI V5B 198 onefile native guarded release gate
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE198_V5B_UNIVERSAL_IDLE_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module198_v5b_guarded.py'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5B_SOURCE_ONLY.lua'
+      - '.github/workflows/bgxai-v5b-198-guarded-release-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tested-source-and-exact-native-parent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python guarded installer tests and immutable exact source proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE198_V5B_UNIVERSAL_IDLE_GUARDED.py
+          python3 -m unittest discover -s BGXAI/UPDATER_V2 -p 'test_module198_v5b_guarded.py' -v
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          f=Path('BGXAI/UPDATER_V2/BGXAI_MODULE198_V5B_UNIVERSAL_IDLE_GUARDED.py')
+          script=f.read_bytes()
+          source=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5B_SOURCE_ONLY.lua').read_bytes()
+          assert len(source)==34894
+          assert hashlib.sha256(source).hexdigest()=='cbad8d26ca639b8ea523e2ee27c7de8c1c7fc0f1dcc6a19c525f765235b882df'
+          assert b'PROOF_PREV="BGXV5A/PROOF.json"' in script
+          assert b'if len(h)!=168 or not LAST_PREV.match(h[-1])' in script
+          assert b'len(h)!=169 or not LAST_NEXT.match(h[-1])' in script
+          assert b'noAutoRetry' in script and b'noAutoRollback' in script
+          assert b'INSTALL_BGXAI_V5B_NATIVE_LAST169' in script
+          index=json.loads(Path('BGXAI/UPDATER_V2/MODULES_V1.json').read_text())
+          mods=[m for m in index['modules'] if m['code']==198]
+          if mods:
+            assert len(mods)==1
+            mod=mods[0]
+            assert mod['mode']=='guarded'
+            assert mod['entry']==f.as_posix()
+            assert mod['approval']=='INSTALL_BGXAI_V5B_UNIVERSAL_IDLE_GUARDED'
+            assert len(mod['files'])==2
+            for entry in mod['files']:
+              content=Path(entry['path']).read_bytes()
+              assert len(content)==entry['size']
+              assert hashlib.sha256(content).hexdigest()==entry['sha256']
+            assert index['modules'][-1]['code']==198
+            print('BGXAI_V5B_MODULE198_INDEX_SHA_PIN_PASS')
+          else:
+            assert index['modules'][-1]['code']==197
+            print('BGXAI_V5B_MODULE198_SOURCE_ONLY_NOT_YET_IN_ONEFILE_INDEX')
+          print('BGXAI_V5B_GUARDED198_UNIT_AND_SOURCE_PASS')
+          print('BGXAI_V5B_MODULE198_BYTES',len(script),'SHA256',hashlib.sha256(script).hexdigest())
+          print('BGXAI_V5B_INSTALLED_GAME_CHANGED=false')
+          PY
