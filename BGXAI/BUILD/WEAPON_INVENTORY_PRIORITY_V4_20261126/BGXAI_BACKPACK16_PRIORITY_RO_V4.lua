@@ -1098,6 +1098,68 @@ end
 
 
 
+
+-- Reuse a FRESH V3/V4 ranked pending decision instead of trusting only a
+-- caller-provided "sameWinningWeapon" flag. The replan must come from the
+-- EXISTING planAutoBatch/planBattleDecision; no new scorer or observer.
+-- This comparison is pure SOURCE logic: it never authenticates native stats.
+function M.reviewReplannedPending(original,fresh,r37,scene,proof,previous)
+ if type(original)~='table' or type(fresh)~='table' or
+    type(original.pendingWeaponChange)~='table' or
+    type(fresh.pendingWeaponChange)~='table' or
+    original.schema~=M.schema or fresh.schema~=M.schema or
+    original.readOnly~=true or fresh.readOnly~=true or
+    original.sourceOnly~=true or fresh.sourceOnly~=true or
+    original.executable~=false or fresh.executable~=false or
+    original.dispatchAuthorized~=false or fresh.dispatchAuthorized~=false or
+    original.inventoryMoveAuthorized~=false or fresh.inventoryMoveAuthorized~=false or
+    original.ordersSent~=0 or fresh.ordersSent~=0 or
+    (fresh.status~='STAGE_DECISION_AWAIT_INDEPENDENT_MANUAL_EPS_ROUND_PROOF' and
+     fresh.status~='DEFER_KNOWN_NONEMPTY_ACTION_QUEUE') or
+    type(scene)~='table' or type(proof)~='table' then
+  return result('HOLD_REPLAN_DECISION_OR_NATIVE_CONTEXT_MISSING') end
+ local a,b=original.pendingWeaponChange,fresh.pendingWeaponChange
+ if not integer(a.actorId,1,2147483647) or
+    a.actorId~=b.actorId or a.actorId~=scene.actorId or
+    a.targetActorId~=b.targetActorId or a.targetActorId~=scene.targetActorId or
+    not integer(a.tick,0,1e12) or
+    not integer(b.tick,a.tick,1e12) or b.tick~=scene.tick or
+    a.snapshotId==nil or b.snapshotId~=scene.snapshotId or
+    not integer(a.selectedWeaponAtDecisionRaw,0,65535) or
+    a.selectedWeaponAtDecisionRaw~=b.selectedWeaponAtDecisionRaw or
+    a.selectedAbilityAtDecisionRaw~=b.selectedAbilityAtDecisionRaw then
+  return result('HOLD_REPLAN_ACTOR_TARGET_CONTEXT_OR_WEAPON_DRIFT') end
+ if a.kind~=b.kind or
+    a.weaponIdOrResref~=b.weaponIdOrResref or
+    a.sourceSlot~=b.sourceSlot or a.targetSlot~=b.targetSlot then
+  -- Never execute the OLD decision after the target/scoring priority changes.
+  return result('KEEP_CURRENT_REPLAN_CHANGED_PREFERRED_WEAPON',{
+   earlierKind=a.kind,freshKind=b.kind,
+   replanActorId=scene.actorId,replanTargetId=scene.targetActorId}) end
+ -- These three values are derived from a same-actor, same-target, same-item
+ -- comparison of TWO planner decisions, NOT from caller booleans.
+ local q={}
+ for k,v in pairs(proof) do q[k]=v end
+ q.originalSnapshotId=a.snapshotId
+ q.decisionReevaluatedAtBoundary=true
+ q.sameWinningWeaponAndTargetVerified=true
+ -- Original native effect/equipment fingerprint still must independently
+ -- prove no change. A model replan alone cannot set this field.
+ q.currentEffectAndInventoryFingerprintMatched=
+    proof.currentEffectAndInventoryFingerprintMatched
+ local reviewed=M.reviewPendingAtBoundary(original,r37,scene,q,previous)
+ reviewed.freshModelDecisionCompared=true
+ reviewed.freshDecisionTick=b.tick
+ reviewed.freshDecisionSnapshotId=b.snapshotId
+ reviewed.nativeEffectiveAlternateAprVerified=false
+ reviewed.dispatchAuthorized=false
+ reviewed.inventoryMoveAuthorized=false
+ reviewed.executable=false
+ reviewed.ordersSent=0
+ return reviewed
+end
+
+
 -- EEex v1.1.7 ALREADY implements QueueResponseStringOnAIBase() using
 -- CAIScriptFile:ParseResponseString() + CGameAIBase:virtual_InsertAction().
 -- DO NOT call that API here. It appends to the queue and cannot establish
