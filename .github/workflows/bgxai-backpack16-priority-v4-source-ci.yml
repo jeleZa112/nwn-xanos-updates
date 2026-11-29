@@ -4,6 +4,7 @@ on:
     branches: [bg-eet-ai]
     paths:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/**'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_CORRECTED_V3_20261126/**'
       - '.github/workflows/bgxai-backpack16-priority-v4-source-ci.yml'
   workflow_dispatch:
 jobs:
