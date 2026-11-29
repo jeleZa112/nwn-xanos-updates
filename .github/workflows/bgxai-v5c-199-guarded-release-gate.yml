@@ -1,0 +1,54 @@
+name: BGXAI V5C 199 onefile class-route guarded release gate
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE199_V5C_CLASS_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module199_v5c_class_guarded.py'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5C_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_V4_UNIVERSAL_LUAACTION_SOURCE_ONLY.baf'
+      - '.github/workflows/bgxai-v5c-199-guarded-release-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-native-parent-and-low-priority-route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Source pinned failclose, no gameplay mutation, no new updater
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE199_V5C_CLASS_GUARDED.py
+          python3 -m unittest discover -s BGXAI/UPDATER_V2/ -p 'test_module199_v5c_class_guarded.py' -v
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('BGXAI/UPDATER_V2/BGXAI_MODULE199_V5C_CLASS_GUARDED.py')
+          source=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5C_SOURCE_ONLY.lua')
+          baf=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_V4_UNIVERSAL_LUAACTION_SOURCE_ONLY.baf')
+          for f in [p,source,baf]:
+              b=f.read_bytes()
+              print('SOURCE_PIN',str(f),len(b),hashlib.sha256(b).hexdigest())
+          x=json.loads(Path('BGXAI/UPDATER_V2/MODULES_V1.json').read_text())
+          codes=[m['code'] for m in x['modules']]
+          assert len(codes)==len(set(codes))
+          assert codes==sorted(codes)
+          if 199 in codes:
+              assert codes[-1]==199
+              mod=[m for m in x['modules'] if m['code']==199][0]
+              assert mod['mode']=='guarded'
+              assert mod['entry']==str(p)
+              assert mod['approval']=='INSTALL_BGXAI_V5C_CLASS_ROUTE_GUARDED'
+              assert len(mod['files'])==3
+              for z in mod['files']:
+                  b=Path(z['path']).read_bytes()
+                  assert len(b)==z['size']
+                  assert hashlib.sha256(b).hexdigest()==z['sha256']
+          else:
+              assert codes[-1]==198
+          print('BGXAI_199_SOURCE_CI_ONLY_NO_GAME_WRITES')
+          PY
