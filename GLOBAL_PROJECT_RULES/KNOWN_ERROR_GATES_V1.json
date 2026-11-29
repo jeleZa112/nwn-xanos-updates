@@ -1350,6 +1350,31 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230927005"
       ],
       "enforcement": "Primary regression now checks dynamic V4 footer vs each PASS line, and fixed suites are included in total. No mock CI is promoted to runtime native or GAME LIVE proof."
+    },
+    {
+      "error_id": "BGXAI_MODULE190_INVALID_GUARDED_OPEN_TOKEN_CACHED_INDEX_20261129",
+      "project": "BGXAI",
+      "type": "CONFIRMED_INSTALLER_INDEX_DEFECT",
+      "status": "FIXED_SOURCE_AND_CI_VERIFIED_GAME_STILL_161",
+      "discovered_at": "2026-11-29",
+      "trigger": "After actual successful user EET V4 WeiDU #161, original single BGXAI_UPDATE.cmd displayed modules only through 189; user selected 190 and saw HOLD_UPDATER_V2_UNKNOWN_MODULE, exit 3.",
+      "observed_failure": "The module190 was staged in current GitHub manifest but absent from live original hub's menu; updater did not dispatch the module or change game files.",
+      "cause": "BGXAI_HUB_V2.ps1 Check-Index explicitly requires guarded approval to start INSTALL_BGXAI_ or ROLLBACK_BGXAI_. Module190 used OPEN_BGXAI_V4R_NATIVE_REPAIR_GUARDED, so both network manifest validations failed, were logged generically as V2 manifest host unavailable, and the hub fell back to an old SHA-verified cache with last module189. Selecting 190 produced UNKNOWN_MODULE.",
+      "already_implemented": "The original V2 hub's SHA pin/strict guarded-token validation and offline last-verified-index fallback were already implemented; error was solely the newly added module190 token violating this contract.",
+      "do_not_repeat": "Do not reinstall 189, rebuild a second CMD, patch original hub or old #161, redo 188, rollback at HOLD, request already available console logs or run old synthetic 609 tests.",
+      "safe_action": "Changed module190 OPEN constant and manifest guarded approval to INSTALL_BGXAI_V4R_NATIVE_REPAIR_GUARDED, re-pinned immutable source/size/SHA256 in same MODULES_V1.json at 32626/32768 bytes, added targeted CI enforcing the exact original Check-Index guarded approval regex across every guarded module.",
+      "closure_condition": "Source/CI regression closed (targeted run success). User next launches same CMD and confirms module190 is listed; installation #162 remains a separate explicit typed action, and real weapon equip must be observed before marking gameplay successful.",
+      "evidence": [
+        "BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1",
+        "BGXAI/UPDATER_V2/MODULES_V1.json",
+        "BGXAI/UPDATER_V2/BGXAI_MODULE190_V4R_LAST162_GUARDED.py",
+        ".github/workflows/bgxai-v4-universal-idle-live-package-gate.yml",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/4f4b7d01c353d2b5095b776a7ac7d36a843a6be8",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/5e63b8d01cab29fc5a4a72d94114e47a30b4e4cf",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46234595277"
+      ],
+      "enforcement": "When adding any new original onefile guarded module, check its typed approval against immutable HUB Check-Index allowlist, not merely JSON validity, path, SHA or source AST. Fail CI before publishing invalid manifest; distinguish offline cache fallback from real network failure.",
+      "game_status": "BGXV4 #161 installed, #162 not installed; no game files touched by index fix; LIVE autoequip still not observed."
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
