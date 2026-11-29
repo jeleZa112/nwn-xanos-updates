@@ -21,6 +21,7 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_actor_first_multiactor_v4z.lua'
       - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-v4-universal-idle-live-package-gate.yml'
   workflow_dispatch:
@@ -69,6 +70,9 @@ jobs:
           lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua"))'
           luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua /tmp/bgxai_v4_196_luajit.luac
           python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE196_V4Z_ACTOR_FIRST_GUARDED.py
+          lua5.3 BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_actor_first_multiactor_v4z.lua
+          lua5.4 BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_actor_first_multiactor_v4z.lua
+          luajit BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_actor_first_multiactor_v4z.lua
       - name: The one original CMD manifest has exactly the pinned assets used by native 189
         shell: bash
         run: |
