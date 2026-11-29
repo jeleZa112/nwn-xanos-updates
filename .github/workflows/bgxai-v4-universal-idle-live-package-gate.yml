@@ -11,6 +11,8 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua'
       - 'BGXAI/UPDATER_V2/BOOTSTRAP_PIN_V2.json'
       - 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE192_V4V_LAST164_GUARDED.py'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua'
       - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-v4-universal-idle-live-package-gate.yml'
   workflow_dispatch:
@@ -39,6 +41,10 @@ jobs:
           lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua"))'
           luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua /tmp/bgxai_v4_191_luajit.luac
           python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE191_V4U_LAST163_GUARDED.py
+          lua5.3 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua"))'
+          lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua"))'
+          luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua /tmp/bgxai_v4_192_luajit.luac
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE192_V4V_LAST164_GUARDED.py
       - name: The one original CMD manifest has exactly the pinned assets used by native 189
         shell: bash
         run: |
@@ -106,7 +112,7 @@ jobs:
            raise SystemExit("HOLD universal native V4U menu191 absent")
           if v4u[0]["approval"]!="INSTALL_BGXAI_V4U_ACTOR_ELIGIBILITY_GUARDED":
            raise SystemExit("HOLD V4U outer menu guarded token incompatible")
-          if j["modules"][-1]["code"]!=191:
+          if j["modules"][-1]["code"]!=192:
            raise SystemExit("HOLD V4U last menu order")
           for asset in v4u[0]["files"]:
            payload=(root/asset["path"]).read_bytes()
@@ -122,6 +128,35 @@ jobs:
            raise SystemExit("HOLD V4U last162-only rollback missing")
           if 'last162(game)' not in installer or 'len(h)!=163' not in installer:
            raise SystemExit("HOLD V4U previous native installed proof / last163 missing")
+          # Live #163 log confirms normal STAF01 has 5 equipping color
+          # effects, SW1H04 has 3: arbitrary nonzero-count reject was wrong.
+          v4v=[m for m in j["modules"] if m["code"]==192]
+          if len(v4v)!=1 or v4v[0]["mode"]!="guarded" or len(v4v[0]["files"])!=2:
+           raise SystemExit("HOLD onefile 192 absent or malformed")
+          if v4v[0]["approval"]!="INSTALL_BGXAI_V4V_EQUIP_EFFECTS_GUARDED":
+           raise SystemExit("HOLD onefile 192 approval mismatches pinned hub")
+          for asset in v4v[0]["files"]:
+           raw=(root/asset["path"]).read_bytes()
+           if len(raw)!=asset["size"] or hashlib.sha256(raw).hexdigest()!=asset["sha256"]:
+            raise SystemExit("HOLD 192 immutable asset "+asset["path"])
+          fixedsource=(root/v4v[0]["files"][1]["path"]).read_text()
+          installer=(root/v4v[0]["entry"]).read_text()
+          if 'NEW_SHA="'+hashlib.sha256(fixedsource.encode()).hexdigest()+'"' not in installer:
+           raise SystemExit("HOLD 192 runtime source SHA mismatch")
+          if 'meta.effects~=0' in fixedsource:
+           raise SystemExit("HOLD 192 still rejects every ordinary weapon equipping effect")
+          for token in ('NO_WEAPON_ABILITY','UNBOUNDED_EQUIPPING_EFFECT_COUNT','EQUIP_EFFECTS_PRESENT_'):
+           if token not in fixedsource:
+            raise SystemExit("HOLD 192 bounded normal-equipping-effects gate "+token)
+          if 'p.get("status")!="V4U_ACTOR_ELIGIBILITY_INSTALLED_AWAITING_GAMEPLAY"' not in installer:
+           raise SystemExit("HOLD 192 previous user #163 proof status wrong")
+          if 'COPY ~BGXV4V/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~' not in installer:
+           raise SystemExit("HOLD 192 must not alter BCS")
+          if 'ROLLBACK_BGXAI_V4V_RESTORE_LAST163_ONLY' not in installer:
+           raise SystemExit("HOLD 192 last163-only rollback missing")
+          if 'last163(game)' not in installer or 'len(h)!=164' not in installer:
+           raise SystemExit("HOLD 192 exact installed predecessor/last164 state missing")
+          print("BGXAI_ONEFILE192_NORMAL_EQUIP_EFFECTS_ACTOR_GENERIC_PINNED_PASS_NO_GAME")
           print("BGXAI_ONEFILE191_NATIVE_ACTOR_ITM_PINNED_AND_128KB_HUB_PASS_NO_GAME")
           print("BGXAI_ONEFILE190_FIXED_EMPTY_ITEM_NATIVE_LUA_PACKAGE_PASS_NO_GAME")
           print("BGXAI_ONEFILE189_SYNTAX_SHA_PIN_AND_DPLAYER_CONTRACT_PASS_NO_GAME")
