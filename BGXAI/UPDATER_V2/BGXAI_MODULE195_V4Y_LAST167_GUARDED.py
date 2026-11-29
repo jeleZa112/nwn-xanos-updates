@@ -238,9 +238,9 @@ def install(game,token):
  unchanged(game,baseline,("WeiDU.log",CURRENT_LUA))
  evidence={
   "schema":SCHEMA,
-  "status":"V4Y_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY",
+  "status":"V4Y_MANUAL_BACKPACK_REARM_INSTALLED_AWAITING_GAMEPLAY",
   "installed":True,"userApproved":True,"gameModified":True,
-  "newWeiDUComponent":166,"previousComponent166Preserved":True,
+  "newWeiDUComponent":167,"previousComponent166Preserved":True,
   "originalR49Preserved":True,"DPLAYERUnchanged":True,
   "previousLuaSha256":OLD_SHA,"installedLuaSha256":NEW_SHA,
   "backup":str(saved),"baselineSnapshot":baseline,
