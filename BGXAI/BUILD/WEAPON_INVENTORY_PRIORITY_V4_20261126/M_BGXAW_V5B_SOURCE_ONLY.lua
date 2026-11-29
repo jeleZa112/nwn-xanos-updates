@@ -453,6 +453,187 @@ local function inventoryCandidate(actor,first)
    '_PIPS'..best.pips..'_TO'..dest..'_ACTOR'..tostring(fld(actor,'m_id')))
  return best
 end
+
+-- V5B SAFE-IDLE preparation: actor first, item type second, target NEVER
+-- consulted. No combat action or attack timing assumed.
+local function suitableLauncher(actor,first)
+ local best=nil
+ local tie=false
+ local seen={}
+ for slot=35,38 do
+  local item=first[slot]
+  if not item.empty then
+   local ok,meta=simpleUsableItem(actor,item.resref,'LAUNCHER')
+   if ok then
+    local pips=actorPips(actor,meta)
+    if pips~=nil then
+     if not best or pips>best.pips then
+      best={resref=item.resref,slot=slot,typeId=meta.typeId,
+            launcherRequired=meta.launcherRequired,pips=pips,equipped=true,
+            twoHanded=meta.twoHanded}
+      tie=false
+     elseif pips==best.pips and item.resref~=best.resref then tie=true end
+    end
+   end
+  end
+ end
+ for slot=18,33 do
+  local item=first[slot]
+  if not item.empty and (item.flags==0 or item.flags==1) and
+     item.a==0 and item.b==0 and item.c==0 and
+     not seen[item.resref] then
+   local ok,meta=simpleUsableItem(actor,item.resref,'LAUNCHER')
+   if ok then
+    local pips=actorPips(actor,meta)
+    if pips~=nil then
+     if not best or pips>best.pips then
+      best={resref=item.resref,slot=slot,typeId=meta.typeId,
+            launcherRequired=meta.launcherRequired,pips=pips,equipped=false,
+            twoHanded=meta.twoHanded}
+      tie=false
+     elseif pips==best.pips and item.resref~=best.resref then tie=true end
+    end
+   end
+   seen[item.resref]=true
+  end
+ end
+ if tie then
+  diagnostic('HOLD_LAUNCHER_PIPS_TIE_NO_ENEMY_EVIDENCE')
+  return nil
+ end
+ return best
+end
+local function matchingAmmo(actor,first,launcherReq)
+ for slot=11,14 do
+  local item=first[slot]
+  if item and not item.empty and int(item.a,1,65535) then
+   local ok,meta=simpleUsableItem(actor,item.resref,'AMMO')
+   if ok and meta.launcherRequired==launcherReq then return true end
+  end
+ end
+ return false
+end
+local function prepareAmmo(actor,first,launcher)
+ if not launcher or matchingAmmo(actor,first,launcher.launcherRequired) then
+  return nil end
+ local empty=nil
+ for i=11,14 do if first[i].empty then empty=i;break end end
+ if not empty then diagnostic('HOLD_NO_EMPTY_AMMO_QUIVER');return nil end
+ local best=nil
+ local ambiguous=false
+ for i=18,33 do
+  local item=first[i]
+  if not item.empty and (item.flags==0 or item.flags==1) and
+     int(item.a,1,65535) then
+   local ok,meta=simpleUsableItem(actor,item.resref,'AMMO')
+   if ok and meta.launcherRequired==launcher.launcherRequired then
+    if best then ambiguous=true else
+     best={resref=item.resref,slot=i,targetSlot=empty,
+           pips=launcher.pips,kind='AMMO'}
+    end
+   end
+  end
+ end
+ if ambiguous then
+  diagnostic('HOLD_MULTIPLE_AMMO_STACKS_NO_TARGET_PROOF')
+  return nil
+ end
+ if not best then
+  diagnostic('HOLD_LAUNCHER_WITHOUT_COMPATIBLE_AMMO')
+  return nil
+ end
+ local count=0
+ for i=0,38 do
+  if not first[i].empty and first[i].resref==best.resref then
+   count=count+1 end
+ end
+ if count~=1 then diagnostic('HOLD_AMMO_RESREF_NOT_UNIQUE');return nil end
+ diagnostic('IDLE_PREPARE_AMMO_'..best.resref..'_SLOT'..best.targetSlot)
+ return best
+end
+local function prepareLauncher(actor,first,launcher)
+ if not launcher or launcher.equipped or
+    not matchingAmmo(actor,first,launcher.launcherRequired) then return nil end
+ if not first[9].empty and launcher.twoHanded then
+  diagnostic('HOLD_LAUNCHER_TWOHAND_SHIELD_CONFLICT');return nil end
+ local dest=nil
+ for i=35,38 do if first[i].empty then dest=i;break end end
+ if not dest then diagnostic('HOLD_LAUNCHER_NO_EMPTY_QUICKSLOT');return nil end
+ local count=0
+ for i=0,38 do
+  if not first[i].empty and first[i].resref==launcher.resref then
+   count=count+1 end
+ end
+ if count~=1 then diagnostic('HOLD_LAUNCHER_RESREF_NOT_UNIQUE');return nil end
+ diagnostic('IDLE_PREPARE_LAUNCHER_'..launcher.resref..'_SLOT'..dest)
+ return {resref=launcher.resref,slot=launcher.slot,targetSlot=dest,
+         pips=launcher.pips,kind='LAUNCHER'}
+end
+local function prepareShield(actor,first)
+ if not first[9].empty then return nil end
+ local hasOneHand=false
+ -- Skip all offhand equip if ANY current quickslot is two-handed,
+ -- ranged or unknown; never alter a manual choice or disable its effects.
+ for i=35,38 do
+  local item=first[i]
+  if not item.empty then
+   local ok,meta=simpleUsableItem(actor,item.resref,'MELEE')
+   if not ok or meta.twoHanded then
+    diagnostic('HOLD_SHIELD_TWOHAND_OR_UNKNOWN_QUICKSLOT')
+    return nil
+   end
+   hasOneHand=true
+  end
+ end
+ if not hasOneHand then return nil end
+ local best=nil
+ for i=18,33 do
+  local item=first[i]
+  if not item.empty and (item.flags==0 or item.flags==1) and
+     item.a==0 and item.b==0 and item.c==0 then
+   local ok,meta=simpleUsableItem(actor,item.resref,'SHIELD')
+   if ok and not meta.twoHanded then
+    if best then
+     diagnostic('HOLD_MULTIPLE_SHIELDS_NO_ARMOR_BENEFIT_PROOF')
+     return nil
+    end
+    best={resref=item.resref,slot=i,targetSlot=9,pips=0,kind='SHIELD'}
+   end
+  end
+ end
+ if not best then return nil end
+ local count=0
+ for i=0,38 do
+  if not first[i].empty and first[i].resref==best.resref then
+   count=count+1 end
+ end
+ if count~=1 then diagnostic('HOLD_SHIELD_RESREF_NOT_UNIQUE');return nil end
+ diagnostic('IDLE_PREPARE_SHIELD_'..best.resref)
+ return best
+end
+local function nextCandidate(actor,first)
+ local id=fld(actor,'m_id')
+ local done=S.done[id] or {}
+ if not done.MELEE then
+  local item=inventoryCandidate(actor,first)
+  if item then item.kind='MELEE';return item end
+ end
+ local launcher=suitableLauncher(actor,first)
+ if not done.AMMO then
+  local item=prepareAmmo(actor,first,launcher)
+  if item then return item end
+ end
+ if not done.LAUNCHER then
+  local item=prepareLauncher(actor,first,launcher)
+  if item then return item end
+ end
+ if not done.SHIELD then
+  local item=prepareShield(actor,first)
+  if item then return item end
+ end
+ diagnostic('IDLE_NO_SAFE_EQUIPMENT_DELTA')
+ return nil
+end
 local function prove(actor,phase)
  local id=context(actor,phase)
  if not id then return nil end
@@ -460,12 +641,12 @@ local function prove(actor,phase)
  local a=inventory(actor)
  local b=inventory(actor)
  if not stableEqual(a,b) then return nil end
- local c=inventoryCandidate(actor,a)
+ local c=nextCandidate(actor,a)
  if not c then return nil end
  local again=context(actor,phase)
  if again~=id then return nil end
  return {id=id,actor=actor,item=c.resref,slot=c.slot,
-         targetSlot=c.targetSlot,actorPips=c.pips}
+         targetSlot=c.targetSlot,actorPips=c.pips,kind=c.kind}
 end
 -- Engine-driven two-call flow without cross-call userdata identity:
 -- trigger only checks a CURRENT actor, action472 independently revalidates
