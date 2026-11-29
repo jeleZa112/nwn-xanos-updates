@@ -7,6 +7,7 @@
 -- backpack slot 18..33 to weapon0. OUT OF COMBAT ONLY.
 -- This is NOT a target-specific DPR optimizer and must never act in combat.
 -- No new Lua functions override another mod's exports.
+local triggerEvaluatedInSession=false
 local S={
  schema='BGXAI_V4_UNIVERSAL_IDLE_FIRST_LIVE_V1',
  active=false,prepared={},consumed={},lastScans={},itemCache={},
@@ -223,6 +224,10 @@ local function prove(actor,phase)
  return {id=id,actor=actor,item=c.resref,slot=c.slot}
 end
 local function trigger()
+ if not triggerEvaluatedInSession then
+  triggerEvaluatedInSession=true
+  print('[BGXAI V4R] universal DPLAYER BCS trigger evaluated')
+ end
  local actor=rawget(_G,'EEex_LuaTrigger_Object')
  if actor==nil or not S.active then return false end
  local id=context(actor,'TRIGGER')
@@ -278,6 +283,7 @@ if type(onDestroy)=='function' then
   S.consumed={}
   S.lastScans={}
   S.itemCache={}
+  triggerEvaluatedInSession=false
   S.lastStatus='RESET_GAME_DESTROYED_NO_ACTIONS'
  end)
 end
@@ -287,12 +293,12 @@ if rawget(_G,'BGXAI_V4ActionGate')==nil and
    rawget(_G,'BGXAI_V4ActionRun')==nil then
  rawset(_G,'BGXAI_V4ActionGate',function()
   local ok,v=pcall(trigger)
-  if not ok then S.lastStatus='HOLD_NATIVE_TRIGGER_EXCEPTION';return false end
+  if not ok then diagnostic('HOLD_NATIVE_TRIGGER_EXCEPTION');return false end
   return v==true
  end)
  rawset(_G,'BGXAI_V4ActionRun',function()
   local ok,v=pcall(run)
-  if not ok then S.lastStatus='HOLD_NATIVE_ACTION_EXCEPTION';return -1 end
+  if not ok then diagnostic('HOLD_NATIVE_ACTION_EXCEPTION');return -1 end
   return v
  end)
  S.active=true
