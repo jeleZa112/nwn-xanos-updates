@@ -27,6 +27,7 @@ GAME=Path(r"C:\Games\BG_EET_FOXX_NEW")
 SRC=Path(__file__).resolve().parents[2]/(
  "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua")
 OLD_SHA="30146fc5a363d24be72237426799eeb7942f48d745deb227bdf7f1fb4271399c"
+OLD_SHA_Y="05164c277198cc3a0eb19a7f6546665e18e6340ec68e24e4a7db21c17f83d86b"
 NEW_SHA="3daee73d7fa2ccc5049da78aa71120bc11890613731c62d8cba6fc48b577b3d1"
 NEW_BYTES=26670
 WEIDU_SHA="0d17e26e3f3ef5b36796eb0ee8ae73cb851d8b62c9702c2e224da2945caafb75"
@@ -37,6 +38,7 @@ CURRENT_LUA="override/M_BGXAW.lua"
 DPLAYER="override/DPLAYER.BCS"
 BDDEFAI="override/BDDEFAI.BCS"
 PROOF_PREV="BGXV4X/PROOF.json"
+PROOF_PREV_Y="BGXV4Y/PROOF.json"
 WORK="BGXV4Z"
 PROOF="BGXV4Z/PROOF.json"
 EXE="BGXV4Z/setup-BGXV4Z.exe"
@@ -49,6 +51,8 @@ LAST166=re.compile(
  r"^~(?:[^~]*[/\\])?BGXV4X[/\\]SETUP-BGXV4X[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
 LAST167=re.compile(
  r"^~(?:[^~]*[/\\])?BGXV4Z[/\\]SETUP-BGXV4Z[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
+LAST_Y=re.compile(
+ r"^~(?:[^~]*[/\\])?BGXV4Y[/\\]SETUP-BGXV4Y[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
 TP2_TEXT=(
  "BACKUP ~BGXV4Z/backup~\n"
  "AUTHOR ~BGXAI V4Z physical equipment manual rearm~\n"
@@ -114,28 +118,35 @@ def source():
   raise Hold("HOLD_V4Z_RUNTIME_SCRIPT_UNSAFE_OR_CROSS_CALL_IDENTITY")
  return raw
 
-def last166(game):
+def predecessor(game):
  h=history(game)
- if len(h)!=166 or not LAST166.match(h[-1]):
-  raise Hold("HOLD_V4Z_NOT_EXACT_USER_LAST166")
- p=json.loads(read(path(game,PROOF_PREV)).decode("utf-8"))
- if (type(p) is not dict or
-     p.get("status")!="V4X_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY" or
-     p.get("installed") is not True or
-     p.get("userApproved") is not True or
-     p.get("previousComponent165Preserved") is not True or
-     p.get("originalR49Preserved") is not True or
+ if len(h)==166 and LAST166.match(h[-1]):
+  old=OLD_SHA
+  proof=PROOF_PREV
+  expected="V4X_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY"
+  field="previousComponent165Preserved"
+ elif len(h)==167 and LAST166.match(h[-2]) and LAST_Y.match(h[-1]):
+  old=OLD_SHA_Y
+  proof=PROOF_PREV_Y
+  expected="V4Y_MANUAL_BACKPACK_REARM_INSTALLED_AWAITING_GAMEPLAY"
+  field="previousComponent166Preserved"
+ else:
+  raise Hold("HOLD_V4Z_NOT_EXACT_V4X_LAST166_OR_V4Y_LAST167")
+ p=json.loads(read(path(game,proof)).decode("utf-8"))
+ if (type(p) is not dict or p.get("status")!=expected or
+     p.get("installed") is not True or p.get("userApproved") is not True or
+     p.get(field) is not True or p.get("originalR49Preserved") is not True or
      p.get("DPLAYERUnchanged") is not True or
-     p.get("installedLuaSha256")!=OLD_SHA or
+     p.get("installedLuaSha256")!=old or
      p.get("gameplayEquippedVerified") is not False or
-     sha(path(game,CURRENT_LUA))!=OLD_SHA or
+     sha(path(game,CURRENT_LUA))!=old or
      sha(path(game,DPLAYER))!=DPLAYER_SHA or
      sha(path(game,BDDEFAI))!=BDDEFAI_SHA):
-  raise Hold("HOLD_V4Z_LAST166_PROOF_OR_ORIGINAL_RESOURCES_DRIFT")
- return p
+  raise Hold("HOLD_V4Z_PREDECESSOR_NATIVE_PROOF_OR_RESOURCE_DRIFT")
+ return {"count":len(h),"sha":old,"proof":proof,"last":h[-1]}
 
 def snapshot(game):
- paths=("chitin.key","WeiDU.log",PROOF_PREV,CURRENT_LUA,
+ paths=("chitin.key","WeiDU.log",PROOF_PREV,PROOF_PREV_Y,CURRENT_LUA,
         DPLAYER,BDDEFAI,"override/M_BGXR27.lua",
         "override/M_BGXR46_WITNESS.lua")
  return {n:sha(path(game,n),required=n in (
@@ -176,85 +187,100 @@ def call(game,uninstall=False):
  output=(result.stdout or "")+"\n"+(result.stderr or "")
  if result.returncode!=0 or re.search(r"(?im)^\s*(ERROR:|FATAL ERROR:)",output):
   raise Hold("HOLD_V4Z_NATIVE_WEIDU_STOP_PRESERVE_OUTPUT")
-def last167(game):
+def installed(game):
  h=history(game)
- if len(h)!=167 or not LAST166.match(h[-2]) or not LAST167.match(h[-1]):
-  raise Hold("HOLD_V4Z_NOT_EXACT_LAST167")
+ if len(h) not in (167,168) or not LAST167.match(h[-1]):
+  raise Hold("HOLD_V4Z_LAST_COMPONENT_NOT_V4Z")
  p=json.loads(read(path(game,PROOF)).decode("utf-8"))
+ prev=p.get("baseWeiDUCount")
+ if prev not in (166,167) or len(h)!=prev+1:
+  raise Hold("HOLD_V4Z_BAD_INSTALLED_PREDECESSOR_COUNT")
+ if prev==166 and not LAST166.match(h[-2]):
+  raise Hold("HOLD_V4Z_BAD_INSTALLED_LAST166_PARENT")
+ if prev==167 and (not LAST_Y.match(h[-2]) or not LAST166.match(h[-3])):
+  raise Hold("HOLD_V4Z_BAD_INSTALLED_LAST167_PARENT")
+ old=OLD_SHA if prev==166 else OLD_SHA_Y
  if (type(p) is not dict or p.get("schema")!=SCHEMA or
      p.get("status")!="V4Z_ACTOR_FIRST_INSTALLED_AWAITING_GAMEPLAY" or
-     p.get("installed") is not True or
-     p.get("userApproved") is not True or
-     p.get("previousLuaSha256")!=OLD_SHA or
+     p.get("installed") is not True or p.get("userApproved") is not True or
+     p.get("previousLuaSha256")!=old or
      p.get("installedLuaSha256")!=NEW_SHA or
-     p.get("gameplayEquippedVerified") is not False or
-     p.get("previousComponent166Preserved") is not True or
+     p.get("previousComponentPreserved") is not True or
      sha(path(game,CURRENT_LUA))!=NEW_SHA or
      sha(path(game,DPLAYER))!=DPLAYER_SHA or
      sha(path(game,BDDEFAI))!=BDDEFAI_SHA):
-  raise Hold("HOLD_V4Z_ACTUAL_GAME_LAST167_OR_PROOF_INVALID")
+  raise Hold("HOLD_V4Z_INSTALLED_NATIVE_PROOF_OR_RESOURCES_DRIFT")
  return p
 
 def status(game):
  protect(game)
  h=history(game)
- if len(h)==166:
-  last166(game)
-  return {"schema":SCHEMA,"status":"V4Z_NOT_INSTALLED_LAST166_UNCHANGED",
-          "installed":False,"gameModified":False}
- p=last167(game)
- return {"schema":SCHEMA,"status":"V4Z_INSTALLED_LAST167_AWAITING_GAMEPLAY",
-         "installed":True,"gameModified":False,
-         "gameplayEquippedVerified":False}
+ if h and LAST167.match(h[-1]):
+  p=installed(game)
+  return {"schema":SCHEMA,"status":"V4Z_INSTALLED_AWAITING_GAMEPLAY",
+          "installed":True,"newWeiDUComponent":p["newWeiDUComponent"],
+          "gameModified":False}
+ prev=predecessor(game)
+ return {"schema":SCHEMA,"status":"V4Z_READY_GUARDED_NOT_INSTALLED",
+         "installed":False,"previousWeiDUCount":prev["count"],"gameModified":False}
+
 def install(game,token):
  if token!=INSTALL:raise Hold("HOLD_V4Z_EXACT_TYPED_INSTALL_REQUIRED")
  protect(game,closed=True)
- last166(game)
+ prev=predecessor(game)
  new=source()
  for n in (WORK,STAGE,TP2,EXE,PROOF):
   if path(game,n).exists():raise Hold("HOLD_V4Z_STAGING_ALREADY_EXISTS")
  compiler(game)
  baseline=snapshot(game)
  saved=backup(game,baseline)
- protect(game,closed=True);last166(game);unchanged(game,baseline)
+ protect(game,closed=True)
+ if predecessor(game)!=prev:raise Hold("HOLD_V4Z_PREINSTALL_PREDECESSOR_CHANGED")
+ unchanged(game,baseline)
  path(game,WORK).mkdir(exist_ok=False)
  path(game,STAGE).parent.mkdir(parents=True,exist_ok=False)
  path(game,STAGE).write_bytes(new)
  path(game,TP2).write_text(TP2_TEXT,encoding="ascii",newline="\n")
  shutil.copy2(compiler(game),path(game,EXE))
  if sha(path(game,STAGE))!=NEW_SHA or sha(path(game,EXE))!=WEIDU_SHA:
-  raise Hold("HOLD_V4Z_STAGING_NATIVE_ASSET_DRIFT")
- protect(game,closed=True);last166(game);unchanged(game,baseline)
+  raise Hold("HOLD_V4Z_STAGING_NATIVE_SHA_DRIFT")
+ protect(game,closed=True)
+ if predecessor(game)!=prev:raise Hold("HOLD_V4Z_PREINSTALL_STATE_CHANGED")
+ unchanged(game,baseline)
  path(game,PROOF).write_text(json.dumps({
   "schema":SCHEMA,"status":"V4Z_PENDING_WEIDU_MANUAL_REVIEW_IF_STOP",
   "backup":str(saved),"baselineSnapshot":baseline,
-  "previousLuaSha256":OLD_SHA,"installedLuaSha256":NEW_SHA},indent=2),encoding="utf-8")
- # Game mutation starts now. No automated rollback/retry under any condition.
+  "baseWeiDUCount":prev["count"],
+  "previousLuaSha256":prev["sha"],"installedLuaSha256":NEW_SHA},indent=2),encoding="utf-8")
+ # Native mutation begins; never auto-retry or auto-rollback on a failure.
  call(game)
  h=history(game)
- if len(h)!=167 or not LAST166.match(h[-2]) or not LAST167.match(h[-1]):
-  raise Hold("HOLD_V4Z_AFTER_NATIVE_INSTALL_NOT_LAST167")
- if sha(path(game,CURRENT_LUA))!=NEW_SHA:
-  raise Hold("HOLD_V4Z_RUNTIME_SOURCE_NOT_CHANGED")
+ if (len(h)!=prev["count"]+1 or h[-2]!=prev["last"] or
+     not LAST167.match(h[-1]) or sha(path(game,CURRENT_LUA))!=NEW_SHA):
+  raise Hold("HOLD_V4Z_POST_NATIVE_LAST_OR_LUA_DRIFT")
  unchanged(game,baseline,("WeiDU.log",CURRENT_LUA))
  evidence={
-  "schema":SCHEMA,
-  "status":"V4Z_ACTOR_FIRST_INSTALLED_AWAITING_GAMEPLAY",
+  "schema":SCHEMA,"status":"V4Z_ACTOR_FIRST_INSTALLED_AWAITING_GAMEPLAY",
   "installed":True,"userApproved":True,"gameModified":True,
-  "newWeiDUComponent":167,"previousComponent166Preserved":True,
+  "baseWeiDUCount":prev["count"],
+  "newWeiDUComponent":prev["count"]+1,
+  "previousComponentPreserved":True,
   "originalR49Preserved":True,"DPLAYERUnchanged":True,
-  "previousLuaSha256":OLD_SHA,"installedLuaSha256":NEW_SHA,
+  "previousLuaSha256":prev["sha"],"installedLuaSha256":NEW_SHA,
   "backup":str(saved),"baselineSnapshot":baseline,
   "ordersSentAtInstall":0,"gameplayEquippedVerified":False,
-  "noAutoRetry":True}
+  "noAutoRetry":True,"noAutoRollback":True}
  path(game,PROOF).write_text(json.dumps(evidence,indent=2),encoding="utf-8")
  return evidence
+
 def undo(game,token):
  if token!=ROLLBACK:raise Hold("HOLD_V4Z_EXACT_LAST_ONLY_UNDO_TOKEN")
  protect(game,closed=True)
- p=last167(game)
+ p=installed(game)
  baseline=p["baselineSnapshot"]
- if not isinstance(baseline,dict) or baseline.get(CURRENT_LUA)!=OLD_SHA:
+ prev=p["baseWeiDUCount"]
+ old=p["previousLuaSha256"]
+ if (not isinstance(baseline,dict) or baseline.get(CURRENT_LUA)!=old):
   raise Hold("HOLD_V4Z_RESTORE_PREIMAGE_MISSING")
  unchanged(game,baseline,("WeiDU.log",CURRENT_LUA))
  home=os.environ.get("USERPROFILE")
@@ -271,16 +297,17 @@ def undo(game,token):
    raise Hold("HOLD_V4Z_BACKUP_SOURCE_CHANGED")
  call(game,uninstall=True)
  h=history(game)
- if len(h)!=166 or not LAST166.match(h[-1]) or \
-    sha(path(game,CURRENT_LUA))!=OLD_SHA:
+ if (len(h)!=prev or sha(path(game,CURRENT_LUA))!=old or
+     not (LAST166.match(h[-1]) if prev==166 else LAST_Y.match(h[-1]))):
   raise Hold("HOLD_V4Z_NATIVE_ROLLBACK_MANUAL_REVIEW")
  unchanged(game,baseline,("WeiDU.log",))
- p["status"]="V4Z_ROLLED_BACK_TO_LAST166"
+ p["status"]="V4Z_ROLLED_BACK_TO_PARENT"
  p["installed"]=False
  p["rollbackUtc"]=datetime.now(timezone.utc).isoformat()
  path(game,PROOF).write_text(json.dumps(p,indent=2),encoding="utf-8")
- return {"schema":SCHEMA,"status":"V4Z_RESTORED_LAST166",
+ return {"schema":SCHEMA,"status":"V4Z_RESTORED_LAST_PARENT",
          "installed":False,"gameModified":True,"noAutoRetry":True}
+
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument("--game",required=True,type=Path)
@@ -292,7 +319,7 @@ def main():
       "status":"HOLD_V4Z_ORIGINAL_ONEFILE_TYPED_APPROVAL"}))
   return 3
  print("V4Z actor-first multi-actor equipment: "
-       "0=exit, 1=status RO, 2=guarded install last167, 3=last-only rollback")
+       "0=exit, 1=status RO, 2=guarded install last166/167, 3=last-only rollback")
  choice=input("V4Z choice [0]: ").strip()
  if choice not in ("1","2","3"):
   print(json.dumps({"schema":SCHEMA,"status":"V4Z_CANCELLED_NO_WRITES"}))
