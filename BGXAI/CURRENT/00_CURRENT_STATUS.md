@@ -1,5 +1,13 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 29.11.2026 — ONEFILE MODULE 188 READY: НАСТОЯЩАЯ EET NATIVE COMPILATION
+
+**Больше не запускаем старые тесты. Реальный следующий шаг находится в оригинальном CMD.** [Источник module188](https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/UPDATER_V2/BGXAI_MODULE188_V4_NATIVE_ACTION472_RO.py) добавлен в **тот же** BGXAI/UPDATER_V2/MODULES_V1.json (пункт 188), через неизменённые BGXAI_UPDATE.cmd и BGXAI_HUB_V2.ps1. Новый модуль не использует персональный Name, STAF01, портрет, второй listener или отдельный updater. Он SHA-проверенно подтягивает существующий V3 native WeiDU backend и универсальный V4 BAF, при **закрытой** EET компилирует новый EEex_LuaAction(472) + EEex_LuaTrigger **в TEMP**, проверяет реальный установленный ACTION.IDS/WeiDU, удаляет TEMP и не меняет игру, EPS, WeiDU.log, BCS или save.
+
+**Инструкция для пользователя — один необходимый запуск в Windows:** закрыть игру/InfinityLoader → прежний C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd → **188** → прислать только итог JSON/вывод (PASS или HOLD), без повторов, префлайтов или отката. Код изолированного компилятора [e44e7d6](https://github.com/jeleZa112/nwn-xanos-updates/commit/e44e7d69f028b55486f642a6c504a280f09b8cf0), манифест [844eca2](https://github.com/jeleZa112/nwn-xanos-updates/commit/844eca23ff05cafae2a3ec48fe3a9086ac3eb8fd). Нативный результат user EET **ещё неизвестен**; не писать NATIVE PASS до появления консоли.
+
+**После PASS:** следующий кодовый этап — реальный source of truth для BCS owner/EPS/manual/round, live альтернативного оружия и минимальный одобренный guarded install в этот же CMD. **Нельзя** до этого развертывать инертный BAF как якобы действующий ИИ. GAME DEPLOY / LIVE autoequip = **НЕ ГОТОВО**, текущий игровой WeiDU R49 #160 без подтверждённого XEquip. R50 #161 не устанавливать и не запускать rollback при HOLD.
+
 ## 29.11.2026 — UNIVERSAL EEEX ACTION472 EXECUTOR SOURCE, 153×3 / 609×3 PASS
 
 **Функциональная дельта:** впервые подготовлен action-phase мост в уже существующем каталоге BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126: M_BGXAI_V4_NATIVE_BCS_ACTION_BRIDGE_SOURCE_ONLY.lua + BGXAI_V4_UNIVERSAL_LUAACTION_SOURCE_ONLY.baf. Это НЕ новый обновлятор и НЕ второй listener, и не привязка к Джагану/Халиду. Upstream EEex v1.1.7 предоставляет EEex_LuaTrigger_Object в IF, а EEex_LuaAction_Object в RESPONSE (ID 472); EEex_Action_QueueResponseStringOnAIBase может ставить V4 whitelist-команду в очередь своего actor, без instant action и ClearActions.
