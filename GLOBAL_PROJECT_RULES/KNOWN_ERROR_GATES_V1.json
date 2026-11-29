@@ -1460,6 +1460,21 @@
       "safe_action": "Keep ONE original BGXAI_UPDATE.cmd. Same bootstrap channel BOOTSTRAP_PIN_V2.json points to immutable hub commit f187d1fc2f14a718ad284b766560c2549bb1600f, exact 14869 bytes SHA256 32ca081c91736640c73333ab0151602d42d5d5820e91577ae9e61aa20f3cd3f8. This hub validates live RAW/CDN first but if invalid/stale, fetches immutable manifest commit 6cdeeb5f3d12b464c37f3b3a94312867cd9959aa, exact 36430 bytes SHA256 1e11447404cbc4134aa0219dca4776c382233f585dbded57d8da3067461c46b6. Windows PS51 complete Check-Index selftest passes all 17 modules and rejects comma/token. User re-launch once; verify PIN f187 and menu 196; no manual rollback/cache delete. If bootstrap remains 1e056d..., address bootstrap descriptor freshness rather than repeat 196.",
       "closure_condition": "Final onefile workflow CI 46241094932 SUCCESS Windows real PS5.1 + Linux SHA/package checks. User-local channel update and menu196 still unverified, no claim of game deploy or live weapon optimization.",
       "game_modified": false
+    },
+    {
+      "error_id": "BGXAI_V4Z_FALSE_ALL_KIT_RESTRICTION_PREVENTS_SW1H04_AND_MANUAL_STAFF_REARM_20261129",
+      "project": "BGXAI",
+      "discovered_at": "2026-11-29",
+      "type": "CONFIRMED_LIVE_RUNTIME_DECISION_DEFECT",
+      "status": "ROOT_CAUSE_CONFIRMED_SOURCE_CORRECTED_TEST_PASS_NOT_INSTALLED",
+      "evidence": "User uploaded BGXAI_V4R(5).log 219826 bytes 1068 lines. L153 SW1H04 false KIT_RESTRICTION_NOT_PROVEN and L154 HOLD_EXISTING_WEAPON_RANK_NOT_PROVEN; L329+ Khalid LONGSWORD 2 pips, QUARTERSTAFF 0; L340-365 native385 staff physical move; L463-501 manual rearm and second physical move; L757 CombatCounter(0) hard block after enemy appears; other party actor observed in R27 and V4Z. IESDP kit bits item bytes0x29,0x2B,0x2D,0x2F are actor-specific, not global unusability flags. https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm",
+      "root_cause": "Installed V4Z rejected any ITM with ANY kit exclusion byte nonzero, including basic SW1H04 usable by trueclass. Scanned remaining eligible staff instead; manualRearmGate blindly re-equipped after user removed staff; script explicitly idle-only CombatCounter(0), no enemy targeting or ranged combat switching.",
+      "code_delta": "V5A source-only Lua 26663 bytes SHA256 8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6: current actor kit-specific bit check for standard documented kits, unknown HOLD; manual rearm entirely removed; current xEquipItem385 transport, shield preservation and action queue unchanged.",
+      "test_proof": "GitHub Actions https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46242679371 SUCCESS: 63 actor kit/manual-override regression cases + 12 existing actor-first ranker cases in Lua5.3, Lua5.4 and LuaJIT. GAME NOT MODIFIED.",
+      "do_not_repeat": "Do not ask for the same BGXAI_V4R(5).log. Do not repeat STAF01 native equip or old module196 install/preflight. Do not fake manual/EPS origin or target APR to force combat switch, or remove kit checking wholesale. Do not introduce Khalid-only workaround, destructive FillSlot or action cancel.",
+      "safe_action": "Continue existing source-only V3/V4 actor+target planner integration, verify exact native alternative effective APR/THAC0, ammunition and safe boundary before implementing ONE universal guarded in-combat executor through SAME BGXAI_UPDATE.cmd. Do not auto rollback on HOLD or STOP.",
+      "closure_condition": "Requires native guarded source/package safe test plus one live gameplay session across at least 2 different companions: sword outranks staff when legal, manual removal respected, target-appropriate melee/ranged choice only at safe action boundary, no attack/EPS interruptions. Current code SOURCE PASS only.",
+      "game_modified": false
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
