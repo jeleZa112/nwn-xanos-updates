@@ -67,13 +67,17 @@ def checked_baf(path: Path) -> bytes:
         "InParty(Myself)" not in txt or
         "ActionListEmpty()" not in txt):
         raise Hold("HOLD_V4_NATIVE_UNIVERSAL_472_BAF_CONTRACT")
+    # BAF header comments mention prohibited legacy keywords by name.
+    # Evaluate ENGINE code only, not explanatory comments.
+    code = "\n".join(line for line in txt.splitlines()
+                     if not line.lstrip().startswith("//"))
     forbidden = (
         "Name(", "InPartySlot(", "Race(", "Class(", "STAF01",
         "XEquipItem(", "SelectWeaponAbility(", "ClearActions(",
         "ActionOverride(", "Attack(", "SetGlobal(", "SetGlobalTimer(",
         "Continue()", "ForceSpell(", "CreateItem(", "FillSlot(",
     )
-    if any(token in txt for token in forbidden):
+    if any(token in code for token in forbidden):
         raise Hold("HOLD_V4_NATIVE_ACTOR_SPECIFIC_OR_ACTION_IN_SOURCE")
     return data
 
