@@ -1,0 +1,20 @@
+// BGXAI UNIVERSAL V4 EEex 1.1.7 BCS action-phase SOURCE ONLY.
+// NOT INSTALLED / DO NOT RUN DIRECTLY / do NOT replace BDDEFAI/DPLAYER.
+// Source design: append as LOWEST priority AFTER existing EPS actions only
+// via the SAME user-approved guarded one-file updater in a FUTURE stage.
+// No character Name(), race, fixed class, portrait, STAF01 or fixed slot.
+// EEex_LuaTrigger gets exact AI actor; EEex_LuaAction (472) runs in
+// BCS RESPONSE and gets the same actor via EEex_LuaAction_Object.
+// These globals are NEVER bound merely by loading the Lua module.
+// Conditions are deliberately conservative and do not alone prove a round
+// ended, an EPS/manual order's origin, or alternative weapon eligibility.
+IF
+  InParty(Myself)
+  ActionListEmpty()
+  !StateCheck(Myself,STATE_PANIC)
+  !StateCheck(Myself,STATE_HELPLESS)
+  EEex_LuaTrigger("return type(BGXAI_V4ActionGate)=='function' and BGXAI_V4ActionGate()")
+THEN
+  RESPONSE #100
+    EEex_LuaAction("if type(BGXAI_V4ActionRun)=='function' then return BGXAI_V4ActionRun() end")
+END
