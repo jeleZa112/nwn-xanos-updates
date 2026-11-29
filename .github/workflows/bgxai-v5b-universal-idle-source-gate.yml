@@ -1,0 +1,53 @@
+name: BGXAI V5B safe idle multi-role actor-first source gate
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5B_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5b_universal_staging.lua'
+      - '.github/workflows/bgxai-v5b-universal-idle-source-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-and-safe-native-invariants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check actual V5B Lua parser and multi-actor stage decisions in three engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.3 lua5.4 luajit
+          f=BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5B_SOURCE_ONLY.lua
+          lua5.3 -e "assert(loadfile('$f'))"
+          lua5.4 -e "assert(loadfile('$f'))"
+          luajit -b "$f" /tmp/bgxai_v5b_actual_source.luac
+          for lua in lua5.3 lua5.4 luajit; do
+            "$lua" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5b_universal_staging.lua
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5B_SOURCE_ONLY.lua")
+          b=p.read_bytes()
+          assert 30000 < len(b) < 48000
+          for marker in [b"local function nextCandidate(actor,first)",
+                         b"local function prepareAmmo(actor,first,launcher)",
+                         b"local function prepareLauncher(actor,first,launcher)",
+                         b"local function prepareShield(actor,first)",
+                         b"ACTOR_SEEN id=", b"PHYSICAL_EQUIP_VERIFIED",
+                         b"if S.frozen[id] then return false end",
+                         b"CombatCounter(0)", b"!See([EVILCUTOFF])",
+                         b"EEex_Action_QueueResponseStringOnAIBase",
+                         b"parsedNativeAction(action,candidate.item,candidate.targetSlot)"]:
+            assert marker in b,marker
+          for bad in [b'ClearActions(', b'FillSlot(',
+                      b'manualRearmGate(',b'EEex_Action_AddSpriteStartedActionListener(',
+                      b'ExecuteResponseStringOnAIBaseInstantly(']:
+            assert bad not in b,bad
+          print("BGXAI_V5B_TEST_PASS SOURCE ONLY bytes",len(b),"sha256",hashlib.sha256(b).hexdigest())
+          print("BGXAI_V5B_NO_GAME_CHANGES true")
+          PY
