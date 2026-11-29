@@ -40,6 +40,16 @@ jobs:
           idx=(root/"BGXAI/UPDATER_V2/MODULES_V1.json").read_bytes()
           if len(idx)>32768:raise SystemExit("HOLD manifest exceeds hub limit")
           j=json.loads(idx)
+          # Mirror the current permanent BGXAI_HUB_V2.ps1 Check-Index guard.
+          # We previously shipped OPEN_BGXAI_ which led to silent fallback
+          # to the cached last-good manifest and UNKNOWN_MODULE for #190.
+          import re
+          for module in j["modules"]:
+           if module["mode"]=="guarded" and not re.fullmatch(
+              r"(?:INSTALL|ROLLBACK)_BGXAI_[A-Z0-9_]{8,100}",
+              module.get("approval","")
+           ):
+            raise SystemExit("HOLD guarded hub token incompatible: "+str(module["code"]))
           m=[x for x in j["modules"] if x["code"]==189]
           if len(m)!=1 or m[0]["mode"]!="guarded" or len(m[0]["files"])!=3:raise SystemExit("HOLD module189")
           if m[0]["approval"]!="INSTALL_BGXAI_V4_OPEN_GUARDED_MENU_NO_GAME_WRITES":
@@ -62,7 +72,7 @@ jobs:
           fixed=[x for x in j["modules"] if x["code"]==190]
           if len(fixed)!=1 or fixed[0]["mode"]!="guarded" or len(fixed[0]["files"])!=2:
            raise SystemExit("HOLD missing universal native V4R guarded 190")
-          if fixed[0]["approval"]!="OPEN_BGXAI_V4R_NATIVE_REPAIR_GUARDED":
+          if fixed[0]["approval"]!="INSTALL_BGXAI_V4R_NATIVE_REPAIR_GUARDED":
            raise SystemExit("HOLD module190 guarded approval")
           for asset in fixed[0]["files"]:
            payload=(root/asset["path"]).read_bytes()
