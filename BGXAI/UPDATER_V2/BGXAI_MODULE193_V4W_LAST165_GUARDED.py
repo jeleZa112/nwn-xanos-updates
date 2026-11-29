@@ -7,7 +7,7 @@ and rejected callback wrapper identity via expected.actor~=actor SILENTLY.
 Lua EEex action472 now independently proves current actor/inventory and
 queues once. It logs action-phase causes and checks native queue length.
 All item/actor/scene guards stay; no manual/EPS action interruption.
-Only override/M_BGXAW.lua is replaced via WeiDU last165 -> last165,
+Only override/M_BGXAW.lua is replaced via WeiDU last164 -> last165,
 typed and externally backed up. No auto retry or rollback.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ import shutil
 import subprocess
 import tempfile
 
-SCHEMA="BGXAI_V4W_EQUIP_EFFECT_COUNT_LAST165_GUARDED_V1"
+SCHEMA="BGXAI_V4W_NATIVE_SINGLE_CALLBACK_LAST165_GUARDED_V1"
 GAME=Path(r"C:\Games\BG_EET_FOXX_NEW")
 SRC=Path(__file__).resolve().parents[2]/(
  "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4W_SOURCE_ONLY.lua")
@@ -45,7 +45,7 @@ EXE="BGXV4W/setup-BGXV4W.exe"
 TP2="BGXV4W/setup-BGXV4W.tp2"
 STAGE="BGXV4W/staged/M_BGXAW.lua"
 OPEN="INSTALL_BGXAI_V4W_NATIVE_DISPATCH_BRIDGE_GUARDED"
-INSTALL="INSTALL_BGXAI_V4W_ENGINE_EQUIP_EFFECTS_LAST164"
+INSTALL="INSTALL_BGXAI_V4W_NATIVE_CURRENT_ACTION165"
 ROLLBACK="ROLLBACK_BGXAI_V4W_RESTORE_LAST164_ONLY"
 LAST164=re.compile(
  r"^~(?:[^~]*[/\\])?BGXV4V[/\\]SETUP-BGXV4V[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
@@ -182,7 +182,7 @@ def last165(game):
   raise Hold("HOLD_V4W_NOT_EXACT_LAST165")
  p=json.loads(read(path(game,PROOF)).decode("utf-8"))
  if (type(p) is not dict or p.get("schema")!=SCHEMA or
-     p.get("status")!="V4V_NATIVE_EFFECTS_FIXED_AWAITING_GAMEPLAY" or
+     p.get("status")!="V4W_NATIVE_DISPATCH_BRIDGE_INSTALLED_AWAITING_GAMEPLAY" or
      p.get("installed") is not True or
      p.get("userApproved") is not True or
      p.get("previousLuaSha256")!=OLD_SHA or
