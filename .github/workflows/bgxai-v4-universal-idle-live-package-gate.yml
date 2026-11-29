@@ -13,6 +13,8 @@ on:
       - 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE192_V4V_LAST164_GUARDED.py'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE193_V4W_LAST165_GUARDED.py'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4W_SOURCE_ONLY.lua'
       - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-v4-universal-idle-live-package-gate.yml'
   workflow_dispatch:
@@ -45,6 +47,10 @@ jobs:
           lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua"))'
           luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua /tmp/bgxai_v4_192_luajit.luac
           python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE192_V4V_LAST164_GUARDED.py
+          lua5.3 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4W_SOURCE_ONLY.lua"))'
+          lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4W_SOURCE_ONLY.lua"))'
+          luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4W_SOURCE_ONLY.lua /tmp/bgxai_v4_193_luajit.luac
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE193_V4W_LAST165_GUARDED.py
       - name: The one original CMD manifest has exactly the pinned assets used by native 189
         shell: bash
         run: |
@@ -112,7 +118,7 @@ jobs:
            raise SystemExit("HOLD universal native V4U menu191 absent")
           if v4u[0]["approval"]!="INSTALL_BGXAI_V4U_ACTOR_ELIGIBILITY_GUARDED":
            raise SystemExit("HOLD V4U outer menu guarded token incompatible")
-          if j["modules"][-1]["code"]!=192:
+          if j["modules"][-1]["code"]!=193:
            raise SystemExit("HOLD V4U last menu order")
           for asset in v4u[0]["files"]:
            payload=(root/asset["path"]).read_bytes()
@@ -156,6 +162,44 @@ jobs:
            raise SystemExit("HOLD 192 last163-only rollback missing")
           if 'last163(game)' not in installer or 'len(h)!=164' not in installer:
            raise SystemExit("HOLD 192 exact installed predecessor/last164 state missing")
+          # User's real #164 EEex log: STAF01 eligible at line335 and
+          # action472 observed repeatedly; old trigger saved Lua userdata
+          # and native action phase compared wrappers by Lua identity.
+          # V4W action re-evaluates CURRENT actor and item in the SAME
+          # LuaAction472 invocation, records any failure, queues once.
+          w=[m for m in j["modules"] if m["code"]==193]
+          if len(w)!=1 or w[0]["mode"]!="guarded" or len(w[0]["files"])!=2:
+           raise SystemExit("HOLD onefile193 missing or malformed")
+          if w[0]["approval"]!="INSTALL_BGXAI_V4W_NATIVE_DISPATCH_BRIDGE_GUARDED":
+           raise SystemExit("HOLD onefile193 approval incompatible")
+          for asset in w[0]["files"]:
+           payload=(root/asset["path"]).read_bytes()
+           if len(payload)!=asset["size"] or hashlib.sha256(payload).hexdigest()!=asset["sha256"]:
+            raise SystemExit("HOLD onefile193 immutable source "+asset["path"])
+          w_py=(root/w[0]["entry"]).read_text()
+          w_lua=(root/w[0]["files"][1]["path"]).read_text()
+          if 'NEW_SHA="'+hashlib.sha256(w_lua.encode()).hexdigest()+'"' not in w_py:
+           raise SystemExit("HOLD onefile193 internal Lua sha")
+          if ('S.prepared' in w_lua or 'expected.actor' in w_lua or
+              'ClearActions(' in w_lua or
+              'EEex_Action_AddSpriteStartedActionListener(' in w_lua):
+           raise SystemExit("HOLD old cross-call userdata or invasive action")
+          for tok in ('local candidate=prove(actor,\'ACTION\')',
+                      'pcall(queue,action,actor)',
+                      'HOLD_ACTION472_NO_QUEUED_NATIVE_ACTION_AFTER_PARSE'):
+           if tok not in w_lua:
+            raise SystemExit("HOLD onefile193 unproven native action "+tok)
+          for tok in ('PROOF_PREV="BGXV4V/PROOF.json"',
+                      'p.get("status")!="V4V_NATIVE_EFFECTS_FIXED_AWAITING_GAMEPLAY"',
+                      'len(h)!=165',
+                      'COPY ~BGXV4W/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~',
+                      'ROLLBACK_BGXAI_V4W_RESTORE_LAST164_ONLY',
+                      'INSTALL_BGXAI_V4W_NATIVE_CURRENT_ACTION165'):
+           if tok not in w_py:
+            raise SystemExit("HOLD onefile193 previous user proof/BCS invariant "+tok)
+          if 'EXTEND_BOTTOM' in w_py or 'EXTEND_TOP' in w_py:
+           raise SystemExit("HOLD onefile193 may only copy Lua")
+          print("BGXAI_ONEFILE193_CURRENT_ACTOR_NATIVE_DISPATCH_RELEASE_PASS_NO_GAME")
           print("BGXAI_ONEFILE192_NORMAL_EQUIP_EFFECTS_ACTOR_GENERIC_PINNED_PASS_NO_GAME")
           print("BGXAI_ONEFILE191_NATIVE_ACTOR_ITM_PINNED_AND_128KB_HUB_PASS_NO_GAME")
           print("BGXAI_ONEFILE190_FIXED_EMPTY_ITEM_NATIVE_LUA_PACKAGE_PASS_NO_GAME")
