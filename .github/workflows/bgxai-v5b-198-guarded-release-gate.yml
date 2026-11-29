@@ -49,7 +49,7 @@ jobs:
               content=Path(entry['path']).read_bytes()
               assert len(content)==entry['size']
               assert hashlib.sha256(content).hexdigest()==entry['sha256']
-            assert index['modules'][-1]['code']==198
+            assert index['modules'][-1]['code']>=198  # Later pinned guarded modules must not invalidate exact 198
             print('BGXAI_V5B_MODULE198_INDEX_SHA_PIN_PASS')
           else:
             assert index['modules'][-1]['code']==197
