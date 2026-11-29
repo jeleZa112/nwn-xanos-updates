@@ -1,0 +1,687 @@
+-- BGXAI V5B: ACTOR-FIRST RANKED IDLE BACKPACK EQUIP, ANY CURRENT AI ACTOR.
+-- Load by existing EE / EEex M_*.lua boot sequence (resource M_BGXAW).
+-- NO additional EEex listener, no character names/portraits/classes, no
+-- per-item BAF. Uses exact V4 universal BCS native LuaTrigger/LuaAction472.
+-- Planned safe idle sequencing: melee -> matching ammo -> launcher -> shield.
+-- Every physical move needs strict native385 queue and post-move verification.
+-- No enemy-target switch, manual override, attack reset, or source overwrite.
+-- No new Lua functions override another mod's exports.
+local triggerEvaluatedInSession=false
+local S={
+ schema='BGXAI_V5B_ACTOR_FIRST_RANKED_MULTIACTOR_EMPTY_SLOT_V1',
+ active=false,frozen={},done={},pending={},tries={},verified={},seenActors={},currentActorId=nil,lastScans={},itemCache={},
+ attempted=0,submitted=0,lastStatus='UNINITIALIZED'
+}
+local function fld(o,k)
+ if o==nil then return nil end
+ local ok,v=pcall(function()return o[k] end)
+ return ok and v or nil
+end
+local function int(x,a,b)
+ return type(x)=='number' and x==x and x%1==0 and x>=a and x<=b
+end
+local function ref(r)
+ return type(r)=='string' and #r>=1 and #r<=8 and
+  not r:find('[^%w_#%-]')
+end
+local seenDiagnostics={}
+local function diagnostic(why)
+ S.lastStatus=why
+ local key=tostring(S.currentActorId or '?')..':'..why
+ if not seenDiagnostics[key] then
+  seenDiagnostics[key]=true
+  print('[BGXAI V5B] actor '..tostring(S.currentActorId or '?')..' '..why)
+ end
+end
+local function hold(why)
+ diagnostic(why)
+ return false
+end
+local function itemAt(items,slot)
+ local get=fld(items,'get')
+ if type(get)~='function' then return nil end
+ local ok,obj=pcall(get,items,slot)
+ if not ok then return nil end
+ if obj==nil then return {empty=true} end
+ local rr=fld(obj,'cResRef')
+ local getter=fld(rr,'get')
+ if type(getter)~='function' then return nil end
+ local good,name=pcall(getter,rr)
+ -- An empty native slot can expose a CItem with empty resref, not nil.
+ if good and name=='' then return {empty=true} end
+ local flags=fld(obj,'m_flags')
+ local a,b,c=fld(obj,'m_useCount1'),
+               fld(obj,'m_useCount2'),fld(obj,'m_useCount3')
+ if not good or not ref(name) or
+    not int(flags,0,4294967295) or
+    not int(a,0,65535) or not int(b,0,65535) or
+    not int(c,0,65535) then return nil end
+ return {empty=false,resref=name:upper(),flags=flags,
+   a=a,b=b,c=c}
+end
+local function stableEqual(x,y)
+ if type(x)~='table' or type(y)~='table' then return false end
+ for i=0,38 do
+  local a,b=x[i],y[i]
+  if type(a)~='table' or type(b)~='table' then return false end
+  for _,k in ipairs({'empty','resref','flags','a','b','c'}) do
+   if a[k]~=b[k] then return false end
+  end
+ end
+ return true
+end
+local function inventory(actor)
+ local eq=fld(actor,'m_equipment')
+ local items=fld(eq,'m_items')
+ if items==nil then return nil end
+ local out={}
+ for i=0,38 do
+  local v=itemAt(items,i)
+  if not v then
+   diagnostic('HOLD_NATIVE_INVENTORY_SLOT_'..i)
+   return nil
+  end
+  out[i]=v
+ end
+ return out
+end
+local function context(actor,phase)
+ local id=fld(actor,'m_id')
+ local action=fld(fld(actor,'m_curAction'),'m_actionID')
+ local q=fld(fld(actor,'m_queuedActions'),'m_nCount')
+ local noInterrupt=fld(actor,'m_bNoInterrupt')
+ local executing=fld(actor,'m_bInActionExecution')
+ if not int(id,1,2147483647) or
+    not int(q,0,512) or q~=0 or
+    noInterrupt~=0 or not int(executing,0,1) then return nil end
+ if phase=='TRIGGER' then
+  if action~=0 or executing~=0 then return nil end
+ elseif phase=='ACTION' then
+  -- During EEex action 472 the engine may correctly mark itself executing.
+  -- There is no prior attack, spell or player command to interrupt:
+  -- curAction MUST be our native LuaAction472 and queue MUST be empty.
+  if action~=472 or not int(executing,0,1) then return nil end
+ else return nil end
+ return id
+end
+local function native(condition,actor)
+ local eval=rawget(_G,'EEex_Trigger_EvalConditionalStringAsAIBase')
+ if type(eval)~='function' then return false end
+ local ok,v=pcall(eval,condition,actor)
+ if not ok or v~=true then
+  diagnostic('HOLD_NATIVE_BCS_CONDITION_'..condition)
+  return false
+ end
+ return true
+end
+local function isolated(actor)
+ -- Character/queue inspected first, then scene: only peaceful idle.
+ -- We never replace an attack (105/134), movement or EPS spellcast.
+ return native('CombatCounter(0)',actor) and
+  native('!See([EVILCUTOFF])',actor) and
+  native('!GlobalTimerNotExpired("MO_SpellCast","LOCALS")',actor) and
+  native('ModalState(NONE)',actor) and
+  native('!StateCheck(Myself,STATE_PANIC)',actor) and
+  native('!StateCheck(Myself,STATE_HELPLESS)',actor)
+end
+local ORDINARY_MELEE={
+ [16]=true,[17]=true,[19]=true,[20]=true,
+ [21]=true,[22]=true,[23]=true,[25]=true,
+ [26]=true,[29]=true,[30]=true
+}
+-- IESDP ITM V1: item types from 0x1C, launchers from ammo ext 0x10.
+local LAUNCHERS={[15]=1,[27]=2,[18]=3} -- bow / crossbow / sling
+local AMMUNITION={[5]=1,[31]=2,[14]=3} -- arrows / bolts / bullets
+local SHIELDS={[12]=true,[41]=true} -- shields / bucklers
+local function roleForType(t)
+ if ORDINARY_MELEE[t] then return 'MELEE' end
+ if LAUNCHERS[t] then return 'LAUNCHER' end
+ if AMMUNITION[t] then return 'AMMO' end
+ if SHIELDS[t] then return 'SHIELD' end
+ return nil
+end
+-- The former V4R required ALL 32 class / alignment / race exclusion
+-- bits to be zero and ALL minimum attributes except STR to be zero.
+-- That is NOT "usable by this actor": normal weapon resources can forbid
+-- other classes/alignments and still be usable by the current owner.
+-- Source: IESDP ITM V1 0x1e..0x21 + 0x29,0x2b,0x2d,0x2f.
+local CLASS_RESTRICTION={
+ [1]={3,2},[2]={2,3},[3]={1,7},[4]={3,6},
+ [5]={1,6},[6]={3,4},[7]={2,5},[8]={2,6},
+ [9]={3,1},[10]={3,0},[11]={4,6},[12]={3,5},
+ [13]={3,3},[14]={2,0},[15]={2,1},[16]={2,4},
+ [17]={2,7},[18]={2,2},[19]={3,2},[20]={4,5},
+ [21]={4,6},
+}
+local RACE_RESTRICTION={
+ [1]={4,3},[2]={3,7},[3]={4,1},[4]={4,0},
+ [5]={4,2},[6]={4,4},[7]={4,7},
+}
+local function bit(n,b)
+ return math.floor(n/2^b)%2==1
+end
+local reasons={}
+local function rejectItem(name,reason,details)
+ local line='HOLD_ITEM_'..reason..'_'..name..
+   (details and ('_'..tostring(details)) or '')
+ local key=tostring(S.currentActorId or '?')..':'..line
+ if not reasons[key] then
+  reasons[key]=true
+  print('[BGXAI V5B] actor '..tostring(S.currentActorId or '?')..' '..line)
+ end
+ return false
+end
+local function safeStat(stats,key,minimum)
+ if minimum==0 then return true end
+ local cur=fld(stats,key)
+ return int(cur,1,25) and cur>=minimum
+end
+-- IESDP ITM 0x29/0x2B/0x2D/0x2F are KIT-SPECIFIC exclusions.
+-- A nonzero mask is not a general ban. Current BGXR27 LIVE observed
+-- m_nKit=0x4000 for un-kitted Khalid and Jagan (compressed KIT_TRUECLASS).
+-- Unknown/custom kits conservatively HOLD until engine usability is proven.
+local KIT_MASK_FOR_ACTOR={
+ [0x0000]={3,6}, [0x4000]={3,6}, -- NONE / TRUECLASS: "All (no kit)"
+ [0x4001]={4,0},[0x4002]={4,1},[0x4003]={4,2}, -- Fighter kits
+ [0x4004]={4,3},[0x4005]={4,4},[0x4006]={4,5}, -- Paladin kits
+ [0x4008]={2,0},[0x4009]={2,1}, -- Ranger kits (Archer unknown)
+ [0x400A]={2,2},[0x400B]={2,3},[0x400C]={2,4}, -- Thief kits
+ [0x400D]={2,5},[0x400E]={2,6},[0x400F]={2,7}, -- Bard kits
+ [0x4010]={1,3},[0x4011]={1,4},[0x4012]={1,5}, -- Druid kits
+ [0x4013]={1,0},[0x4014]={1,1},[0x4015]={1,2}, -- Cleric kits
+}
+local function kitRestrictionAllowed(actor,meta,name)
+ if type(meta)~='table' or type(meta.kit)~='table' then
+  return rejectItem(name,'KIT_HEADER_MISSING') end
+ local active=fld(actor,'getActiveStats')
+ if type(active)~='function' then
+  return rejectItem(name,'KIT_ACTOR_ACTIVE_STATS_MISSING') end
+ local ok,stats=pcall(active,actor)
+ if not ok or stats==nil then
+  return rejectItem(name,'KIT_ACTOR_STATS_UNAVAILABLE') end
+ local raw=fld(stats,'m_nKit')
+ if not int(raw,0,4294967295) then
+  return rejectItem(name,'KIT_ACTOR_ID_UNAVAILABLE') end
+ local mask=KIT_MASK_FOR_ACTOR[raw]
+ if not mask then
+  return rejectItem(name,'KIT_UNKNOWN_REQUIRE_ENGINE_USABILITY_PROOF',raw) end
+ local flags=meta.kit[mask[1]]
+ if not int(flags,0,255) then
+  return rejectItem(name,'KIT_ITEM_BITFIELD_UNAVAILABLE') end
+ if bit(flags,mask[2]) then
+  return rejectItem(name,'ACTOR_SPECIFIC_KIT_RESTRICTED',raw) end
+ return true
+end
+local function simpleUsableItem(actor,name,requiredRole)
+ local demand=rawget(_G,'EEex_Resource_Demand')
+ local ptrOf=rawget(_G,'EEex_UDToPtr')
+ local b=rawget(_G,'EEex_ReadU8')
+ local w=rawget(_G,'EEex_ReadU16')
+ local d=rawget(_G,'EEex_ReadU32')
+ if type(demand)~='function' or type(ptrOf)~='function' or
+    type(b)~='function' or type(w)~='function' or
+    type(d)~='function' then
+  return rejectItem(name,'NATIVE_RESOURCE_API_MISSING') end
+ local ok,header=pcall(demand,name,'ITM')
+ if not ok or not header then
+  return rejectItem(name,'RESOURCE_UNAVAILABLE') end
+ local good,p=pcall(ptrOf,header)
+ if not good or not int(p,4096,9007199254740991) then
+  return rejectItem(name,'RESOURCE_POINTER') end
+ -- Only read the 114-byte header of a successfully demanded item.
+ -- Never request ability index>0: EEex1.1.7 has a known stride bug.
+ local readOk,meta=pcall(function()
+  local sig=string.char(b(p),b(p+1),b(p+2),b(p+3))
+  local ver=string.char(b(p+4),b(p+5),b(p+6),b(p+7))
+  return {
+   sig=sig,version=ver,typeId=w(p+0x1c),flags=d(p+0x18),
+   excl={b(p+0x1e),b(p+0x1f),b(p+0x20),b(p+0x21)},
+   kit={b(p+0x29),b(p+0x2b),b(p+0x2d),b(p+0x2f)},
+   level=w(p+0x24),str=w(p+0x26),strExtra=b(p+0x28),
+   intel=b(p+0x2a),dex=b(p+0x2c),wis=b(p+0x2e),
+   con=b(p+0x30),cha=w(p+0x32),
+   effects=w(p+0x70),abilities=w(p+0x68),
+   firstAbilityOffset=d(p+0x64),
+   proficiency=b(p+0x31),twoHanded=bit(d(p+0x18),1),
+  }
+ end)
+ if not readOk or type(meta)~='table' or
+    meta.sig~='ITM ' or meta.version~='V1  ' then
+  return rejectItem(name,'INVALID_HEADER') end
+ local role=roleForType(meta.typeId)
+ if role~=(requiredRole or 'MELEE') then
+  return rejectItem(name,'ITEM_ROLE_NOT_'..tostring(requiredRole or 'MELEE'),
+                    meta.typeId) end
+ meta.role=role
+ if role=='LAUNCHER' then meta.launcherRequired=LAUNCHERS[meta.typeId]
+ elseif role=='AMMO' then meta.launcherRequired=AMMUNITION[meta.typeId] end
+ if not int(meta.flags,0,4294967295) or
+    bit(meta.flags,4) or bit(meta.flags,6) then
+  return rejectItem(name,'CURSED_OR_MAGICAL_OR_FLAGS') end
+ -- Each weapon needs at least one actual attack header.
+ -- ITM 0x70 is the count of GLOBAL EQUIPPING effects, NOT a marker that
+ -- the item has no weapon attacks or is unsafe. Actual native R3 evidence
+ -- already proved ordinary STAF01 has 1 melee header + 5 equip color
+ -- effects (opcode 7), and SW1H04 1 melee header + 3 equip color effects.
+ -- Rejecting ALL nonzero counts was the exact #163 live failure.
+ if not int(meta.abilities,role=='SHIELD' and 0 or 1,24) then
+  return rejectItem(name,'ROLE_ABILITY_HEADER_INVALID',meta.abilities) end
+ if role=='AMMO' then
+  -- Read just one first extended header from the actually demanded ITM.
+  if not int(meta.firstAbilityOffset,114,4096) then
+   return rejectItem(name,'AMMO_FIRST_HEADER_OFFSET_UNPROVEN') end
+  local okExt,attackType,launcher=pcall(function()
+   return b(p+meta.firstAbilityOffset),b(p+meta.firstAbilityOffset+0x10)
+  end)
+  if not okExt or attackType~=2 or launcher~=meta.launcherRequired then
+   return rejectItem(name,'AMMO_LAUNCHER_HEADER_MISMATCH') end
+ end
+ if not int(meta.effects,0,32) then
+  return rejectItem(name,'UNBOUNDED_EQUIPPING_EFFECT_COUNT',meta.effects) end
+ if meta.effects>0 then
+  local key='NORMAL_EQUIP_EFFECT_COUNT_'..name
+  if not reasons[key] then
+   reasons[key]=true
+   print('[BGXAI V5B] EQUIP_EFFECTS_PRESENT_'..name..'_'..meta.effects..
+         '_NOT_AN_AUTOMATIC_EXCLUSION')
+  end
+ end
+ -- Evaluate ONLY the current actor's kit, not unrelated kit bits.
+ if not kitRestrictionAllowed(actor,meta,name) then return false end
+ local ai=fld(actor,'m_typeAI')
+ local class=fld(ai,'m_Class')
+ local race=fld(ai,'m_Race')
+ local align=fld(ai,'m_Alignment')
+ local cls=CLASS_RESTRICTION[class]
+ local r=RACE_RESTRICTION[race]
+ local excluded=meta.excl
+ if cls==nil then
+  return rejectItem(name,'UNKNOWN_CLASS',class)
+ end
+ if bit(excluded[cls[1]],cls[2]) then
+  return rejectItem(name,'ACTOR_CLASS_RESTRICTED',class) end
+ if r==nil then
+  return rejectItem(name,'UNKNOWN_RACE',race) end
+ if bit(excluded[r[1]],r[2]) then
+  return rejectItem(name,'ACTOR_RACE_RESTRICTED',race) end
+ -- Alignment usability codes use the first mask byte. Use only known
+ -- IESDP ALIGN.IDS two-nibble legal values; unknown remains HOLD.
+ if excluded[1]~=0 then
+  if not int(align,0x11,0x33) then
+   return rejectItem(name,'UNKNOWN_ALIGNMENT',align) end
+  local law=math.floor(align/16)
+  local ethics=align%16
+  if law<1 or law>3 or ethics<1 or ethics>3 then
+   return rejectItem(name,'UNKNOWN_ALIGNMENT',align) end
+  local lawbit=law==1 and 4 or (law==2 and 5 or 0)
+  local ethicbit=ethics==1 and 2 or (ethics==2 and 3 or 1)
+  if bit(excluded[1],lawbit) or bit(excluded[1],ethicbit) then
+   return rejectItem(name,'ACTOR_ALIGNMENT_RESTRICTED',align) end
+ end
+ local active=fld(actor,'getActiveStats')
+ if type(active)~='function' then
+  return rejectItem(name,'NATIVE_ACTIVE_STATS_API_MISSING') end
+ local stOk,stats=pcall(active,actor)
+ if not stOk or stats==nil then
+  return rejectItem(name,'ACTIVE_STATS_UNAVAILABLE') end
+ -- Min level is nonzero on some weapons; pending independent, exact
+ -- multiclass-level proof, HOLD these rather than assuming proficiency.
+ if meta.level~=0 then return rejectItem(name,'MIN_LEVEL_NOT_PROVEN',meta.level) end
+ if not safeStat(stats,'m_nSTR',meta.str) or
+    not safeStat(stats,'m_nINT',meta.intel) or
+    not safeStat(stats,'m_nDEX',meta.dex) or
+    not safeStat(stats,'m_nWIS',meta.wis) or
+    not safeStat(stats,'m_nCON',meta.con) or
+    not safeStat(stats,'m_nCHR',meta.cha) then
+  return rejectItem(name,'ACTOR_MINIMUM_ATTRIBUTE_FAILED') end
+ if meta.strExtra~=0 then
+  local strExtra=fld(stats,'m_nSTRExtra')
+  if not int(strExtra,0,100) or strExtra<meta.strExtra then
+   return rejectItem(name,'ACTOR_STRENGTH_EXTRA_FAILED') end
+ end
+ if not reasons['ACCEPT_'..name] then
+  reasons['ACCEPT_'..name]=true
+  print('[BGXAI V5B] actor '..tostring(fld(actor,'m_id'))..
+    ' eligible '..name..' type='..tostring(meta.typeId)..
+    ' class='..tostring(class)..' race='..tostring(race))
+ end
+ return true,meta
+end
+
+
+-- Actor-first current proficiency: IESDP ITM 0x31 stores wprof.ids stat ID.
+-- No fixed actor, item, party slot, or CRE. Existing EEex R27 observes these
+-- m_nProficiencyXXX fields; the low three bits are proficiency pips.
+local PROF_STAT={
+ [89]='m_nProficiencyBastardSword',[90]='m_nProficiencyLongSword',
+ [91]='m_nProficiencyShortSword',[92]='m_nProficiencyAxe',
+ [93]='m_nProficiencyTwoHandedSword',[94]='m_nProficiencyKatana',
+ [95]='m_nProficiencyScimitarWakisashiNinjaTo',[96]='m_nProficiencyDagger',
+ [97]='m_nProficiencyWarhammer',[98]='m_nProficiencySpear',
+ [99]='m_nProficiencyHalberd',[100]='m_nProficiencyFlailMorningStar',
+ [101]='m_nProficiencyMace',[102]='m_nProficiencyQuarterStaff',
+ [103]='m_nProficiencyCrossbow',[104]='m_nProficiencyLongBow',
+ [105]='m_nProficiencyShortBow',[106]='m_nProficiencyDart',
+ [107]='m_nProficiencySling',[108]='m_nProficiencyBlackjack',
+ [111]='m_nProficiency2Handed',[112]='m_nProficiencySwordAndShield',
+ [113]='m_nProficiencySingleWeapon',[114]='m_nProficiency2Weapon',
+ [115]='m_nProficiencyClub'
+}
+local function actorPips(actor,meta)
+ local field=meta and PROF_STAT[meta.proficiency]
+ if not field then return nil end
+ local fn=fld(actor,'getActiveStats')
+ if type(fn)~='function' then return nil end
+ local ok,stats=pcall(fn,actor)
+ if not ok or not stats then return nil end
+ local value=fld(stats,field)
+ if not int(value,0,65535) then return nil end
+ return value%8
+end
+local function actorRank(actor,item,offhandOccupied,requiredRole)
+ local eligible,meta=simpleUsableItem(actor,item,requiredRole or 'MELEE')
+ if not eligible then return nil end
+ if meta.twoHanded and offhandOccupied then
+  rejectItem(item,'TWO_HANDED_BLOCKED_BY_OFFHAND')
+  return nil end
+ local pips=actorPips(actor,meta)
+ if pips==nil then
+  rejectItem(item,'ACTOR_PROFICIENCY_NOT_VERIFIED',meta.proficiency)
+  return nil end
+ return {pips=pips,prof=meta.proficiency,meta=meta}
+end
+local function inventoryCandidate(actor,first)
+ -- Destination must be truly empty; do not disturb an existing weapon.
+ local dest=nil
+ for slot=35,38 do if first[slot].empty==true then dest=slot;break end end
+ if not dest then diagnostic('HOLD_NO_EMPTY_WEAPON_SLOT');return nil end
+ local offhandOccupied=first[9].empty~=true
+ -- Evaluate the current actor before candidate weapons or enemies.
+ local bestEquippedPips=-1
+ for slot=35,38 do
+  local item=first[slot]
+  if item.empty~=true then
+   local rank=actorRank(actor,item.resref,offhandOccupied)
+   if rank then
+    bestEquippedPips=math.max(bestEquippedPips,rank.pips)
+   else
+    -- Equipped bow must not block a compatible spare melee quickslot.
+    local launcher=actorRank(actor,item.resref,offhandOccupied,'LAUNCHER')
+    if not launcher then
+     diagnostic('HOLD_EXISTING_WEAPON_RANK_NOT_PROVEN_'..item.resref)
+     return nil
+    end
+   end
+  end
+ end
+ local best=nil
+ local topTie=false
+ local seen={}
+ for slot=18,33 do
+  local item=first[slot]
+  if item.empty~=true then
+   if (item.flags==0 or item.flags==1) and item.a==0 and
+       item.b==0 and item.c==0 and not seen[item.resref] then
+    local rank=actorRank(actor,item.resref,offhandOccupied)
+    if rank then
+     if not best or rank.pips>best.pips then
+      best={resref=item.resref,slot=slot,targetSlot=dest,
+            pips=rank.pips,prof=rank.prof}
+      topTie=false
+     elseif rank.pips==best.pips then
+      topTie=true
+     end
+    end
+   end
+   seen[item.resref]=true
+  end
+ end
+ if not best then diagnostic('HOLD_NO_ACTOR_PROVEN_MELEE_BACKPACK_ITEM');return nil end
+ if topTie then diagnostic('HOLD_ACTOR_PIPS_EQUAL_NO_TARGET_PROOF');return nil end
+ -- Preserve manually equipped alternatives unless the new candidate has
+ -- a strictly higher observed proficiency. Target DPR is not yet verified.
+ if bestEquippedPips>=best.pips then
+  diagnostic('KEEP_CURRENT_EQUIPPED_ACTOR_PROFICIENCY')
+  return nil end
+ local count=0
+ for slot=0,38 do
+  local item=first[slot]
+  if item.empty~=true and item.resref==best.resref then count=count+1 end
+ end
+ if count~=1 then diagnostic('HOLD_DUPLICATE_ITEM_INSTANCE');return nil end
+ diagnostic('ACTOR_FIRST_RANKED_'..best.resref..
+   '_PIPS'..best.pips..'_TO'..dest..'_ACTOR'..tostring(fld(actor,'m_id')))
+ return best
+end
+local function prove(actor,phase)
+ local id=context(actor,phase)
+ if not id then return nil end
+ if not isolated(actor) then return nil end
+ local a=inventory(actor)
+ local b=inventory(actor)
+ if not stableEqual(a,b) then return nil end
+ local c=inventoryCandidate(actor,a)
+ if not c then return nil end
+ local again=context(actor,phase)
+ if again~=id then return nil end
+ return {id=id,actor=actor,item=c.resref,slot=c.slot,
+         targetSlot=c.targetSlot,actorPips=c.pips}
+end
+-- Engine-driven two-call flow without cross-call userdata identity:
+-- trigger only checks a CURRENT actor, action472 independently revalidates
+-- the CURRENT actor + CURRENT backpack. There is no stored Lua userdata.
+-- Lua userdata wrappers can differ even for the same native C++ actor.
+-- The V4W runtime log proves XEquipItem/385 STARTED but slot35 did not change.
+-- Do NOT conflate queued count with successful physical equip.
+-- No extra started-action listener: this existing native BCS trigger gets
+-- repeated chances to verify the result without sending extra actions.
+local function pendingGate(actor,id)
+ local p=S.pending[id]
+ if p==nil then return false end
+ local items=inventory(actor)
+ if items and items[p.targetSlot] and items[p.slot] and
+    items[p.targetSlot].empty==false and items[p.targetSlot].resref==p.item and
+    items[p.slot].empty==true then
+  S.consumed[id]=true
+  S.verified[id]={item=p.item,source=p.slot,targetSlot=p.targetSlot,
+                  others=p.others}
+  S.pending[id]=nil
+  S.lastStatus='PHYSICAL_EQUIP_VERIFIED_'..p.item
+  print('[BGXAI V5B] PHYSICAL_EQUIP_VERIFIED actor '..tostring(id)..
+        ' item '..p.item..' source '..tostring(p.slot)..' targetSlot='..tostring(p.targetSlot))
+  return true
+ end
+ local action=fld(fld(actor,'m_curAction'),'m_actionID')
+ local q=fld(fld(actor,'m_queuedActions'),'m_nCount')
+ local noInterrupt=fld(actor,'m_bNoInterrupt')
+ local executing=fld(actor,'m_bInActionExecution')
+ -- Do not treat a still-queued/started action as a failure. Never interrupt
+ -- an EPS spell, attack, manual move, or engine native action 385.
+ if action~=0 or q~=0 or noInterrupt~=0 or executing~=0 or
+    not isolated(actor) then return true end
+ p.safeIdleChecks=(p.safeIdleChecks or 0)+1
+ if p.safeIdleChecks<3 then return true end
+ if (S.tries[id] or 0)>=2 then
+  S.consumed[id]=true
+  S.pending[id]=nil
+  diagnostic('PHYSICAL_EQUIP_FAILED_AFTER_TWO_NATIVE_ATTEMPTS_'..p.item)
+  return true
+ end
+ -- An idle re-attempt is allowed once, only after inventory and eligibility
+ -- are independently proven again by the normal trigger + action gates.
+ S.pending[id]=nil
+ diagnostic('NATIVE385_NO_PHYSICAL_MOVE_IDLE_RETRY_ONCE_'..p.item)
+ return false
+end
+-- After a VERIFIED physical equip, a player may manually put the same
+-- weapon back in the backpack for a new test. V4X's permanent consumed bit
+-- would prevent all subsequent attempts. Re-arm only in a peaceful stable
+-- actor context, with ALL weapon slots empty and this SAME unique ordinary
+-- melee item demonstrably in backpack. Never interrupt a manual action.
+-- Two re-arms per actor per loaded game are deliberately bounded; a future
+-- tactical optimizer will replace this temporary safe-pilot policy.
+-- Explicit player equipment removal has priority. Once a physical
+-- equip is verified, stop for this actor until the next game session.
+-- No automatic re-arm of an item moved back to the backpack by the player.
+local function trigger()
+ if not triggerEvaluatedInSession then
+  triggerEvaluatedInSession=true
+  print('[BGXAI V5B] universal DPLAYER BCS trigger evaluated')
+ end
+ local actor=rawget(_G,'EEex_LuaTrigger_Object')
+ if actor==nil or not S.active then return false end
+ local id=fld(actor,'m_id')
+ if not int(id,1,2147483647) then
+  return hold('HOLD_TRIGGER_NATIVE_ACTOR_MISSING') end
+ if pendingGate(actor,id) then return false end
+ if S.consumed[id] then return false end
+ id=context(actor,'TRIGGER')
+ if not id then return false end
+ local candidate=prove(actor,'TRIGGER')
+ if not candidate then return false end
+ return true
+end
+
+local function parsedNativeAction(action,requiredItem,targetSlot)
+ local parse=rawget(_G,'EEex_Action_ParseResponseString')
+ local each=rawget(_G,'EEex_Utility_IterateCPtrList')
+ if type(parse)~='function' or type(each)~='function' then
+  diagnostic('HOLD_NATIVE_ACTION_PARSER_INTROSPECTION_UNAVAILABLE')
+  return false end
+ local sf=nil
+ local ok,data=pcall(function()
+  sf=parse(action)
+  local out={count=0}
+  each(sf.m_curResponse.m_actionList,function(a)
+   out.count=out.count+1
+   out.op=fld(a,'m_actionID')
+   out.s1=fld(fld(fld(a,'m_string1'),'m_pchData'),'get')
+   local str=fld(fld(a,'m_string1'),'m_pchData')
+   if type(out.s1)=='function' then out.item=out.s1(str) end
+   out.n1=fld(a,'m_specificID')
+   out.n2=fld(a,'m_specificID2')
+   out.n3=fld(a,'m_specificID3')
+  end)
+  return out
+ end)
+ if sf~=nil then pcall(function()sf:free()end)end
+ if not ok or type(data)~='table' then
+  diagnostic('HOLD_NATIVE_ACTION_PARSE_EXCEPTION')
+  return false end
+ print('[BGXAI V5B] PARSED385 opcode='..tostring(data.op)..
+   ' item='..tostring(data.item)..
+   ' numeric='..tostring(data.n1)..','..tostring(data.n2)..','..
+   tostring(data.n3)..' count='..tostring(data.count))
+ -- For BGEE SCRIPT action385, slot=35, EQUIP=1; log the three raw numeric
+ -- fields before making a binding claim, as their native field order varies.
+ if data.count~=1 or data.op~=385 or data.n1~=targetSlot or
+    data.n2~=1 or type(data.item)~='string' or
+    data.item:upper()~=requiredItem then
+  diagnostic('HOLD_NATIVE_PARSED385_ITEM_OR_OPCODE_MISMATCH')
+  return false end
+ return true
+end
+
+local function run()
+ local actor=rawget(_G,'EEex_LuaAction_Object')
+ local id=fld(actor,'m_id')
+ if not int(id,1,2147483647) or not S.active or
+    S.consumed[id] or S.pending[id] then
+  diagnostic('HOLD_ACTION472_ACTOR_INACTIVE_CONSUMED_OR_PENDING')
+  return -1 end
+ if (S.tries[id] or 0)>=2 then
+  S.consumed[id]=true
+  diagnostic('HOLD_ACTION472_TWO_TRIES_EXHAUSTED')
+  return -1 end
+ S.attempted=S.attempted+1
+ local candidate=prove(actor,'ACTION')
+ if not candidate then
+  diagnostic('HOLD_ACTION472_CURRENT_CONTEXT_OR_ITEM_UNPROVEN')
+  return -1 end
+ local queue=rawget(_G,'EEex_Action_QueueResponseStringOnAIBase')
+ if type(queue)~='function' then
+  diagnostic('HOLD_ACTION472_NATIVE_QUEUE_API_MISSING')
+  S.consumed[id]=true
+  return -1 end
+ local before=fld(fld(actor,'m_queuedActions'),'m_nCount')
+ if before~=0 then
+  diagnostic('HOLD_ACTION472_QUEUE_CHANGED_BEFORE_DISPATCH')
+  return -1 end
+ -- Numeric BGEE weapon quickslots 35..38, EQUIP=1; independently parse.
+ local action='XEquipItem("'..candidate.item..'",Myself,'..
+               tostring(candidate.targetSlot)..',1)'
+ if not parsedNativeAction(action,candidate.item,candidate.targetSlot) then
+  S.consumed[id]=true
+  return -1 end
+ local snapshot=inventory(actor)
+ if not snapshot or snapshot[candidate.targetSlot].empty~=true then
+  diagnostic('HOLD_NATIVE_PRE_QUEUE_DESTINATION_CHANGED');return -1 end
+ local others={}
+ for _,slot in ipairs({9,35,36,37,38}) do
+  if slot~=candidate.targetSlot then
+   others[slot]=snapshot[slot].empty and '' or snapshot[slot].resref
+  end
+ end
+ local ok=pcall(queue,action,actor)
+ local after=fld(fld(actor,'m_queuedActions'),'m_nCount')
+ if not ok or not int(after,0,512) or after<=before then
+  S.consumed[id]=true
+  diagnostic('HOLD_ACTION472_NATIVE385_NOT_QUEUED')
+  return -1 end
+ S.tries[id]=(S.tries[id] or 0)+1
+ S.pending[id]={item=candidate.item,slot=candidate.slot,
+                targetSlot=candidate.targetSlot,others=others,
+                safeIdleChecks=0,attempt=S.tries[id]}
+ S.submitted=S.submitted+1
+ S.lastStatus='NATIVE385_QUEUED_PENDING_PHYSICAL_VERIFICATION'
+ print('[BGXAI V5B] actor '..tostring(id)..' native385 queued '..
+       candidate.item..' source '..tostring(candidate.slot)..
+       ' -> '..tostring(candidate.targetSlot)..'; actorPips='..
+       tostring(candidate.actorPips)..'; try='..tostring(S.tries[id])..
+       '; queue='..tostring(after)..'; NOT YET EQUIPPED')
+ return -1
+end
+
+-- A game destroy invalidates actor pointers and the one-shot table.
+-- This is a lifecycle hook only; NOT another started-action listener.
+local onDestroy=rawget(_G,'EEex_GameState_AddDestroyedListener')
+if type(onDestroy)=='function' then
+ pcall(onDestroy,function()
+  S.consumed={}
+  S.pending={}
+  S.tries={}
+  S.verified={}
+  S.lastScans={}
+  S.itemCache={}
+  triggerEvaluatedInSession=false
+  S.lastStatus='RESET_GAME_DESTROYED_NO_ACTIONS'
+ end)
+end
+-- Don't trust an inactive AI startup, another mod's globals, or loader race.
+-- Both script globals are bound only once and never replaced.
+if rawget(_G,'BGXAI_V4ActionGate')==nil and
+   rawget(_G,'BGXAI_V4ActionRun')==nil then
+ rawset(_G,'BGXAI_V4ActionGate',function()
+  local ok,v=pcall(trigger)
+  if not ok then diagnostic('HOLD_NATIVE_TRIGGER_EXCEPTION');return false end
+  return v==true
+ end)
+ rawset(_G,'BGXAI_V4ActionRun',function()
+  local ok,v=pcall(run)
+  if not ok then diagnostic('HOLD_NATIVE_ACTION_EXCEPTION');return -1 end
+  return v
+ end)
+ S.active=true
+ S.lastStatus='ACTIVE_SAFE_IDLE_ACTOR_SPECIFIC_KIT_NO_MANUAL_REARM'
+ print('[BGXAI V5B] native item eligibility by current actor, no hardcoded CRE')
+end
+rawset(_G,'BGXAI_V4_IDLE_FIRST_LIVE_STATUS',function()
+ return {schema=S.schema,status=S.lastStatus,active=S.active,
+  attempted=S.attempted,submitted=S.submitted,
+  manualRearmEnabled=false,manualOverridePreserved=true,
+  physicalEquipProven=S.lastStatus:find('^PHYSICAL_EQUIP_VERIFIED_')~=nil,
+  scope='ACTOR_FIRST_RANKED_UNIQUE_ORDINARY_MELEE_TO_EMPTY_QUICKSLOT',
+  manualEpsAndCombatInstructionsNeverCleared=true,
+  targetSpecificDPRRankingInstalled=false,
+  version='V5A_ACTOR_SPECIFIC_KIT_MANUAL_PRIORITY_NOT_COMBAT_SWITCH'}
+end)
