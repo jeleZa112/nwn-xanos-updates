@@ -241,7 +241,7 @@ def install(game,token):
   "schema":SCHEMA,
   "status":"V4X_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY",
   "installed":True,"userApproved":True,"gameModified":True,
-  "newWeiDUComponent":165,"previousComponent165Preserved":True,
+  "newWeiDUComponent":166,"previousComponent165Preserved":True,
   "originalR49Preserved":True,"DPLAYERUnchanged":True,
   "previousLuaSha256":OLD_SHA,"installedLuaSha256":NEW_SHA,
   "backup":str(saved),"baselineSnapshot":baseline,
