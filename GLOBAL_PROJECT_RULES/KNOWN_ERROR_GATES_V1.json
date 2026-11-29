@@ -1400,6 +1400,31 @@
       "do_not_repeat": "Do not ask user for BGXAI_V4R.log again; do not repeat previous 188-190 installs or massive synthetic tests; no rollback on HOLD, no fixed actor identity, no insecure globally unrestricted item auto-equip.",
       "closure_condition": "User intentionally installs guarded last163 on existing original CMD, reports first true live item movement or item-specific V4U reason. Until then GAME #162, LIVE fails/not verified.",
       "prevention": "Do not equate flags zero for all users with item being usable by one actor; require IESDP bitmask semantics and live failure reasons, and bind module manifest guarded approval to immutable hub Check-Index before release."
+    },
+    {
+      "error_id": "BGXAI_163_NORMAL_ITM_EQUIP_EFFECTS_ZERO_ONLY_FALSE_REJECTION_20261129",
+      "project": "BGXAI",
+      "type": "LIVE_FALSE_NEGATIVE_REUSED_OLDER_NATIVE_PROOF",
+      "discovered_at": "2026-11-29",
+      "status": "SOURCE_AND_TARGETED_PACKAGE_CI_FIXED_LAST164_GAME_PENDING",
+      "observed_user_evidence": "BGXAI_V4R(1).log after WeiDU #163: line52 [BGXAI V4U] native load; lines476,477 show STAF01 and SW1H04 both HOLD_ITEM_COMPLEX_ITEM_EFFECTS_OR_NO_WEAPON_ABILITY. No XEquip action or item movement.",
+      "previously_available_real_proof": "BGXAI_WEAPON_NATIVE_ITM_R3_LIVE_20261122.json from CURRENT_GAME contains STAF01 one melee ability, five opcode7 standard equipping color effects; SW1H04 one melee ability, three opcode7 equipping color effects. User should NEVER have had to repeat native ITM review.",
+      "exact_code_cause": "M_BGXAW_V4U_SOURCE_ONLY.lua applied if not int(meta.abilities,1,24) or meta.effects~=0 -> same HOLD. IESDP ITM V1 0x68 counts ability headers and 0x70 counts normal global equipped effects; presence of these effects is not lack of attack ability or proof of unsafe item.",
+      "minimal_reused_delta": "M_BGXAW_V4V_SOURCE_ONLY.lua checks valid bounded attack count and separate bounded equipping count (0..32), logs the latter once, does not exclude nonzero count. All actor/kit/curse/magic/manual/EPS/weapon-queue constraints reused. Same original updater module192 guarded last163->164 only copies M_BGXAW.lua via WeiDU and preserves original scripts. No extra listener and no rollback on STOP.",
+      "evidence": [
+        "BGXAI_V4R(1).log (user supplied, 2026-11-29, lines 52,475-478)",
+        "BGXAI_WEAPON_NATIVE_ITM_R3_LIVE_20261122.json (user saved native EET evidence)",
+        "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua",
+        "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua",
+        "BGXAI/UPDATER_V2/BGXAI_MODULE192_V4V_LAST164_GUARDED.py",
+        "https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm",
+        "https://gibberlings3.github.io/iesdp/opcodes/bgee.htm",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46236862323"
+      ],
+      "regression_rule": "A plain weapon may have legitimate equipped effects; evaluate at least active attack-header count separately from equipping-effect count. Reuse prior real ITM catalog before inventing new restrictions or asking user to retest. Do not gate global equipped effects to zero.",
+      "closure_condition": "Source/CI PASS does not mean game PASS. After user explicitly installs onefile module192, actual #164 proof required and one in-game item equip observation needed. User game currently remains #163.",
+      "do_not_repeat": "Do not request prior R3 ITEM report, new #163 game log, 188-191 native compiles/installations, artificial 609 test suite or a new CMD. No auto rollback on HOLD.",
+      "game_status": "#163 live no equipment move; #164 installer prepared but not yet installed"
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
