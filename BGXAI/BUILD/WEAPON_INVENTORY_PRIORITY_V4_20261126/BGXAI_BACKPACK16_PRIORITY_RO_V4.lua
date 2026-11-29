@@ -9,7 +9,7 @@ local function finite(x)
  return type(x)=="number" and x==x and x~=math.huge and x~=-math.huge
 end
 local function ref(x)
- return type(x)=="string" and #x>0 and #x<=8 and not x:find("[^%w_]")
+ return type(x)=="string" and #x>0 and #x<=8 and not x:find("[^%w_#]")
 end
 local function result(status,detail)
  local x={schema=M.schema,status=status,readOnly=true,sourceOnly=true,
@@ -1137,6 +1137,7 @@ function M.reviewReplannedPending(original,fresh,r37,scene,proof,previous)
   return result('HOLD_REPLAN_ACTOR_TARGET_CONTEXT_OR_WEAPON_DRIFT') end
  if a.kind~=b.kind or
     a.weaponIdOrResref~=b.weaponIdOrResref or
+    a.modelWeaponId~=b.modelWeaponId or
     a.sourceSlot~=b.sourceSlot or a.targetSlot~=b.targetSlot then
   -- Never execute the OLD decision after the target/scoring priority changes.
   return result('KEEP_CURRENT_REPLAN_CHANGED_PREFERRED_WEAPON',{
@@ -1328,7 +1329,8 @@ function M.reviewReplannedAtNativeIdle(original,fresh,idle,scene)
   return result('HOLD_NATIVE_IDLE_REPLAN_ACTOR_TARGET_OR_CURRENT_WEAPON') end
  if a.kind~=b.kind or a.targetSlot~=b.targetSlot or
     a.sourceSlot~=b.sourceSlot or
-    a.weaponIdOrResref~=b.weaponIdOrResref then
+    a.weaponIdOrResref~=b.weaponIdOrResref or
+    a.modelWeaponId~=b.modelWeaponId then
   return result('KEEP_CURRENT_NATIVE_IDLE_REPLAN_WINNER_CHANGED') end
  return result('STAGE_NATIVE_IDLE_RERANK_MATCHED_PENDING_ENGINE_PROOFS',{
   observedActorId=a.actorId,observedTargetId=a.targetActorId,
