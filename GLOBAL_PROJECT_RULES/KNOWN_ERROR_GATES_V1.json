@@ -1375,6 +1375,31 @@
       ],
       "enforcement": "When adding any new original onefile guarded module, check its typed approval against immutable HUB Check-Index allowlist, not merely JSON validity, path, SHA or source AST. Fail CI before publishing invalid manifest; distinguish offline cache fallback from real network failure.",
       "game_status": "BGXV4 #161 installed, #162 not installed; no game files touched by index fix; LIVE autoequip still not observed."
+    },
+    {
+      "error_id": "BGXAI_V4R_LIVE_NO_ELIGIBLE_WEAPON_GLOBAL_ITM_MASK_20261129",
+      "project": "BGXAI",
+      "type": "CONFIRMED_RUNTIME_FILTER_FAILURE_AND_SOURCE_LOGIC_DEFECT",
+      "status": "V4U_SOURCE_CI_FIXED_PENDING_GAME163_AND_LIVE",
+      "discovered_at": "2026-11-29",
+      "trigger": "User-supplied BGXAI_V4R.log after real WeiDU #162 game run with AI on, weapon did not leave backpack.",
+      "observed_failure": "User log lines 52,151 establish M_BGXAW.lua loaded and generic DPLAYER LuaTrigger evaluated. Lines 152,155 report KEEP_WEAPON_OR_UNPROVEN_ITEM and HOLD_NO_SINGLE_ELIGIBLE_MELEE_ITEM. No XEquip command logged and no item auto-equipped.",
+      "root_cause_scope": "V4R global-zero ITM exclusion mask filter at header 0x1e..0x21 and all-zero unrelated minimum attributes is not equivalent to item usable by THIS actor. It can reject items merely because other classes/races are forbidden. Exact predicate rejecting live STAF01 is still unknown: runtime log had only aggregated rejection.",
+      "already_proven": "Prior real GAM candidate: Jagan STAF01 at backpack slot20, flags1, charges0/0/0, weapon slot35 empty. Existing R39, R49 and 188 native compile already done. No reason to repeat them. Native load and BCS dispatch now explicitly observed.",
+      "minimal_delta": "V4U source uses actual actor class/race/alignment/stat requirements and keeps conservative HOLD for complex kit/extra effects; item-specific first-rejection logging. Original onefile menu191 guarded last162->163 only changes override/M_BGXAW.lua, preserving old BCS/EPS. Immutable hub pinned with 128KB manifest budget, no second CMD.",
+      "evidence": [
+        "User BGXAI_V4R.log lines 52,151,152,155 (user-provided; not uploaded to public GitHub)",
+        "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4R_SOURCE_ONLY.lua",
+        "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua",
+        "BGXAI/UPDATER_V2/BGXAI_MODULE191_V4U_LAST163_GUARDED.py",
+        "BGXAI/UPDATER_V2/BOOTSTRAP_PIN_V2.json",
+        "BGXAI/CURRENT/00_CURRENT_STATUS.md",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46235883619",
+        "https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm"
+      ],
+      "do_not_repeat": "Do not ask user for BGXAI_V4R.log again; do not repeat previous 188-190 installs or massive synthetic tests; no rollback on HOLD, no fixed actor identity, no insecure globally unrestricted item auto-equip.",
+      "closure_condition": "User intentionally installs guarded last163 on existing original CMD, reports first true live item movement or item-specific V4U reason. Until then GAME #162, LIVE fails/not verified.",
+      "prevention": "Do not equate flags zero for all users with item being usable by one actor; require IESDP bitmask semantics and live failure reasons, and bind module manifest guarded approval to immutable hub Check-Index before release."
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
