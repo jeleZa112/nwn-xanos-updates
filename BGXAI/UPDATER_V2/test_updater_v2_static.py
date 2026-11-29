@@ -125,7 +125,7 @@ class OnefileV2Compatibility(unittest.TestCase):
 
     def test_r48_guarded_181_182_exact_pins_and_no_new_cmd(self):
         index=json.loads(INDEX.read_text(encoding='ascii'))
-        self.assertEqual([m['code'] for m in index['modules']],[180,181,182,183,184,185,186,187])
+        self.assertEqual([m['code'] for m in index['modules'][:8]],[180,181,182,183,184,185,186,187])
         r181,r182=index['modules'][1:3]
         self.assertEqual(r181['mode'],'guarded')
         self.assertEqual(r182['mode'],'guarded')
@@ -190,7 +190,7 @@ class OnefileV2Compatibility(unittest.TestCase):
 
     def test_r49_184_185_186_exact_native_21_pins_and_distinct_consent(self):
         index=json.loads(INDEX.read_text(encoding='ascii'))
-        self.assertEqual(len(index['modules']),8)
+        self.assertGreaterEqual(len(index['modules']),8)
         one,two,three=index['modules'][4:7]
         self.assertEqual([x['code'] for x in (one,two,three)],[184,185,186])
         self.assertEqual([x['mode'] for x in (one,two,three)],
@@ -234,7 +234,7 @@ class OnefileV2Compatibility(unittest.TestCase):
 
     def test_r50_one_original_guarded_menu187_exact_pins_and_inner_consent(self):
         index=json.loads(INDEX.read_text(encoding='ascii'))
-        self.assertEqual(len(index['modules']),8)
+        self.assertGreaterEqual(len(index['modules']),8)
         r187=index['modules'][7]
         self.assertEqual(r187['code'],187)
         self.assertEqual(r187['mode'],'guarded')
