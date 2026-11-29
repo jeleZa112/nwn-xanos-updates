@@ -9,7 +9,7 @@ local function finite(x)
  return type(x)=="number" and x==x and x~=math.huge and x~=-math.huge
 end
 local function ref(x)
- return type(x)=="string" and #x>0 and #x<=8 and not x:find("[^%w_#]")
+ return type(x)=="string" and #x>0 and #x<=8 and not x:find("[^%w_#%-]")
 end
 local function result(status,detail)
  local x={schema=M.schema,status=status,readOnly=true,sourceOnly=true,
