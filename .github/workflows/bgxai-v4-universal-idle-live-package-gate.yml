@@ -381,11 +381,19 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
+      - name: Disable Git Windows CRLF conversion before SHA-pinned checkout
+        shell: powershell
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - name: Actual PowerShell 5.1 Check-Index 180-196 plus malformed label and token guards
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
+          $manifest='BGXAI/UPDATER_V2/MODULES_V1.json'
+          $data=[IO.File]::ReadAllBytes((Resolve-Path $manifest).Path)
+          $fileSHA=(Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant()
+          $cr=@($data | Where-Object {$_ -eq 13}).Count
+          Write-Host ('MANIFEST_WINDOWS_RAW bytes='+$data.Length+' sha256='+$fileSHA+' carriageReturns='+$cr)
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1' -SelfTest -IndexFixturePath 'BGXAI/UPDATER_V2/MODULES_V1.json'
           if($LASTEXITCODE -ne 0){throw ('BGXAI_HUB_V2_PS51_FULL_INDEX_TEST_FAILED '+$LASTEXITCODE)}
           Write-Host 'BGXAI_HUB_V2_WINDOWS_POWERSHELL51_FULL_180_TO_196_PASS_NO_GAME'
