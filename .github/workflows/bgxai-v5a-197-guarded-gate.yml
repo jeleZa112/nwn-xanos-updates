@@ -1,0 +1,55 @@
+name: BGXAI V5A 197 guarded native onefile source and proof gate
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE197_V5A_KIT_MANUAL_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module197_v5a_guarded.py'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5A_SOURCE_ONLY.lua'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - '.github/workflows/bgxai-v5a-197-guarded-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-guard-v4z-current-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guarded Python real-source negative tests / non-destructive preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE197_V5A_KIT_MANUAL_GUARDED.py
+          python3 -m unittest discover -s BGXAI/UPDATER_V2 -p 'test_module197_v5a_guarded.py' -v
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          x=Path('BGXAI/UPDATER_V2/BGXAI_MODULE197_V5A_KIT_MANUAL_GUARDED.py').read_bytes()
+          s=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5A_SOURCE_ONLY.lua').read_bytes()
+          assert len(s)==26663
+          assert hashlib.sha256(s).hexdigest()=='8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6'
+          assert b'OLD_SHA="3daee73d7fa2ccc5049da78aa71120bc11890613731c62d8cba6fc48b577b3d1"' in x
+          assert b"if len(h)!=167 or not LAST_PREV.match(h[-1]):" in x
+          assert b"if len(h)!=168 or not LAST_NEXT.match(h[-1])" in x
+          assert b"noAutoRollback" in x
+          assert b"rollback" in x
+          assert b"TP2_TEXT=(" in x
+          index=json.loads(Path('BGXAI/UPDATER_V2/MODULES_V1.json').read_text())
+          modules=[m for m in index['modules'] if m['code']==197]
+          if modules:
+            m=modules[0]
+            assert m['entry']=='BGXAI/UPDATER_V2/BGXAI_MODULE197_V5A_KIT_MANUAL_GUARDED.py'
+            assert m['approval']=='INSTALL_BGXAI_V5A_KIT_MANUAL_GUARDED'
+            assert m['mode']=='guarded'
+            for f in m['files']:
+              b=Path(f['path']).read_bytes()
+              assert len(b)==f['size']
+              assert hashlib.sha256(b).hexdigest()==f['sha256']
+            assert len(index['modules'])==18
+            print('BGXAI_V5A_MODULE197_MANIFEST_PIN_CHECK_PASS')
+          else:
+            print('BGXAI_V5A_SOURCE_ONLY_NOT_ADVERTISED_FOR_INSTALL')
+          print('BGXAI_V5A_GUARDED_TEST_PASS moduleBytes',len(x),'sha256',hashlib.sha256(x).hexdigest())
+          PY
