@@ -52,7 +52,7 @@ LAST_NEXT=re.compile(r"^~(?:[^~]*[/\\])?BGXV5C[/\\]SETUP-BGXV5C[.]TP2~\s+#0\s+#0
 TP2_TEXT=(
  "BACKUP ~BGXV5C/backup~\n"
  "AUTHOR ~BGXAI V5C actor first idle universal equipment~\n"
- "BEGIN ~BGXAI V5C stage safe melee ammo launcher shield~\n"
+ "BEGIN ~BGXAI V5C universal safe idle plus class BCS route~\n"
  "COPY ~BGXV5C/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~\n"
  "EXTEND_BOTTOM ~BDDEFAI.BCS~ ~BGXV5C/staged/CLASS_IDLE.baf~\n"
 )
@@ -136,7 +136,7 @@ def class_source():
 def predecessor(game):
  h=history(game)
  if len(h)!=169 or not LAST_PREV.match(h[-1]) or not LAST_ROOT.match(h[-2]):
-  raise Hold("HOLD_V5C_REQUIRES_EXACT_V5A_LAST168")
+  raise Hold("HOLD_V5C_REQUIRES_EXACT_V5B_LAST169")
  proof=json.loads(read(path(game,PROOF_PREV)).decode("utf-8"))
  if (type(proof) is not dict or
      proof.get("schema")!="BGXAI_V5B_UNIVERSAL_IDLE_LAST169_GUARDED_V1" or
@@ -151,7 +151,7 @@ def predecessor(game):
      sha(path(game,CURRENT_LUA))!=OLD_SHA or
      sha(path(game,DPLAYER))!=DPLAYER_SHA or
      sha(path(game,BDDEFAI))!=BDDEFAI_SHA):
-  raise Hold("HOLD_V5C_V5A_PROOF_OR_GAME_RESOURCES_DRIFT")
+  raise Hold("HOLD_V5C_V5B_PROOF_OR_GAME_RESOURCES_DRIFT")
  return {"count":169,"sha":OLD_SHA,"proof":PROOF_PREV,"last":h[-1]}
 
 def snapshot(game):
@@ -200,7 +200,7 @@ def installed(game):
  h=history(game)
  if (len(h)!=170 or not LAST_NEXT.match(h[-1]) or
      not LAST_PREV.match(h[-2]) or not LAST_ROOT.match(h[-3])):
-  raise Hold("HOLD_V5C_NOT_EXACT_LAST169_AFTER_V5A")
+  raise Hold("HOLD_V5C_NOT_EXACT_LAST170_AFTER_V5B")
  p=json.loads(read(path(game,PROOF)).decode("utf-8"))
  if (type(p) is not dict or p.get("schema")!=SCHEMA or
      p.get("status")!="V5C_CLASS_ROUTE_INSTALLED_AWAITING_GAMEPLAY" or
