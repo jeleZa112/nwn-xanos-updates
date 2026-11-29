@@ -451,7 +451,6 @@ local function pendingGate(actor,id)
   S.consumed[id]=true
   S.verified[id]={item=p.item,source=p.slot,targetSlot=p.targetSlot,
                   others=p.others}
-  S.rearmChecks[id]=0
   S.pending[id]=nil
   S.lastStatus='PHYSICAL_EQUIP_VERIFIED_'..p.item
   print('[BGXAI V5A] PHYSICAL_EQUIP_VERIFIED actor '..tostring(id)..
@@ -639,16 +638,16 @@ if rawget(_G,'BGXAI_V4ActionGate')==nil and
   return v
  end)
  S.active=true
- S.lastStatus='ACTIVE_UNIVERSAL_SAFE_IDLE_WEAPONLESS_ONLY_V4Y_REARM_2'
+ S.lastStatus='ACTIVE_SAFE_IDLE_ACTOR_SPECIFIC_KIT_NO_MANUAL_REARM'
  print('[BGXAI V5A] native item eligibility by current actor, no hardcoded CRE')
 end
 rawset(_G,'BGXAI_V4_IDLE_FIRST_LIVE_STATUS',function()
  return {schema=S.schema,status=S.lastStatus,active=S.active,
   attempted=S.attempted,submitted=S.submitted,
-  rearmCounts=S.rearms,manualRepeatLimitPerActor=2,
+  manualRearmEnabled=false,manualOverridePreserved=true,
   physicalEquipProven=S.lastStatus:find('^PHYSICAL_EQUIP_VERIFIED_')~=nil,
   scope='ACTOR_FIRST_RANKED_UNIQUE_ORDINARY_MELEE_TO_EMPTY_QUICKSLOT',
   manualEpsAndCombatInstructionsNeverCleared=true,
   targetSpecificDPRRankingInstalled=false,
-  version='V4Z_ACTOR_FIRST_MULTIACTOR_QUIETSLOT_NO_TARGET_DPR'}
+  version='V5A_ACTOR_SPECIFIC_KIT_MANUAL_PRIORITY_NOT_COMBAT_SWITCH'}
 end)
