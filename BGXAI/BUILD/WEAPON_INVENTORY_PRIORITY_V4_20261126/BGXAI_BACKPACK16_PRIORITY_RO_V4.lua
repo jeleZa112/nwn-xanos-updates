@@ -632,6 +632,8 @@ function M.planBattleDecision(advice,r37,scene)
   targetActorId=scene.targetActorId,snapshotId=scene.snapshotId,
   tick=scene.tick,sourceSlot=source,targetSlot=target,
   weaponIdOrResref=name,
+  selectedWeaponAtDecisionRaw=r37.selectedWeaponRaw,
+  selectedAbilityAtDecisionRaw=r37.selectedAbilityRaw,
   modelOnly=true,manualEpsOriginVerified=false,
   safeRoundBoundaryVerified=false,requireTypedNativeInstall=true}
  local state=r37.queuedActionsRaw>0 and
@@ -1002,8 +1004,11 @@ function M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)
     p.actorId~=r37.actor or p.actorId~=scene.actorId or
     p.targetActorId~=scene.targetActorId or
     not integer(p.tick,0,1e12) or
-    p.tick~=scene.tick or p.snapshotId~=scene.snapshotId or
+    not integer(scene.tick,p.tick,1e12) or
     type(p.snapshotId)~='string' or #p.snapshotId==0 or
+    type(scene.snapshotId)~='string' or #scene.snapshotId==0 or
+    not integer(p.selectedWeaponAtDecisionRaw,0,65535) or
+    not integer(p.selectedAbilityAtDecisionRaw,0,255) or
     p.modelOnly~=true or p.manualEpsOriginVerified~=false or
     p.safeRoundBoundaryVerified~=false or
     p.requireTypedNativeInstall~=true or
@@ -1023,6 +1028,9 @@ function M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)
  if not integer(r37.queuedActionsRaw,0,512) or
     not integer(r37.actionRaw,0,65535) then
   return result('HOLD_BOUNDARY_ACTION_STATE_UNKNOWN') end
+ if p.selectedWeaponAtDecisionRaw~=r37.selectedWeaponRaw or
+    p.selectedAbilityAtDecisionRaw~=r37.selectedAbilityRaw then
+  return result('HOLD_BOUNDARY_SELECTED_WEAPON_DRIFT') end
  if r37.queuedActionsRaw>0 then
   return result('DEFER_BOUNDARY_NONEMPTY_ENGINE_QUEUE',
    {pendingWeaponChange=p,knownQueuedActions=r37.queuedActionsRaw}) end
@@ -1034,14 +1042,25 @@ function M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)
  if type(proof)~='table' or
     proof.source~='NATIVE_CURRENT_SESSION_RECHECK' or
     proof.actorId~=p.actorId or proof.targetActorId~=p.targetActorId or
-    proof.snapshotId~=p.snapshotId or
+    proof.snapshotId~=scene.snapshotId or
     not integer(proof.tick,p.tick,1e12) or
+    proof.tick~=scene.tick or
     not integer(proof.roundEpoch,0,1e12) or
     proof.selectedWeaponRaw~=r37.selectedWeaponRaw or
     proof.selectedAbilityRaw~=r37.selectedAbilityRaw or
     proof.sameAreaHostileTargetVerified~=true or
     proof.equipmentIdentityStableVerified~=true then
   return result('HOLD_BOUNDARY_CURRENT_SESSION_IDENTITY_UNPROVEN') end
+ -- A later action is never the same scoring instant. Original candidate
+ -- MUST be re-ranked against the current actor/target/item/effect scene.
+ -- An external proof flag is only a SOURCE-only hint, not native authority.
+ if scene.tick>p.tick or scene.snapshotId~=p.snapshotId then
+  if proof.originalSnapshotId~=p.snapshotId or
+     proof.decisionReevaluatedAtBoundary~=true or
+     proof.sameWinningWeaponAndTargetVerified~=true or
+     proof.currentEffectAndInventoryFingerprintMatched~=true then
+   return result('HOLD_BOUNDARY_LATER_SCENE_NEEDS_FRESH_RANKING') end
+ end
  if previous~=nil then
   if type(previous)~='table' or
      not integer(previous.roundEpoch,0,1e12) or
@@ -1071,6 +1090,8 @@ function M.reviewPendingAtBoundary(decision,r37,scene,proof,previous)
  return result('STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH',{
   pendingWeaponChange=p,actorId=p.actorId,targetActorId=p.targetActorId,
   proposedRoundEpoch=proof.roundEpoch,modelSnapshotId=p.snapshotId,
+  boundarySnapshotId=scene.snapshotId,boundaryTick=scene.tick,
+  decisionReevaluationRequired=scene.tick>p.tick or scene.snapshotId~=p.snapshotId,
   independentEngineEvidenceAuthenticated=false,
   nativeR39FinalRecheckStillRequired=true,engineActionCalls=0})
 end
@@ -1104,8 +1125,14 @@ function M.composeUniversalQueuedActionCandidate(review)
     p.targetActorId~=review.targetActorId or
     p.snapshotId~=review.modelSnapshotId or
     type(p.snapshotId)~='string' or #p.snapshotId==0 or
+    type(review.boundarySnapshotId)~='string' or
+    #review.boundarySnapshotId==0 or
     not integer(p.tick,0,1e12) or
+    not integer(review.boundaryTick,p.tick,1e12) or
     not integer(review.proposedRoundEpoch,0,1e12) or
+    type(review.decisionReevaluationRequired)~='boolean' or
+    review.decisionReevaluationRequired~=(review.boundaryTick>p.tick or
+      review.boundarySnapshotId~=p.snapshotId) or
     p.modelOnly~=true or p.manualEpsOriginVerified~=false or
     p.safeRoundBoundaryVerified~=false or
     p.requireTypedNativeInstall~=true then
@@ -1140,6 +1167,9 @@ function M.composeUniversalQueuedActionCandidate(review)
   responseStringPreview=response,engineActionName=engineAction,
   expectedActorId=p.actorId,expectedTargetActorId=p.targetActorId,
   expectedSnapshotId=p.snapshotId,expectedRoundEpoch=review.proposedRoundEpoch,
+  expectedBoundarySnapshotId=review.boundarySnapshotId,
+  expectedBoundaryTick=review.boundaryTick,
+  deferredDecisionReevaluated=review.decisionReevaluationRequired,
   expectedSourceSlot=p.sourceSlot,expectedTargetSlot=p.targetSlot,
   dynamicParserReference='EEex_Action_QueueResponseStringOnAIBase',
   sourceAPI='Bubb13/EEex v1.1.7 EEex_Action.lua lines 56-77',
