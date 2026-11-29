@@ -1,0 +1,54 @@
+name: BGXAI V5A actor-specific kit and manual equipment priority SOURCE ONLY
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5A_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5a_kit_and_manual_priority.lua'
+      - '.github/workflows/bgxai-v5a-kit-manual-override-source-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-lua-same-source-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile actual source and test kit and actor ranking on Lua 5.3 / 5.4 / LuaJIT
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.3 lua5.4 luajit
+          f='BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5A_SOURCE_ONLY.lua'
+          test -s "$f"
+          lua5.3 -e "assert(loadfile('$f'))"
+          lua5.4 -e "assert(loadfile('$f'))"
+          luajit -b "$f" /tmp/bgxai_v5a_actual_source.luac
+          for lua in lua5.3 lua5.4 luajit; do
+            "$lua" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5a_kit_and_manual_priority.lua
+          done
+          sed 's@M_BGXAW_V4Z_SOURCE_ONLY.lua@M_BGXAW_V5A_SOURCE_ONLY.lua@g' \
+            BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_actor_first_multiactor_v4z.lua \
+            >/tmp/test_actor_first_multiactor_v5a.lua
+          for lua in lua5.3 lua5.4 luajit; do
+            "$lua" /tmp/test_actor_first_multiactor_v5a.lua
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          src=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5A_SOURCE_ONLY.lua').read_bytes()
+          assert len(src)>20000 and len(src)<40000
+          for need in [b'kitRestrictionAllowed(actor,meta,name)',b'KIT_MASK_FOR_ACTOR=',
+                       b'if S.consumed[id] then return false end',
+                       b'ACTOR_FIRST_RANKED_',b'PHYSICAL_EQUIP_VERIFIED',
+                       b"CombatCounter(0)",b"'!See([EVILCUTOFF])'"]:
+            assert need in src,need
+          for forbidden in (b'manualRearmGate(',b'MANUAL_BACKPACK_REARM',
+                            b'ClearActions(',b'FillSlot(',b'EEex_Action_AddSpriteStartedActionListener('):
+            assert forbidden not in src,forbidden
+          print('BGXAI_V5A_SOURCE_ONLY_KIT_AND_MANUAL_OVERRIDE_3_LUA_ENGINES_PASS')
+          print('BGXAI_V5A_SHA256',hashlib.sha256(src).hexdigest(),'bytes',len(src))
+          print('BGXAI_V5A_GAME_FILES_MODIFIED=false')
+          PY
