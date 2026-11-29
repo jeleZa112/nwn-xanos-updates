@@ -1777,4 +1777,109 @@ test('V3_V4_ready_score_preserves_actual_slot_resref',function()
  contract(p)
 end)
 
+
+local function native_item(name,uses)
+ return {cResRef={get=function()return name end},m_flags=1,
+  m_useCount1=uses or 0,m_useCount2=0,m_useCount3=0}
+end
+local function physical_fixture(op)
+ local preview=M.composeUniversalQueuedActionCandidate(queued_fixture(123,op))
+ assert(preview.status=='SOURCE_ONLY_UNIVERSAL_QUEUED_RESPONSE_PREVIEW')
+ local sprite,reader=native_idle_fixture(123)
+ sprite.m_equipment.m_selectedWeapon=preview.expectedSelectedWeaponRaw
+ sprite.m_equipment.m_selectedWeaponAbility=preview.expectedSelectedAbilityRaw
+ local t={[18]=native_item('HAMM01',1),[35]=native_item('BOW05',0)}
+ if op~='backpack' then t[36]=native_item('SW1H04',0) end
+ sprite.m_equipment.m_items={get=function(_,slot)return t[slot] end}
+ local idle=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ assert(idle.status=='OBSERVED_NATIVE_TRIGGER_RAW_IDLE_NO_ROUND_PROOF')
+ return preview,idle,sprite,t
+end
+test('native_39slot_trigger_source_and_empty_destination_match',function()
+ local p,id,s,t=physical_fixture('backpack')
+ local out=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(out.status=='NATIVE_TRIGGER_TOPLEVEL_ITEM_RAW_DOUBLE_READ_NO_DISPATCH')
+ assert(out.observedSourceSlot==18 and out.observedTargetSlot==36)
+ assert(out.observedWeaponResref=='HAMM01')
+ assert(out.allTopLevel39SlotsDoubleReadStable==true and
+   out.duplicateTopLevelResrefExcluded==true)
+ assert(out.nativeEngineItemInstanceAuthenticated==false and
+   out.safeRoundBoundaryVerified==false and out.actualGameActionsQueued==0)
+ contract(out)
+end)
+test('native_39slot_trigger_already_equipped_quickslot_verified',function()
+ local p,id,s,t=physical_fixture('ready')
+ local out=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(out.status=='NATIVE_TRIGGER_TOPLEVEL_ITEM_RAW_DOUBLE_READ_NO_DISPATCH')
+ assert(out.observedTargetSlot==36 and out.observedSourceSlot==nil)
+ assert(out.observedWeaponResref=='SW1H04')
+ contract(out)
+ t[36]=native_item('DAGG01')
+ local stale=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(stale.status=='HOLD_NATIVE_ITEM_EQUIPPED_QUICKSLOT_CONTENT_CHANGED')
+ contract(stale)
+end)
+test('native_39slot_trigger_rejects_duplicate_or_occupied_destination',function()
+ local p,id,s,t=physical_fixture('backpack')
+ t[30]=native_item('HAMM01')
+ local duplicate=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(duplicate.status=='HOLD_NATIVE_ITEM_RESREF_DUPLICATE_TOPLEVEL')
+ contract(duplicate)
+ t[30]=nil;t[36]=native_item('SW1H04')
+ local occupied=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(occupied.status=='HOLD_NATIVE_ITEM_SOURCE_OR_EMPTY_DESTINATION_CHANGED')
+ contract(occupied)
+end)
+test('native_39slot_trigger_rejects_item_drift_between_two_scans',function()
+ local p,id,s,t=physical_fixture('backpack')
+ local initial=s.m_equipment.m_items.get
+ local reads=0
+ s.m_equipment.m_items.get=function(self,slot)
+  if slot==18 then
+   reads=reads+1
+   if reads==2 then t[18]=native_item('HAMM01',7) end
+  end
+  return initial(self,slot)
+ end
+ local out=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(out.status=='HOLD_NATIVE_ITEM_FULL_INVENTORY_DRIFT')
+ contract(out)
+end)
+test('native_39slot_trigger_rejects_eps_action_added_during_scan',function()
+ local p,id,s,t=physical_fixture('backpack')
+ local initial=s.m_equipment.m_items.get
+ local reads=0
+ s.m_equipment.m_items.get=function(self,slot)
+  if slot==38 then
+   reads=reads+1
+   if reads==2 then s.m_curAction.m_actionID=105 end
+  end
+  return initial(self,slot)
+ end
+ local out=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(out.status=='HOLD_NATIVE_ITEM_ACTION_CONTEXT_CHANGED_DURING_SCAN')
+ contract(out)
+end)
+test('native_39slot_trigger_rejects_actor_or_selection_changed',function()
+ local p,id,s,t=physical_fixture('backpack')
+ s.m_id=777
+ local actor=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(actor.status=='HOLD_NATIVE_ITEM_CURRENT_ACTOR_OR_ACTION_BUSY')
+ contract(actor)
+ s.m_id=123;s.m_equipment.m_selectedWeapon=777
+ local selected=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(selected.status=='HOLD_NATIVE_ITEM_CURRENT_ACTOR_OR_ACTION_BUSY')
+ contract(selected)
+end)
+test('native_39slot_trigger_resref_with_hash_dash_no_equip',function()
+ local p,id,s,t=physical_fixture('backpack')
+ p.expectedWeaponResref='C#GR-01'
+ t[18]=native_item('C#GR-01',4)
+ local out=M.verifyTopLevelItemAtNativeTrigger(p,id,s)
+ assert(out.status=='NATIVE_TRIGGER_TOPLEVEL_ITEM_RAW_DOUBLE_READ_NO_DISPATCH')
+ assert(out.observedWeaponResref=='C#GR-01')
+ assert(out.ordersSent==0 and out.nativeR39FinalRecheckStillRequired)
+ contract(out)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
