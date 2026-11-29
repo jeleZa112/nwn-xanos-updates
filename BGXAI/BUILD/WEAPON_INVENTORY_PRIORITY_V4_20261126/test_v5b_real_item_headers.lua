@@ -55,18 +55,16 @@ local actor={m_typeAI={m_Class=2,m_Race=3,m_Alignment=0x22},
 local S={currentActorId=7,lastStatus='NONE'}
 local fn=assert((loadstring or load)('return function(fld,int,S,print)\n'..
   'local function diagnostic(s) return s end\n'..
-  'local bit=function(n,b)return math.floor(n/2^b)%2==1 end\n'..
-  'local reasons={}\n'..
-  'local function rejectItem(name,reason,detail) return _G.__recordReject(name,reason,detail) end\n'..
   body..'\nreturn simpleUsableItem\nend'))()
-_G.__recordReject=rejectItem
-local check=fn(fld,int,S,function()end)
+local check=fn(fld,int,S,function(message)
+ rejected[#rejected+1]=message
+end)
 local count=0
 local function yes(name,mode,typeId,prof,options)
  items={};mem={};rejected={}
  rawItem(name,typeId,prof,options)
  local ok,meta=check(actor,name,mode)
- assert(ok and meta and meta.role==mode,'Expected valid '..mode..' '..name..' got '..tostring(rejected[1] and rejected[1].reason))
+ assert(ok and meta and meta.role==mode,'Expected valid '..mode..' '..name..' got '..table.concat(rejected,' '))
  count=count+1
 end
 local function no(name,mode,typeId,prof,options,reason)
@@ -74,8 +72,9 @@ local function no(name,mode,typeId,prof,options,reason)
  rawItem(name,typeId,prof,options)
  local ok=check(actor,name,mode)
  assert(not ok,'Expected HOLD '..name..' as '..mode)
- assert(rejected[1] and rejected[1].reason==reason,
-  'Unexpected HOLD '..tostring(rejected[1] and rejected[1].reason)..' expected '..reason)
+ local observed=table.concat(rejected,'\n')
+ assert(observed:find('HOLD_ITEM_'..reason..'_'..name,1,true),
+  'Unexpected HOLD: '..observed..' expected '..reason)
  count=count+1
 end
 yes('SW1H04','MELEE',20,90)
