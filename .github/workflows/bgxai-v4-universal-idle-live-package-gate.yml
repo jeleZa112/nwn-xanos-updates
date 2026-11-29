@@ -1,4 +1,4 @@
-name: BGXAI V4 onefile 195 native manual rearm syntax and immutable pins (no game)
+name: BGXAI V4 onefile 196 actor-first multi-party idle equip SHA and native syntax (no game)
 on:
   push:
     branches: [bg-eet-ai]
@@ -16,9 +16,11 @@ on:
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE193_V4W_LAST165_GUARDED.py'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE194_V4X_LAST166_GUARDED.py'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE195_V4Y_LAST167_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE196_V4Z_ACTOR_FIRST_GUARDED.py'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4W_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua'
       - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-v4-universal-idle-live-package-gate.yml'
   workflow_dispatch:
@@ -63,6 +65,10 @@ jobs:
           lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua"))'
           luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua /tmp/bgxai_v4_195_luajit.luac
           python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE195_V4Y_LAST167_GUARDED.py
+          lua5.3 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua"))'
+          lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua"))'
+          luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Z_SOURCE_ONLY.lua /tmp/bgxai_v4_196_luajit.luac
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE196_V4Z_ACTOR_FIRST_GUARDED.py
       - name: The one original CMD manifest has exactly the pinned assets used by native 189
         shell: bash
         run: |
@@ -130,7 +136,7 @@ jobs:
            raise SystemExit("HOLD universal native V4U menu191 absent")
           if v4u[0]["approval"]!="INSTALL_BGXAI_V4U_ACTOR_ELIGIBILITY_GUARDED":
            raise SystemExit("HOLD V4U outer menu guarded token incompatible")
-          if j["modules"][-1]["code"]!=195:
+          if j["modules"][-1]["code"]!=196:
            raise SystemExit("HOLD V4U last menu order")
           for asset in v4u[0]["files"]:
            payload=(root/asset["path"]).read_bytes()
@@ -284,6 +290,42 @@ jobs:
               'ClearActions(' in y_lua or 'FillSlot(' in y_lua or
               'EXTEND_BOTTOM' in y_py or 'EXTEND_TOP' in y_py):
            raise SystemExit("HOLD onefile195 unsafe change")
+          # Universal actor-first bounded LIVE successor. This is a
+          # DIRECT alternative to 195: exact #166 V4X -> #167 V4Z.
+          # It is NOT a complete enemy-specific V3 DPR dispatch.
+          z=[m for m in j["modules"] if m["code"]==196]
+          if len(z)!=1 or z[0]["mode"]!="guarded" or len(z[0]["files"])!=2:
+           raise SystemExit("HOLD onefile196 missing/malformed")
+          if z[0]["approval"]!="INSTALL_BGXAI_V4Z_ACTOR_FIRST_GUARDED":
+           raise SystemExit("HOLD onefile196 typed approval")
+          for asset in z[0]["files"]:
+           payload=(root/asset["path"]).read_bytes()
+           if len(payload)!=asset["size"] or hashlib.sha256(payload).hexdigest()!=asset["sha256"]:
+            raise SystemExit("HOLD onefile196 immutable asset pin "+asset["path"])
+          z_py=(root/z[0]["entry"]).read_text()
+          z_lua=(root/z[0]["files"][1]["path"]).read_text()
+          if 'NEW_SHA="'+hashlib.sha256(z_lua.encode()).hexdigest()+'"' not in z_py:
+           raise SystemExit("HOLD onefile196 internal Lua SHA")
+          for needle in ("ACTOR_FIRST_RANKED","local function actorPips(actor,meta)",
+                         "local function inventoryCandidate(actor,first)",
+                         "targetSlot=candidate.targetSlot",
+                         "PHYSICAL_EQUIP_VERIFIED", "data.n1~=targetSlot",
+                         "HOLD_ACTOR_PIPS_EQUAL_NO_TARGET_PROOF"):
+           if needle not in z_lua:
+            raise SystemExit("HOLD onefile196 missing actor-first or physical verifier "+needle)
+          for needle in ('PROOF_PREV="BGXV4X/PROOF.json"',
+                         'p.get("status")!="V4X_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY"',
+                         'len(h)!=167',
+                         'COPY ~BGXV4Z/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~',
+                         'INSTALL_BGXAI_V4Z_ACTOR_FIRST_NATIVE_LAST167',
+                         'ROLLBACK_BGXAI_V4Z_RESTORE_LAST166_ONLY',
+                         '"newWeiDUComponent":167'):
+           if needle not in z_py:
+            raise SystemExit("HOLD onefile196 predecessor or guarded installer "+needle)
+          if any(tok in z_lua for tok in ("ClearActions(", "FillSlot(",
+               "EEex_Action_AddSpriteStartedActionListener(")) or "EXTEND_BOTTOM" in z_py or "EXTEND_TOP" in z_py:
+           raise SystemExit("HOLD onefile196 invasive code")
+          print("BGXAI_ONEFILE196_ACTOR_FIRST_MULTIACTOR_RANKED_NATIVE_SHA_PASS_NO_GAME")
           print("BGXAI_ONEFILE195_REARM_TWICE_SAFE_IDLE_SHA_PIN_PASS_NO_GAME")
           print("BGXAI_ONEFILE194_NATIVE385_NUMERIC_PHYSICAL_VERIFY_PINNED_PASS_NO_GAME")
           print("BGXAI_ONEFILE193_CURRENT_ACTOR_NATIVE_DISPATCH_RELEASE_PASS_NO_GAME")
