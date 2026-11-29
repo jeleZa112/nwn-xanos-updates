@@ -155,19 +155,19 @@ function Get-ModuleIndex {
  )
  foreach($url in $hosts){
   try{
-   $bytes=Download-Bounded $url 32768
+   $bytes=Download-Bounded $url 131072
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
    $null=Check-Index $m
    $hash=Digest $bytes
    [IO.File]::WriteAllBytes($filename,$bytes)
    [IO.File]::WriteAllText($lock,$hash,[Text.Encoding]::ASCII)
    return $m
-  }catch{Write-Host ('V2 manifest host unavailable: '+$_.Exception.GetType().Name)}
+  }catch{Write-Host ('V2 manifest host unavailable: '+$_.Exception.Message)}
  }
  if((Test-Path -LiteralPath $filename -PathType Leaf) -and
     (Test-Path -LiteralPath $lock -PathType Leaf)){
   $bytes=[IO.File]::ReadAllBytes($filename)
-  if($bytes.Length -le 32768 -and
+  if($bytes.Length -le 131072 -and
      (Digest $bytes) -ceq [IO.File]::ReadAllText($lock).Trim()){
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
    $null=Check-Index $m
