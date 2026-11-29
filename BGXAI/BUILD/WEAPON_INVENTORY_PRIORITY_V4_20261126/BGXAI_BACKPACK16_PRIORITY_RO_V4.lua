@@ -1257,6 +1257,31 @@ function M.observeNativeLuaTriggerIdle(sprite,expectedActorId,r35,statsReader)
   actionQueueNotCleared=true,engineActionCalls=0})
 end
 
+
+-- Exact reusable link to the EEex v1.1.7 native BCS trigger's own actor.
+-- EEex_Trigger.lua itself populates EEex_LuaTrigger_Object before evaluating
+-- EEex_LuaTrigger, not a portrait index or a script-name heuristic.
+-- Importing V4 doesn't register a listener, hook or trigger.
+function M.observeExistingLuaTriggerBinding(expectedActorId,r35,statsReader)
+ if type(_G)~='table' then
+  return result('HOLD_EEEX_LUATRIGGER_CONTEXT_UNAVAILABLE') end
+ local actor=rawget(_G,'EEex_LuaTrigger_Object')
+ if actor==nil then
+  return result('HOLD_EEEX_LUATRIGGER_CONTEXT_UNAVAILABLE') end
+ local out=M.observeNativeLuaTriggerIdle(actor,expectedActorId,r35,statsReader)
+ -- Even in a future native game call, binding only proves an actor pointer
+ -- at trigger time; it does NOT authorize an action or a six-second boundary.
+ out.triedExistingEEexLuaTriggerBinding=true
+ out.luaTriggerGlobalRawActorPresent=true
+ out.safeRoundBoundaryVerified=false
+ out.manualEpsOriginVerified=false
+ out.dispatchAuthorized=false
+ out.inventoryMoveAuthorized=false
+ out.executable=false
+ out.ordersSent=0
+ return out
+end
+
 -- A new BCS trigger evaluation does not belong to the old R37
 -- started-action listener invocation. NEVER fabricate an R37 event here.
 -- Compare two ACTUAL existing planner decisions with the fresh selected
