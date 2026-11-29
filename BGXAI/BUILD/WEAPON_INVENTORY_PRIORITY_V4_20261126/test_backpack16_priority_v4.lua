@@ -590,7 +590,7 @@ test('battle_decision_ready_quickslot_never_dispatches',function()
  local x=M.planBattleDecision({status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
   readOnly=true,sourceOnly=true,executable=false,dispatchAuthorized=false,
   inventoryMoveAuthorized=false,suggestedQuickslotIndex=1,
-  bestEquippedWeaponId='SWORD'},obs,s)
+  bestEquippedWeaponId='SWORD',bestEquippedResref='SW1H04'},obs,s)
  assert(x.status=='STAGE_DECISION_AWAIT_INDEPENDENT_MANUAL_EPS_ROUND_PROOF')
  assert(x.pendingWeaponChange.kind=='SELECT_ALREADY_EQUIPPED_QUICKSLOT')
  assert(x.pendingWeaponChange.targetSlot==1)
@@ -1105,7 +1105,7 @@ local function boundary_fixture(actor_id,operation)
   advice={status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
    readOnly=true,sourceOnly=true,executable=false,
    dispatchAuthorized=false,inventoryMoveAuthorized=false,
-   suggestedQuickslotIndex=1,bestEquippedWeaponId='SWORD'}
+   suggestedQuickslotIndex=1,bestEquippedWeaponId='SWORD',bestEquippedResref='SW1H04'}
  end
  local stage=M.planBattleDecision(advice,obs,s)
  assert(stage.pendingWeaponChange and
@@ -1293,7 +1293,7 @@ test('queue_response_does_not_turn_pending_or_fake_permissions_into_actions',fun
  local pending=M.planBattleDecision({status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
   readOnly=true,sourceOnly=true,executable=false,dispatchAuthorized=false,
   inventoryMoveAuthorized=false,suggestedQuickslotIndex=1,
-  bestEquippedWeaponId='SWORD'},r,s)
+  bestEquippedWeaponId='SWORD',bestEquippedResref='SW1H04'},r,s)
  local x=M.composeUniversalQueuedActionCandidate(pending)
  assert(x.status=='HOLD_UNIVERSAL_QUEUE_RESPONSE_NOT_STAGED')
  contract(x)
@@ -1449,7 +1449,7 @@ local function fresh_model_decision(op,weapon)
   advice={status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
    readOnly=true,sourceOnly=true,executable=false,
    dispatchAuthorized=false,inventoryMoveAuthorized=false,
-   suggestedQuickslotIndex=1,bestEquippedWeaponId=weapon or 'SWORD'}
+   suggestedQuickslotIndex=1,bestEquippedWeaponId=weapon or 'SWORD',bestEquippedResref='SW1H04'}
  end
  local fresh=M.planBattleDecision(advice,r,s)
  assert(fresh.pendingWeaponChange and fresh.pendingWeaponChange.tick==s.tick)
@@ -1726,6 +1726,52 @@ test('native_luatrigger_global_binding_active_round_never_dispatches',function()
  end)
  rawset(_G,'EEex_LuaTrigger_Object',prior)
  assert(ok,tostring(err))
+end)
+
+
+test('ready_model_id_must_bind_real_inventory_resref',function()
+ local d,r,s,p=boundary_fixture();r.actionRaw=0
+ local a={status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
+  readOnly=true,sourceOnly=true,executable=false,dispatchAuthorized=false,
+  inventoryMoveAuthorized=false,suggestedQuickslotIndex=1,
+  bestEquippedWeaponId='SWORD'}
+ local hold=M.planBattleDecision(a,r,s)
+ assert(hold.status=='HOLD_READY_WEAPON_INTENT_INVALID')
+ contract(hold)
+ a.bestEquippedResref='SW1H04'
+ local ok=M.planBattleDecision(a,r,s)
+ assert(ok.pendingWeaponChange.modelWeaponId=='SWORD')
+ assert(ok.pendingWeaponChange.weaponIdOrResref=='SW1H04')
+ contract(ok)
+end)
+test('ready_replan_same_resref_but_other_model_is_stale',function()
+ local d,f,r,s,p=fresh_model_decision('ready','AXE01')
+ local x=M.reviewReplannedPending(d,f,r,s,p)
+ assert(x.status=='KEEP_CURRENT_REPLAN_CHANGED_PREFERRED_WEAPON')
+ assert(M.composeUniversalQueuedActionCandidate(x).dispatchAuthorized==false)
+ contract(x)
+end)
+test('legitimate_mod_resref_with_hash_allowed_but_injection_denied',function()
+ local d,r,s,p=boundary_fixture(nil,'backpack');r.actionRaw=0
+ d.pendingWeaponChange.weaponIdOrResref='C#GREY'
+ local reviewed=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(reviewed.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+ local preview=M.composeUniversalQueuedActionCandidate(reviewed)
+ assert(preview.responseStringPreview=='XEquipItem("C#GREY",Myself,SLOT_WEAPON1,EQUIP)')
+ contract(preview)
+ d.pendingWeaponChange.weaponIdOrResref='C#GREY")Stop()'
+ local forbidden=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(forbidden.status=='HOLD_BOUNDARY_WEAPON_OPERATION_INVALID')
+ contract(forbidden)
+end)
+test('V3_V4_ready_score_preserves_actual_slot_resref',function()
+ local b,q,o,s,c,vm=v3v4()
+ equipped_sword(b,q,o,s,c,vm,4,3,10)
+ local p=stable(b,q,o,s,c,vm)
+ assert(p.status=='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE')
+ assert(p.bestEquippedWeaponId=='SWORD')
+ assert(p.bestEquippedResref=='SW1H04')
+ contract(p)
 end)
 
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
