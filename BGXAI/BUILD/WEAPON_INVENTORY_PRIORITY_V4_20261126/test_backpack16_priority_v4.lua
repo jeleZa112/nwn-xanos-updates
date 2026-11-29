@@ -1882,4 +1882,120 @@ test('native_39slot_trigger_resref_with_hash_dash_no_equip',function()
  contract(out)
 end)
 
+
+-- Real EEex v1.1.7 separates LuaTrigger IF actor and LuaAction (472) RESPONSE
+-- actor. Mock only: no live game or BCS install, no other project files touched.
+local BPATH='BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAI_V4_NATIVE_BCS_ACTION_BRIDGE_SOURCE_ONLY.lua'
+local BTOKEN='INSTALL_BGXAI_V4_UNIVERSAL_NATIVE_ACTION_AFTER_EVIDENCE'
+local function bridge_fixture()
+ local bridge=dofile(BPATH)
+ local preview,idle,sprite,t=physical_fixture('ready')
+ local e=9
+ local queued={}
+ local grant=true
+ local ports={
+  getEpoch=function()return e end,
+  getLivePreview=function(actor)return preview end,
+  getItemReadOnlyProof=function(actor,p)
+   return M.verifyTopLevelItemAtNativeTrigger(p,idle,actor) end,
+  approveNativeRoundAndManualEPS=function()return grant end,
+  approveNativeAlternateEffectStats=function()return grant end,
+  finalRecheck=function()return grant end,
+  queueNativeResponse=function(response,actor)
+   queued[#queued+1]={action=response,id=actor.m_id}
+   return true
+  end,
+ }
+ return bridge,preview,idle,sprite,queued,ports,
+   function(value)e=value end,function(value)grant=value end
+end
+local function withLuaActionGlobals(sprite,fn)
+ local oldTrigger=rawget(_G,'EEex_LuaTrigger_Object')
+ local oldAction=rawget(_G,'EEex_LuaAction_Object')
+ local ok,err=pcall(function()
+  rawset(_G,'EEex_LuaTrigger_Object',sprite)
+  rawset(_G,'EEex_LuaAction_Object',sprite)
+  fn()
+ end)
+ rawset(_G,'EEex_LuaTrigger_Object',oldTrigger)
+ rawset(_G,'EEex_LuaAction_Object',oldAction)
+ assert(ok,tostring(err))
+end
+test('native_action472_source_bridge_inert_without_installer',function()
+ local b,p,id,s,queued,ports=bridge_fixture()
+ assert(b.installed==false and b.sourceOnly==true)
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==false)
+  assert(b.nativeAction()==-1)
+ end)
+ assert(#queued==0 and b.queueCalls==0)
+end)
+test('native_action472_source_bridge_mock_exact_actor',function()
+ local b,p,id,s,queued,ports=bridge_fixture()
+ assert(b.prepare(ports,BTOKEN,true).status==
+   'PREPARED_EXACT_NATIVE_BCS_ACTION_PHASE_NO_COMMAND')
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==true)
+  assert(b.nativeTrigger()==false)
+  s.m_curAction.m_actionID=472
+  assert(b.nativeAction()==-1)
+  assert(b.nativeAction()==-1)
+ end)
+ assert(#queued==1 and queued[1].action==p.responseStringPreview)
+ assert(b.queueCalls==1 and b.ordersAttempted==1)
+ assert(b.installed==false)
+end)
+test('native_action472_source_bridge_wrong_action_cannot_queue',function()
+ local b,p,id,s,queued,ports=bridge_fixture()
+ assert(b.prepare(ports,BTOKEN,true).executorActive)
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==true)
+  s.m_curAction.m_actionID=105
+  assert(b.nativeAction()==-1)
+ end)
+ assert(#queued==0 and b.queueCalls==0)
+end)
+test('native_action472_source_bridge_session_epoch_change_blocks_queue',function()
+ local b,p,id,s,queued,ports,setEpoch=bridge_fixture()
+ assert(b.prepare(ports,BTOKEN,true).executorActive)
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==true)
+  s.m_curAction.m_actionID=472
+  setEpoch(10)
+  assert(b.nativeAction()==-1)
+ end)
+ assert(#queued==0 and b.queueCalls==0)
+end)
+test('native_action472_source_bridge_eps_origin_hold_and_forged_preview',function()
+ local b,p,id,s,queued,ports,setEpoch,setGrant=bridge_fixture()
+ assert(b.prepare(ports,BTOKEN,true).executorActive)
+ setGrant(false)
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==false)
+  setGrant(true)
+  p.responseStringPreview='SelectWeaponAbility(SLOT_WEAPON1,0);Stop()'
+  assert(b.nativeTrigger()==false)
+  p.responseStringPreview='SelectWeaponAbility(SLOT_WEAPON1,0)'
+  assert(b.nativeTrigger()==true)
+  s.m_curAction.m_actionID=472
+  s.m_queuedActions.m_nCount=2
+  assert(b.nativeAction()==-1)
+ end)
+ assert(#queued==0)
+end)
+test('native_action472_source_bridge_one_attempt_per_round',function()
+ local b,p,id,s,queued,ports=bridge_fixture()
+ assert(b.prepare(ports,BTOKEN,true).executorActive)
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==true)
+  s.m_curAction.m_actionID=472
+  assert(b.nativeAction()==-1)
+  s.m_curAction.m_actionID=0
+  assert(b.nativeTrigger()==false) -- same round, no requeue flood
+  p.expectedRoundEpoch=p.expectedRoundEpoch+1
+  assert(b.nativeTrigger()==true)  -- next separately approved round candidate
+ end)
+ assert(#queued==1 and b.queueCalls==1)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
