@@ -1,0 +1,48 @@
+name: BGXAI V5C shield plus bow and bounded manual rearm SOURCE ONLY
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5C_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5c_universal_staging.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5c_real_item_headers.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5c_manual_rearm.lua'
+      - '.github/workflows/bgxai-v5c-source-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only-no-game-writes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse and run actual source in three Lua engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.3 lua5.4 luajit
+          f=BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5C_SOURCE_ONLY.lua
+          lua5.3 -e "assert(loadfile('$f'))"
+          lua5.4 -e "assert(loadfile('$f'))"
+          luajit -b "$f" /tmp/bgxai_v5c.luac
+          for lua in lua5.3 lua5.4 luajit; do
+            "$lua" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5c_universal_staging.lua
+            "$lua" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5c_real_item_headers.lua
+            "$lua" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5c_manual_rearm.lua
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          data=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5C_SOURCE_ONLY.lua').read_bytes()
+          assert 36500 < len(data) < 48000
+          for x in [b'local function manualRearmGate(actor,id)',
+                    b'if S.done[id] then manualRearmGate(actor,id) end',
+                    b'CombatCounter(0)',b'PHYSICAL_EQUIP_VERIFIED',
+                    b'EEex_Action_QueueResponseStringOnAIBase']:
+              assert x in data,x
+          for x in [b'ClearActions(',b'FillSlot(',b'ActionOverride(',
+                    b'SelectWeaponAbility(',b'EEex_Action_AddSpriteStartedActionListener(']:
+              assert x not in data,x
+          print('BGXAI V5C SOURCE ONLY, NO GAME MODIFY/NO UPDATER EDIT')
+          PY
