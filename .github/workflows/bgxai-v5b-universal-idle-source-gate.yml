@@ -5,6 +5,7 @@ on:
     paths:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5B_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5b_universal_staging.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5b_real_item_headers.lua'
       - '.github/workflows/bgxai-v5b-universal-idle-source-gate.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +28,7 @@ jobs:
           luajit -b "$f" /tmp/bgxai_v5b_actual_source.luac
           for lua in lua5.3 lua5.4 luajit; do
             "$lua" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5b_universal_staging.lua
+            "$lua" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5b_real_item_headers.lua
           done
           python3 - <<'PY'
           from pathlib import Path
