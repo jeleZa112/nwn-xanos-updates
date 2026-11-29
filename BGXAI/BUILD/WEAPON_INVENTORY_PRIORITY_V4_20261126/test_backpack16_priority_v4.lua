@@ -1516,4 +1516,168 @@ test('replanned_genuine_queued_attack_defers_without_queue_write',function()
  contract(x)
 end)
 
+
+-- The engine BCS EEex_LuaTrigger_Object is independent of the older R37
+-- started-action callback. Test the real existing R35 selected-stats module;
+-- no EEex native functions, installer or game writes are invoked.
+local R35=dofile('BGXAI/BUILD/R35_NATURAL_SELECTED_APR_RO_20261126/BGXAI_R35_SELECTED_ENGINE_STATS_RO.lua')
+local function native_idle_fixture(actor)
+ local x={m_id=actor or 123,m_curAction={m_actionID=0},
+  m_queuedActions={m_nCount=0},m_equipment={
+   m_selectedWeapon=35,m_selectedWeaponAbility=0},
+  m_bInActionExecution=0,m_bNoInterrupt=0,
+  m_bAllowEffectListCall=1}
+ local reader=function(sprite)
+  return {m_nNumberOfAttacks=7,m_nTHAC0=20} end
+ return x,reader
+end
+test('luatrigger_raw_idle_generic_actor_real_R35',function()
+ for _,id in ipairs({123,777}) do
+  local sprite,read=native_idle_fixture(id)
+  local r=M.observeNativeLuaTriggerIdle(sprite,id,R35,read)
+  assert(r.status=='OBSERVED_NATIVE_TRIGGER_RAW_IDLE_NO_ROUND_PROOF')
+  assert(r.observedActorId==id and r.observedActionRaw==0 and
+   r.observedQueuedActionsRaw==0 and r.observedSelectedWeaponRaw==35 and
+   r.observedSelectedAPRKeyRaw==7 and r.observedSelectedTHAC0Raw==20)
+  assert(r.safeRoundBoundaryVerified==false and
+   r.manualEpsOriginVerified==false and
+   r.alternateEffectiveAPRVerified==false and
+   r.nativeLuaTriggerRealGameVerified==false and
+   r.independentEngineEvidenceAuthenticated==false)
+  contract(r)
+ end
+end)
+test('luatrigger_raw_idle_active_attack_and_switch_defer_before_stats',function()
+ for _,action in ipairs({105,92,134,31,149}) do
+  local sprite,reader=native_idle_fixture()
+  sprite.m_curAction.m_actionID=action
+  local called=false
+  local r=M.observeNativeLuaTriggerIdle(sprite,123,R35,function(...)
+   called=true;return reader(...) end)
+  assert(r.status=='DEFER_NATIVE_TRIGGER_ACTION_OR_INTERRUPT_LOCK')
+  assert(r.activeActionRaw==action and not called);contract(r)
+ end
+end)
+test('luatrigger_raw_idle_nonempty_eps_queue_defers',function()
+ local sprite,reader=native_idle_fixture()
+ sprite.m_queuedActions.m_nCount=2
+ local r=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ assert(r.status=='DEFER_NATIVE_TRIGGER_NONEMPTY_QUEUE')
+ assert(r.knownQueuedActions==2);contract(r)
+end)
+test('luatrigger_raw_idle_execution_and_nointerrupt_flags_defer',function()
+ for _,flag in ipairs({'m_bInActionExecution','m_bNoInterrupt'}) do
+  local sprite,reader=native_idle_fixture()
+  sprite[flag]=1
+  local r=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+  assert(r.status=='DEFER_NATIVE_TRIGGER_ACTION_OR_INTERRUPT_LOCK')
+  contract(r)
+ end
+end)
+test('luatrigger_raw_idle_invalid_or_different_actor_holds',function()
+ local sprite,reader=native_idle_fixture()
+ for _,id in ipairs({0,-1,123.5,777}) do
+  local r=M.observeNativeLuaTriggerIdle(sprite,id,R35,reader)
+  assert(r.status=='HOLD_NATIVE_TRIGGER_ACTOR_OR_R35_ADAPTER_MISSING' or
+   r.status=='HOLD_NATIVE_TRIGGER_RAW_ACTION_CONTEXT_UNAVAILABLE')
+  contract(r)
+ end
+ local r=M.observeNativeLuaTriggerIdle(sprite,123,nil,reader)
+ assert(r.status=='HOLD_NATIVE_TRIGGER_ACTOR_OR_R35_ADAPTER_MISSING')
+ contract(r)
+end)
+test('luatrigger_raw_idle_unknown_queue_flags_are_not_treated_as_zero',function()
+ for _,k in ipairs({'m_curAction','m_queuedActions','m_equipment',
+  'm_bInActionExecution','m_bNoInterrupt'}) do
+  local sprite,reader=native_idle_fixture()
+  sprite[k]=nil
+  local r=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+  assert(r.status=='HOLD_NATIVE_TRIGGER_RAW_ACTION_CONTEXT_UNAVAILABLE')
+  contract(r)
+ end
+end)
+test('luatrigger_raw_idle_detects_double_read_weapon_drift',function()
+ local sprite,reader=native_idle_fixture()
+ local reads=0
+ sprite.m_equipment=setmetatable({m_selectedWeaponAbility=0},{
+  __index=function(_,key)
+   if key=='m_selectedWeapon' then
+    reads=reads+1;return reads==1 and 35 or 36 end
+  end})
+ local r=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ assert(r.status=='HOLD_NATIVE_TRIGGER_ACTION_OR_EQUIPMENT_DRIFT')
+ contract(r)
+end)
+test('luatrigger_raw_idle_real_R35_rejects_effect_recalculation',function()
+ local sprite,reader=native_idle_fixture()
+ sprite.m_bAllowEffectListCall=0
+ local r=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ assert(r.status=='HOLD_NATIVE_TRIGGER_R35_SELECTED_STATS_NOT_MATCHED')
+ contract(r)
+end)
+test('luatrigger_raw_idle_native_state_changed_during_R35_stats',function()
+ local sprite,_=native_idle_fixture()
+ local calls=0
+ local reader=function()
+  calls=calls+1
+  if calls==2 then sprite.m_queuedActions.m_nCount=1 end
+  return {m_nNumberOfAttacks=7,m_nTHAC0=20} end
+ local r=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ assert(r.status=='HOLD_NATIVE_TRIGGER_CHANGED_DURING_SELECTED_STATS')
+ contract(r)
+end)
+test('luatrigger_raw_idle_fake_selected_stats_schema_cannot_pass',function()
+ local sprite,reader=native_idle_fixture()
+ local mock={observe=function()return {
+   schema='FAKE',status='SELECTED_APR_THAC0_DOUBLE_READ_STABLE_PASSIVE',
+   readOnly=true,ordersSent=0,dispatchAuthorized=false,actorRaw=123,
+   selectedSlotRaw=35,selectedAbilityRaw=0,
+   selectedAPRKeyRaw=7,selectedTHAC0Raw=20}end}
+ local r=M.observeNativeLuaTriggerIdle(sprite,123,mock,reader)
+ assert(r.status=='HOLD_NATIVE_TRIGGER_R35_SELECTED_STATS_NOT_MATCHED')
+ contract(r)
+end)
+test('native_luatrigger_idle_compare_two_model_decisions_never_dispatches',function()
+ local d,f,r,s,p=fresh_model_decision('ready')
+ local sprite,reader=native_idle_fixture()
+ sprite.m_equipment.m_selectedWeapon=d.pendingWeaponChange.selectedWeaponAtDecisionRaw
+ sprite.m_equipment.m_selectedWeaponAbility=d.pendingWeaponChange.selectedAbilityAtDecisionRaw
+ local raw=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ assert(raw.status=='OBSERVED_NATIVE_TRIGGER_RAW_IDLE_NO_ROUND_PROOF')
+ local x=M.reviewReplannedAtNativeIdle(d,f,raw,s)
+ assert(x.status=='STAGE_NATIVE_IDLE_RERANK_MATCHED_PENDING_ENGINE_PROOFS')
+ assert(x.nativeRawIdleObservedButRoundUnproven==true and
+   x.independentGameEngineProofStillNeeded==true)
+ contract(x)
+end)
+test('native_luatrigger_idle_replan_new_winner_or_target_holds',function()
+ local d,f,r,s,p=fresh_model_decision('ready','AXE01')
+ local sprite,reader=native_idle_fixture()
+ sprite.m_equipment.m_selectedWeapon=d.pendingWeaponChange.selectedWeaponAtDecisionRaw
+ sprite.m_equipment.m_selectedWeaponAbility=d.pendingWeaponChange.selectedAbilityAtDecisionRaw
+ local raw=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ local x=M.reviewReplannedAtNativeIdle(d,f,raw,s)
+ assert(x.status=='KEEP_CURRENT_NATIVE_IDLE_REPLAN_WINNER_CHANGED')
+ contract(x)
+ local d2,f2,r2,s2,p2=fresh_model_decision('ready')
+ f2.pendingWeaponChange.targetActorId=f2.pendingWeaponChange.targetActorId+1
+ local y=M.reviewReplannedAtNativeIdle(d2,f2,raw,s2)
+ assert(y.status=='HOLD_NATIVE_IDLE_REPLAN_ACTOR_TARGET_OR_CURRENT_WEAPON')
+ contract(y)
+end)
+test('native_luatrigger_idle_missing_or_forged_proofs_never_stage',function()
+ local d,f,r,s,p=fresh_model_decision('ready')
+ local sprite,reader=native_idle_fixture()
+ sprite.m_equipment.m_selectedWeapon=d.pendingWeaponChange.selectedWeaponAtDecisionRaw
+ sprite.m_equipment.m_selectedWeaponAbility=d.pendingWeaponChange.selectedAbilityAtDecisionRaw
+ local raw=M.observeNativeLuaTriggerIdle(sprite,123,R35,reader)
+ raw.safeRoundBoundaryVerified=true
+ local x=M.reviewReplannedAtNativeIdle(d,f,raw,s)
+ assert(x.status=='HOLD_NATIVE_IDLE_REPLAN_SOURCE_CONTRACT')
+ contract(x)
+ local y=M.reviewReplannedAtNativeIdle(d,f,{},s)
+ assert(y.status=='HOLD_NATIVE_IDLE_REPLAN_SOURCE_CONTRACT')
+ contract(y)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
