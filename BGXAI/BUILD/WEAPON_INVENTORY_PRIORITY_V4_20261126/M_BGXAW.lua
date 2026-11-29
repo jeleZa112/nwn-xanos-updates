@@ -247,6 +247,18 @@ local function run()
  end
  return -1
 end
+-- A game destroy invalidates actor pointers and the one-shot table.
+-- This is a lifecycle hook only; NOT another started-action listener.
+local onDestroy=rawget(_G,'EEex_GameState_AddDestroyedListener')
+if type(onDestroy)=='function' then
+ pcall(onDestroy,function()
+  S.prepared={}
+  S.consumed={}
+  S.lastScans={}
+  S.itemCache={}
+  S.lastStatus='RESET_GAME_DESTROYED_NO_ACTIONS'
+ end)
+end
 -- Don't trust an inactive AI startup, another mod's globals, or loader race.
 -- Both script globals are bound only once and never replaced.
 if rawget(_G,'BGXAI_V4ActionGate')==nil and
