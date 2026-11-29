@@ -7,6 +7,10 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW.lua'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE190_V4R_LAST162_GUARDED.py'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4R_SOURCE_ONLY.lua'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE191_V4U_LAST163_GUARDED.py'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua'
+      - 'BGXAI/UPDATER_V2/BOOTSTRAP_PIN_V2.json'
+      - 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1'
       - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-v4-universal-idle-live-package-gate.yml'
   workflow_dispatch:
@@ -31,6 +35,10 @@ jobs:
           lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4R_SOURCE_ONLY.lua"))'
           luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4R_SOURCE_ONLY.lua /tmp/bgxai_v4_190_luajit.luac
           python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE190_V4R_LAST162_GUARDED.py
+          lua5.3 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua"))'
+          lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua"))'
+          luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua /tmp/bgxai_v4_191_luajit.luac
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE191_V4U_LAST163_GUARDED.py
       - name: The one original CMD manifest has exactly the pinned assets used by native 189
         shell: bash
         run: |
@@ -38,7 +46,7 @@ jobs:
           import hashlib,json,pathlib
           root=pathlib.Path(".")
           idx=(root/"BGXAI/UPDATER_V2/MODULES_V1.json").read_bytes()
-          if len(idx)>32768:raise SystemExit("HOLD manifest exceeds hub limit")
+          if len(idx)>131072:raise SystemExit("HOLD manifest exceeds pinned hub 128KB limit")
           j=json.loads(idx)
           # Mirror the current permanent BGXAI_HUB_V2.ps1 Check-Index guard.
           # We previously shipped OPEN_BGXAI_ which led to silent fallback
@@ -86,6 +94,35 @@ jobs:
            raise SystemExit("HOLD module190 unexpectedly edits BCS")
           if "ROLLBACK_BGXAI_V4R_RESTORE_ORIGINAL_LAST161_ONLY" not in fixer:
            raise SystemExit("HOLD module190 no last-only rollback")
+          # The real original CMD channel must pin the exact 128 KB capable hub.
+          pin=json.loads((root/"BGXAI/UPDATER_V2/BOOTSTRAP_PIN_V2.json").read_text())
+          hub=(root/"BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1").read_bytes()
+          if pin["script_size"]!=len(hub) or pin["script_sha256"]!=hashlib.sha256(hub).hexdigest():
+           raise SystemExit("HOLD onefile original CMD current hub SHA pin")
+          if b"Download-Bounded $url 131072" not in hub or b"$bytes.Length -le 131072" not in hub:
+           raise SystemExit("HOLD onefile original hub manifest capacity outdated")
+          v4u=[m for m in j["modules"] if m["code"]==191]
+          if len(v4u)!=1 or v4u[0]["mode"]!="guarded" or len(v4u[0]["files"])!=2:
+           raise SystemExit("HOLD universal native V4U menu191 absent")
+          if v4u[0]["approval"]!="INSTALL_BGXAI_V4U_ACTOR_ELIGIBILITY_GUARDED":
+           raise SystemExit("HOLD V4U outer menu guarded token incompatible")
+          if j["modules"][-1]["code"]!=191:
+           raise SystemExit("HOLD V4U last menu order")
+          for asset in v4u[0]["files"]:
+           payload=(root/asset["path"]).read_bytes()
+           if len(payload)!=asset["size"] or hashlib.sha256(payload).hexdigest()!=asset["sha256"]:
+            raise SystemExit("HOLD V4U onefile source pin "+asset["path"])
+          installer=(root/v4u[0]["entry"]).read_text()
+          runtime=(root/v4u[0]["files"][1]["path"]).read_bytes()
+          if 'NEW_SHA="'+hashlib.sha256(runtime).hexdigest()+'"' not in installer:
+           raise SystemExit("HOLD V4U installer internal Lua source SHA drift")
+          if 'COPY ~BGXV4U/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~' not in installer:
+           raise SystemExit("HOLD V4U installer does not use copy-only same Lua resource")
+          if 'ROLLBACK_BGXAI_V4U_RESTORE_LAST162_ONLY' not in installer:
+           raise SystemExit("HOLD V4U last162-only rollback missing")
+          if 'last162(game)' not in installer or 'len(h)!=163' not in installer:
+           raise SystemExit("HOLD V4U previous native installed proof / last163 missing")
+          print("BGXAI_ONEFILE191_NATIVE_ACTOR_ITM_PINNED_AND_128KB_HUB_PASS_NO_GAME")
           print("BGXAI_ONEFILE190_FIXED_EMPTY_ITEM_NATIVE_LUA_PACKAGE_PASS_NO_GAME")
           print("BGXAI_ONEFILE189_SYNTAX_SHA_PIN_AND_DPLAYER_CONTRACT_PASS_NO_GAME")
           PY
