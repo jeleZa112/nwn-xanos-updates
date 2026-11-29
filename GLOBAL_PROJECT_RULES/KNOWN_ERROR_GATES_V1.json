@@ -1486,6 +1486,20 @@
       "do_not_repeat": "Do not suggest rerun install 197, rerun status, rollback V5A, re-install V4Z, or gameplay test of Khalid sword/staff.",
       "closure_condition": "Duplicate install blocked by design; no defect in original successful install; return to missing thief/target/combat weapon selector.",
       "game_modified": false
+    },
+    {
+      "error_id": "BGXAI_V5A_IMOEN_NO_IDLE_AUTO_EQUIP_AND_BOW_AMMO_EMPTY_WITH_TARGET_20261129",
+      "project": "BGXAI",
+      "discovered_at": "2026-11-29",
+      "type": "LIVE_FUNCTIONAL_GAPS_NOT_INSTALL_FAILURE",
+      "status": "KHALID_JAGAN_MELEE_LIVE_SUCCESS_IMOEN_FAIL_USER_OBSERVED_BOW_INACTIVE_BY_DESIGN",
+      "evidence": "User attached original BGXAI_V4R(6).log, 203651 bytes/1030 lines: L154 BOW05 type15 rejected by V5A ORDINARY_MELEE; L155 existing bow unusable for actor melee ranking; L271 SHLD03A shield type12 rejected; L284-309 Khalid SW1H04 source26 -> quickslot35 PHYSICAL_EQUIP_VERIFIED; L353-386 Jagan STAF01 source19 ->35 PHYSICAL_EQUIP_VERIFIED; L632+ Khalid bow ammo quiver11..14 all empty, L689 enemy autopaused, L711 action22, L748 action134, L802 action105 with selected slot35 SW1H04, L775..783 actual longsword hit 8 slashing. Jaheira equips per user screenshot/gameplay observation but log6 has no authenticated separate PHYSICAL_EQUIP_VERIFIED for her. Imoen no equip per user and no Imoen R27/V5A actor callback in THIS log (only partyIndex2/3 R27), despite journal text L492 and L929. Previous different log BGXAI_V4R.log contains Imoen partyIndex4 actor139135050, action23 move, short sword1, short bow1, arrows20, backpack six unnamed items; old snapshots must not be assumed same new session.",
+      "root_cause": "Bow and shield are NOT IMPLEMENTED by V5A safe idle melee-only native selector; bow was specifically excluded and ammunition not in Khalid's quiver in actual fight. Combat selection is disabled without proven manual/EPS-origin and safe action boundary. Imoen precise cause UNKNOWN without actor-attributed current script/eligible-item trace; do not claim universally broken or solely no arrow. Existing code logs global-deduped holds and DPLAYER gating not guaranteed executed by each companion.",
+      "code_delta": "No gameplay code changed. Prior V3 scorer and V4 battle planner already calculate actor-first enemy-second advice, but explicitly SOURCE ONLY and dispatchAuthorized=false, no repeat implementation. Plan a single safe integrated release: per-actor failure telemetry with script provenance; prepare compatible bow+ammo/shield outside battle if verified safe; separately verify engine action boundary/target and alternate APR before first in-combat select.",
+      "test_proof": "Latest live game V5A confirmed real native XEquipItem385 on two different actors and sword hit. No R27/proven callback from Imoen in new file, no alternate APR verified. Installed WeiDU#168 preserved.",
+      "safe_action": "Do not reinstall 197 or repeat Khalid sword/Jagan staff. No auto-rollback on HOLD. Reuse already saved BGXAI_V4R(6).log and old BGXAI_V4R.log; if later game evidence is needed collect all actors in one combined runtime and print which gate each stopped at. No midround queue edits or unsafe action cancellation.",
+      "closure_condition": "For arbitrary fighter/priest/druid/thief AI script context, safe non-destructive idle-prepared melee/ranged+compatible quiver/shield actual physical proof; Imoen owns a usable item and equips it, or an actor-attributed logical HOLD; enemy-specific switch after verified action boundaries and APR, without clobbering EPS/manual.",
+      "game_modified": false
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
