@@ -1289,6 +1289,143 @@ function M.observeExistingLuaTriggerBinding(expectedActorId,r35,statsReader)
  return out
 end
 
+
+-- Unlike the older R49 hardcoded backpack SLOT_MISC5 and a future guessed
+-- character Name(), this checker reads CURRENT top-level slots 0..38 of the
+-- exact numeric actor provided to EEex_LuaTrigger. It is read-only and only
+-- used when an existing V3/V4 preview is already staged. No new observer.
+-- The physical scan reuses the SAME CItem top-level fields as V3: cResRef,
+-- m_flags and m_useCount1/2/3. Resref+flags+uses is NOT native instance ID.
+local function nativeTopLevel39(sprite)
+ local eq=readNativeField(sprite,'m_equipment')
+ local items=readNativeField(eq,'m_items')
+ local get=readNativeField(items,'get')
+ if type(get)~='function' then return nil end
+ local out={}
+ for slot=0,38 do
+  local ok,item=pcall(get,items,slot)
+  if not ok then return nil end
+  if item==nil then
+   out[slot]={slot=slot,status='EMPTY'}
+  else
+   local rr=readNativeField(item,'cResRef')
+   local reader=readNativeField(rr,'get')
+   if type(reader)~='function' then return nil end
+   local rok,name=pcall(reader,rr)
+   local flags=readNativeField(item,'m_flags')
+   local u1=readNativeField(item,'m_useCount1')
+   local u2=readNativeField(item,'m_useCount2')
+   local u3=readNativeField(item,'m_useCount3')
+   if not rok or not ref(name) or
+      not integer(flags,0,4294967295) or
+      not integer(u1,0,65535) or
+      not integer(u2,0,65535) or
+      not integer(u3,0,65535) then return nil end
+   out[slot]={slot=slot,status='PRESENT_RAW',resref=name:upper(),
+     flagsRaw=flags,useCount1Raw=u1,useCount2Raw=u2,useCount3Raw=u3}
+  end
+ end
+ return out
+end
+local function nativeTopLevelEqual(a,b)
+ if type(a)~='table' or type(b)~='table' then return false end
+ for i=0,38 do
+  local x,y=a[i],b[i]
+  if type(x)~='table' or type(y)~='table' then return false end
+  for _,key in ipairs({'slot','status','resref','flagsRaw',
+    'useCount1Raw','useCount2Raw','useCount3Raw'}) do
+   if x[key]~=y[key] then return false end
+  end
+ end
+ return true
+end
+function M.verifyTopLevelItemAtNativeTrigger(preview,idle,sprite)
+ if type(preview)~='table' or type(idle)~='table' or
+    preview.schema~=M.schema or idle.schema~=M.schema or
+    preview.status~='SOURCE_ONLY_UNIVERSAL_QUEUED_RESPONSE_PREVIEW' or
+    idle.status~='OBSERVED_NATIVE_TRIGGER_RAW_IDLE_NO_ROUND_PROOF' or
+    preview.readOnly~=true or idle.readOnly~=true or
+    preview.sourceOnly~=true or idle.sourceOnly~=true or
+    preview.executable~=false or idle.executable~=false or
+    preview.dispatchAuthorized~=false or idle.dispatchAuthorized~=false or
+    preview.ordersSent~=0 or idle.ordersSent~=0 or
+    preview.actualGameActionsQueued~=0 or
+    preview.requiresIndependentFinalNativeR39Proof~=true or
+    not integer(preview.expectedActorId,1,2147483647) or
+    preview.expectedActorId~=idle.observedActorId or
+    preview.expectedSelectedWeaponRaw~=idle.observedSelectedWeaponRaw or
+    preview.expectedSelectedAbilityRaw~=idle.observedSelectedAbilityRaw or
+    not ref(preview.expectedWeaponResref) then
+  return result('HOLD_NATIVE_ITEM_PREVIEW_OR_SELECTED_CONTEXT_UNVERIFIED') end
+ local before=nativeIdleReadOnce(sprite)
+ if before==nil or before.actorId~=preview.expectedActorId or
+    before.selectedWeaponRaw~=preview.expectedSelectedWeaponRaw or
+    before.selectedAbilityRaw~=preview.expectedSelectedAbilityRaw or
+    before.actionRaw~=0 or before.queuedActionsRaw~=0 or
+    before.inActionExecutionRaw~=0 or before.noInterruptRaw~=0 then
+  return result('HOLD_NATIVE_ITEM_CURRENT_ACTOR_OR_ACTION_BUSY') end
+ local first=nativeTopLevel39(sprite)
+ if not first then return result('HOLD_NATIVE_ITEM_FIRST_39_SLOT_SCAN_UNAVAILABLE') end
+ local second=nativeTopLevel39(sprite)
+ if not second or not nativeTopLevelEqual(first,second) then
+  return result('HOLD_NATIVE_ITEM_FULL_INVENTORY_DRIFT') end
+ local after=nativeIdleReadOnce(sprite)
+ if after==nil then return result('HOLD_NATIVE_ITEM_AFTER_SCAN_CONTEXT_UNAVAILABLE') end
+ for _,key in ipairs({'actorId','actionRaw','queuedActionsRaw',
+  'selectedWeaponRaw','selectedAbilityRaw','inActionExecutionRaw',
+  'noInterruptRaw'}) do
+  if before[key]~=after[key] then
+   return result('HOLD_NATIVE_ITEM_ACTION_CONTEXT_CHANGED_DURING_SCAN') end
+ end
+ local name=preview.expectedWeaponResref:upper()
+ local itemSlot,kind=preview.expectedTargetSlot,preview.engineActionName
+ if kind=='SelectWeaponAbility' then
+  if not integer(itemSlot,0,3) then
+   return result('HOLD_NATIVE_ITEM_QUICK_SELECT_OUT_OF_BOUNDS') end
+  itemSlot=35+itemSlot
+  if first[itemSlot].status~='PRESENT_RAW' or
+     first[itemSlot].resref~=name then
+   return result('HOLD_NATIVE_ITEM_EQUIPPED_QUICKSLOT_CONTENT_CHANGED') end
+ elseif kind=='XEquipItem' then
+  local source=preview.expectedSourceSlot
+  if not integer(source,18,33) or not integer(itemSlot,35,38) then
+   return result('HOLD_NATIVE_ITEM_BACKPACK_OR_DESTINATION_OOB') end
+  if first[source].status~='PRESENT_RAW' or
+     first[source].resref~=name or
+     first[itemSlot].status~='EMPTY' then
+   return result('HOLD_NATIVE_ITEM_SOURCE_OR_EMPTY_DESTINATION_CHANGED') end
+  local occurrences=0
+  for i=0,38 do
+   if first[i].status=='PRESENT_RAW' and first[i].resref==name then
+    occurrences=occurrences+1 end
+  end
+  if occurrences~=1 then
+   return result('HOLD_NATIVE_ITEM_RESREF_DUPLICATE_TOPLEVEL') end
+ else
+  return result('HOLD_NATIVE_ITEM_OPERATION_NOT_WHITELISTED') end
+ -- This proof is PHYSICAL top-level only. It cannot prove item curse/quest
+ -- status, final alternate APR/THAC0, manual/EPS authority or round boundary.
+ return result('NATIVE_TRIGGER_TOPLEVEL_ITEM_RAW_DOUBLE_READ_NO_DISPATCH',{
+  observedActorId=preview.expectedActorId,
+  observedSourceSlot=preview.expectedSourceSlot,
+  observedTargetSlot=itemSlot,
+  observedWeaponResref=name,
+  sourceAndDestinationRawChecked=true,
+  allTopLevel39SlotsDoubleReadStable=true,
+  sourceUsesFlagsAndChargesObserved=true,
+  duplicateTopLevelResrefExcluded=kind=='XEquipItem',
+  nativeEngineItemInstanceAuthenticated=false,
+  offhandAndTwoHandUsabilityVerified=false,
+  cursedOrQuestItemEligibilityVerified=false,
+  itemTransferSemanticsVerified=false,
+  nativeLuaTriggerRealGameVerified=false,
+  safeRoundBoundaryVerified=false,
+  manualEpsOriginVerified=false,
+  engineFinalAlternativeStatsVerified=false,
+  nativeR39FinalRecheckStillRequired=true,
+  engineActionCalls=0,actualGameActionsQueued=0})
+end
+
 -- A new BCS trigger evaluation does not belong to the old R37
 -- started-action listener invocation. NEVER fabricate an R37 event here.
 -- Compare two ACTUAL existing planner decisions with the fresh selected
@@ -1414,6 +1551,9 @@ function M.composeUniversalQueuedActionCandidate(review)
   expectedBoundaryTick=review.boundaryTick,
   deferredDecisionReevaluated=review.decisionReevaluationRequired,
   expectedSourceSlot=p.sourceSlot,expectedTargetSlot=p.targetSlot,
+  expectedWeaponResref=p.weaponIdOrResref,
+  expectedSelectedWeaponRaw=p.selectedWeaponAtDecisionRaw,
+  expectedSelectedAbilityRaw=p.selectedAbilityAtDecisionRaw,
   dynamicParserReference='EEex_Action_QueueResponseStringOnAIBase',
   sourceAPI='Bubb13/EEex v1.1.7 EEex_Action.lua lines 56-77',
   actorBinding='Myself_ON_EXACT_VERIFIED_AI_BASE_ONLY',
