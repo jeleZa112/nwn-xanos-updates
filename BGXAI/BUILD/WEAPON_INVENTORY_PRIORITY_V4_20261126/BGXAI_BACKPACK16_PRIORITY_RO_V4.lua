@@ -1160,6 +1160,155 @@ function M.reviewReplannedPending(original,fresh,r37,scene,proof,previous)
 end
 
 
+
+-- EEex v1.1.7 EEex_Trigger.lua lines 84-91 set
+-- EEex_LuaTrigger_Object = aiBase DURING a native BCS trigger evaluation.
+-- Existing R39 ALREADY uses EEex_LuaTrigger. This observer is intended
+-- for that same evaluation, WITHOUT a second action-start listener.
+-- No global installation, no auto-trigger, no engine actions.
+local function readNativeField(o,k)
+ if o==nil then return nil end
+ local ok,v=pcall(function() return o[k] end)
+ return ok and v or nil
+end
+local function nativeIdleReadOnce(sprite)
+ local eq=readNativeField(sprite,'m_equipment')
+ local cur=readNativeField(sprite,'m_curAction')
+ local queued=readNativeField(sprite,'m_queuedActions')
+ local actor=readNativeField(sprite,'m_id')
+ local a=readNativeField(cur,'m_actionID')
+ local q=readNativeField(queued,'m_nCount')
+ local selected=readNativeField(eq,'m_selectedWeapon')
+ local ability=readNativeField(eq,'m_selectedWeaponAbility')
+ local executing=readNativeField(sprite,'m_bInActionExecution')
+ local locked=readNativeField(sprite,'m_bNoInterrupt')
+ if not integer(actor,1,2147483647) or
+    not integer(a,0,65535) or not integer(q,0,512) or
+    not integer(selected,0,65535) or not integer(ability,0,255) or
+    not integer(executing,0,1) or not integer(locked,0,1) then
+  return nil end
+ return {actorId=actor,actionRaw=a,queuedActionsRaw=q,
+  selectedWeaponRaw=selected,selectedAbilityRaw=ability,
+  inActionExecutionRaw=executing,noInterruptRaw=locked}
+end
+function M.observeNativeLuaTriggerIdle(sprite,expectedActorId,r35,statsReader)
+ if not integer(expectedActorId,1,2147483647) or
+    type(r35)~='table' or type(r35.observe)~='function' or
+    type(statsReader)~='function' then
+  return result('HOLD_NATIVE_TRIGGER_ACTOR_OR_R35_ADAPTER_MISSING') end
+ -- Two independent raw reads in ONE native trigger evaluation. This only
+ -- establishes observation stability, never safe attack/round completion.
+ local a=nativeIdleReadOnce(sprite)
+ if a==nil or a.actorId~=expectedActorId then
+  return result('HOLD_NATIVE_TRIGGER_RAW_ACTION_CONTEXT_UNAVAILABLE') end
+ local b=nativeIdleReadOnce(sprite)
+ if b==nil then return result('HOLD_NATIVE_TRIGGER_SECOND_RAW_READ_MISSING') end
+ for _,key in ipairs({'actorId','actionRaw','queuedActionsRaw',
+  'selectedWeaponRaw','selectedAbilityRaw','inActionExecutionRaw',
+  'noInterruptRaw'}) do
+  if a[key]~=b[key] then
+   return result('HOLD_NATIVE_TRIGGER_ACTION_OR_EQUIPMENT_DRIFT') end
+ end
+ if a.queuedActionsRaw>0 then
+  return result('DEFER_NATIVE_TRIGGER_NONEMPTY_QUEUE',{
+   observedActorId=a.actorId,knownQueuedActions=a.queuedActionsRaw}) end
+ if a.actionRaw~=0 or a.inActionExecutionRaw~=0 or
+    a.noInterruptRaw~=0 then
+  return result('DEFER_NATIVE_TRIGGER_ACTION_OR_INTERRUPT_LOCK',{
+   observedActorId=a.actorId,activeActionRaw=a.actionRaw,
+   inActionExecutionRaw=a.inActionExecutionRaw,
+   noInterruptRaw=a.noInterruptRaw}) end
+ -- Reuse the ORIGINAL R35 passive selected-only raw APR/THAC0 observer.
+ -- It does not calculate counterfactual APR/THAC0 for another weapon.
+ local ok,stats=pcall(r35.observe,sprite,statsReader)
+ if not ok or type(stats)~='table' or
+    stats.schema~='BGXAI_R35_SELECTED_ENGINE_STATS_RO_V1' or
+    stats.status~='SELECTED_APR_THAC0_DOUBLE_READ_STABLE_PASSIVE' or
+    stats.readOnly~=true or stats.ordersSent~=0 or
+    stats.dispatchAuthorized~=false or
+    stats.actorRaw~=a.actorId or
+    stats.selectedSlotRaw~=a.selectedWeaponRaw or
+    stats.selectedAbilityRaw~=a.selectedAbilityRaw or
+    not integer(stats.selectedAPRKeyRaw,0,10) or
+    not integer(stats.selectedTHAC0Raw,-100,100) then
+  return result('HOLD_NATIVE_TRIGGER_R35_SELECTED_STATS_NOT_MATCHED') end
+ local again=nativeIdleReadOnce(sprite)
+ if again==nil then return result('HOLD_NATIVE_TRIGGER_AFTER_R35_READ_MISSING') end
+ for _,key in ipairs({'actorId','actionRaw','queuedActionsRaw',
+  'selectedWeaponRaw','selectedAbilityRaw','inActionExecutionRaw',
+  'noInterruptRaw'}) do
+  if a[key]~=again[key] then
+   return result('HOLD_NATIVE_TRIGGER_CHANGED_DURING_SELECTED_STATS') end
+ end
+ return result('OBSERVED_NATIVE_TRIGGER_RAW_IDLE_NO_ROUND_PROOF',{
+  observedActorId=a.actorId,observedActionRaw=0,
+  observedQueuedActionsRaw=0,
+  observedSelectedWeaponRaw=a.selectedWeaponRaw,
+  observedSelectedAbilityRaw=a.selectedAbilityRaw,
+  observedSelectedAPRKeyRaw=stats.selectedAPRKeyRaw,
+  observedSelectedTHAC0Raw=stats.selectedTHAC0Raw,
+  sourceObservation='EEEX_LUATRIGGER_CONTEXT_MODEL_NOT_DEPLOYED',
+  noSecondObserverNeeded=true,selectedStatsR35Reused=true,
+  independentEngineEvidenceAuthenticated=false,
+  actorTargetBindingVerified=false,
+  manualEpsOriginVerified=false,safeRoundBoundaryVerified=false,
+  alternateEffectiveAPRVerified=false,
+  nativeLuaTriggerRealGameVerified=false,
+  actionQueueNotCleared=true,engineActionCalls=0})
+end
+
+-- A new BCS trigger evaluation does not belong to the old R37
+-- started-action listener invocation. NEVER fabricate an R37 event here.
+-- Compare two ACTUAL existing planner decisions with the fresh selected
+-- raw state, and return SOURCE-ONLY HOLD even on a clean model match.
+function M.reviewReplannedAtNativeIdle(original,fresh,idle,scene)
+ if type(original)~='table' or type(fresh)~='table' or
+    type(idle)~='table' or type(scene)~='table' or
+    type(original.pendingWeaponChange)~='table' or
+    type(fresh.pendingWeaponChange)~='table' or
+    original.schema~=M.schema or fresh.schema~=M.schema or
+    original.readOnly~=true or fresh.readOnly~=true or
+    original.sourceOnly~=true or fresh.sourceOnly~=true or
+    original.dispatchAuthorized~=false or fresh.dispatchAuthorized~=false or
+    original.executable~=false or fresh.executable~=false or
+    original.ordersSent~=0 or fresh.ordersSent~=0 or
+    idle.schema~=M.schema or
+    idle.status~='OBSERVED_NATIVE_TRIGGER_RAW_IDLE_NO_ROUND_PROOF' or
+    idle.dispatchAuthorized~=false or idle.ordersSent~=0 or
+    idle.alternateEffectiveAPRVerified~=false or
+    idle.safeRoundBoundaryVerified~=false or
+    idle.manualEpsOriginVerified~=false or
+    idle.independentEngineEvidenceAuthenticated~=false then
+  return result('HOLD_NATIVE_IDLE_REPLAN_SOURCE_CONTRACT') end
+ local a,b=original.pendingWeaponChange,fresh.pendingWeaponChange
+ if not integer(a.actorId,1,2147483647) or
+    a.actorId~=b.actorId or a.actorId~=idle.observedActorId or
+    scene.actorId~=a.actorId or
+    not integer(a.targetActorId,1,2147483647) or
+    a.targetActorId~=b.targetActorId or
+    scene.targetActorId~=a.targetActorId or
+    not integer(a.tick,0,1e12) or
+    not integer(b.tick,a.tick,1e12) or
+    b.tick~=scene.tick or b.snapshotId~=scene.snapshotId or
+    a.selectedWeaponAtDecisionRaw~=b.selectedWeaponAtDecisionRaw or
+    b.selectedWeaponAtDecisionRaw~=idle.observedSelectedWeaponRaw or
+    a.selectedAbilityAtDecisionRaw~=b.selectedAbilityAtDecisionRaw or
+    b.selectedAbilityAtDecisionRaw~=idle.observedSelectedAbilityRaw then
+  return result('HOLD_NATIVE_IDLE_REPLAN_ACTOR_TARGET_OR_CURRENT_WEAPON') end
+ if a.kind~=b.kind or a.targetSlot~=b.targetSlot or
+    a.sourceSlot~=b.sourceSlot or
+    a.weaponIdOrResref~=b.weaponIdOrResref then
+  return result('KEEP_CURRENT_NATIVE_IDLE_REPLAN_WINNER_CHANGED') end
+ return result('STAGE_NATIVE_IDLE_RERANK_MATCHED_PENDING_ENGINE_PROOFS',{
+  observedActorId=a.actorId,observedTargetId=a.targetActorId,
+  nativeSelectedAPRKeyRaw=idle.observedSelectedAPRKeyRaw,
+  nativeSelectedTHAC0Raw=idle.observedSelectedTHAC0Raw,
+  nativeRawIdleObservedButRoundUnproven=true,
+  independentGameEngineProofStillNeeded=true,
+  sourceOnly=true,executable=false,dispatchAuthorized=false,
+  inventoryMoveAuthorized=false,ordersSent=0,engineActionCalls=0})
+end
+
 -- EEex v1.1.7 ALREADY implements QueueResponseStringOnAIBase() using
 -- CAIScriptFile:ParseResponseString() + CGameAIBase:virtual_InsertAction().
 -- DO NOT call that API here. It appends to the queue and cannot establish
