@@ -183,7 +183,7 @@ jobs:
            raise SystemExit("HOLD universal native V4U menu191 absent")
           if v4u[0]["approval"]!="INSTALL_BGXAI_V4U_ACTOR_ELIGIBILITY_GUARDED":
            raise SystemExit("HOLD V4U outer menu guarded token incompatible")
-          if j["modules"][-1]["code"]!=196:
+          if j["modules"][-1]["code"]<196:
            raise SystemExit("HOLD V4U last menu order")
           for asset in v4u[0]["files"]:
            payload=(root/asset["path"]).read_bytes()
@@ -397,11 +397,24 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
-          $manifest='BGXAI/UPDATER_V2/MODULES_V1.json'
-          $data=[IO.File]::ReadAllBytes((Resolve-Path $manifest).Path)
-          $fileSHA=(Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant()
-          $cr=@($data | Where-Object {$_ -eq 13}).Count
-          Write-Host ('MANIFEST_WINDOWS_RAW bytes='+$data.Length+' sha256='+$fileSHA+' carriageReturns='+$cr)
-          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1' -SelfTest -IndexFixturePath 'BGXAI/UPDATER_V2/MODULES_V1.json'
-          if($LASTEXITCODE -ne 0){throw ('BGXAI_HUB_V2_PS51_FULL_INDEX_TEST_FAILED '+$LASTEXITCODE)}
+          # The original SHA-pinned fallback index MUST remain the exact
+          # 36,430-byte 196-module manifest; online branch may now have 197+.
+          # Test the immutable one, while Python checks the full newer index.
+          git fetch --depth=1 origin 6cdeeb5f3d12b464c37f3b3a94312867cd9959aa
+          if($LASTEXITCODE -ne 0){throw 'FROZEN196_GIT_FETCH_FAILED'}
+          $old='BGXAI/UPDATER_V2/MODULES_FROZEN196_CI.tmp.json'
+          cmd.exe /d /c "git show 6cdeeb5f3d12b464c37f3b3a94312867cd9959aa:BGXAI/UPDATER_V2/MODULES_V1.json > $old"
+          if($LASTEXITCODE -ne 0){throw 'FROZEN196_RAW_CAT_FAILED'}
+          $data=[IO.File]::ReadAllBytes((Resolve-Path $old).Path)
+          $actualHash=(Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash.ToLowerInvariant()
+          if($data.Length -ne 36430 -or $actualHash -cne '1e11447404cbc4134aa0219dca4776c382233f585dbded57d8da3067461c46b6'){
+            throw 'FROZEN196_IMMUTABLE_FALLBACK_SHA_DRIFT'
+          }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1' -SelfTest -IndexFixturePath $old
+          if($LASTEXITCODE -ne 0){throw ('BGXAI_HUB_V2_PS51_FULL_FROZEN196_TEST_FAILED '+$LASTEXITCODE)}
+          $current='BGXAI/UPDATER_V2/MODULES_V1.json'
+          $now=[IO.File]::ReadAllText((Resolve-Path $current).Path) | ConvertFrom-Json
+          $codes=@($now.modules | ForEach-Object {[int]$_.code})
+          if(196 -notin $codes -or $codes.Count -lt 17){throw 'CURRENT_MANIFEST_MISSING_196'}
+          Write-Host ('CURRENT_BRANCH_MODULE_COUNT='+$codes.Count+' LATEST='+($codes | Measure-Object -Maximum).Maximum)
           Write-Host 'BGXAI_HUB_V2_WINDOWS_POWERSHELL51_FULL_180_TO_196_PASS_NO_GAME'
