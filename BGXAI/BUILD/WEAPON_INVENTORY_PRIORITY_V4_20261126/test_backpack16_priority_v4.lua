@@ -1324,4 +1324,109 @@ test('queue_response_source_never_calls_any_eeex_action_or_game_writer',function
  assert(not source:match('ClearActions%s*%('))
 end)
 
+
+-- Delayed 105->idle transition: the old V4 required p.tick==scene.tick,
+-- which made any later action time impossible. Fresh target/item ranking
+-- is now mandatory, and a change of selected weapon invalidates the plan.
+local function delayed_fixture(op)
+ local d,r,s,p=boundary_fixture(123,op);r.actionRaw=0
+ s.tick=s.tick+1
+ s.snapshotId='EET-run-1-next'
+ p.tick=s.tick;p.snapshotId=s.snapshotId
+ p.originalSnapshotId=d.pendingWeaponChange.snapshotId
+ p.decisionReevaluatedAtBoundary=true
+ p.sameWinningWeaponAndTargetVerified=true
+ p.currentEffectAndInventoryFingerprintMatched=true
+ return d,r,s,p
+end
+test('boundary_delayed_tick_reranked_new_snapshot',function()
+ for _,op in ipairs({'ready','backpack'}) do
+  local d,r,s,p=delayed_fixture(op)
+  local x=M.reviewPendingAtBoundary(d,r,s,p)
+  assert(x.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+  assert(x.boundaryTick==101 and x.boundarySnapshotId=='EET-run-1-next')
+  assert(x.decisionReevaluationRequired==true)
+  local queue=M.composeUniversalQueuedActionCandidate(x)
+  assert(queue.status=='SOURCE_ONLY_UNIVERSAL_QUEUED_RESPONSE_PREVIEW')
+  assert(queue.deferredDecisionReevaluated==true)
+  assert(queue.expectedBoundaryTick==101 and
+    queue.expectedBoundarySnapshotId=='EET-run-1-next')
+  contract(x);contract(queue)
+ end
+end)
+test('boundary_delayed_tick_without_fresh_decision_holds',function()
+ local d,r,s,p=delayed_fixture('ready')
+ for _,key in ipairs({'originalSnapshotId','decisionReevaluatedAtBoundary',
+  'sameWinningWeaponAndTargetVerified',
+  'currentEffectAndInventoryFingerprintMatched'}) do
+  local saved=p[key];p[key]=nil
+  local x=M.reviewPendingAtBoundary(d,r,s,p)
+  assert(x.status=='HOLD_BOUNDARY_LATER_SCENE_NEEDS_FRESH_RANKING')
+  contract(x);p[key]=saved
+ end
+end)
+test('boundary_delayed_tick_cannot_forge_same_old_snapshot',function()
+ local d,r,s,p=delayed_fixture()
+ p.originalSnapshotId='OTHER-SESSION'
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_LATER_SCENE_NEEDS_FRESH_RANKING')
+ contract(x)
+end)
+test('boundary_backward_time_or_fake_proof_tick_holds',function()
+ local d,r,s,p=delayed_fixture()
+ s.tick=d.pendingWeaponChange.tick-1
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_ACTOR_TARGET_OR_DECISION_DRIFT')
+ contract(x)
+ local d2,r2,s2,p2=delayed_fixture()
+ p2.tick=p2.tick+1
+ local y=M.reviewPendingAtBoundary(d2,r2,s2,p2)
+ assert(y.status=='HOLD_BOUNDARY_CURRENT_SESSION_IDENTITY_UNPROVEN')
+ contract(y)
+end)
+test('boundary_selected_weapon_or_ability_drift_invalidates_plan',function()
+ local d,r,s,p=delayed_fixture()
+ r.selectedWeaponRaw=r.selectedWeaponRaw+1
+ p.selectedWeaponRaw=r.selectedWeaponRaw
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_SELECTED_WEAPON_DRIFT')
+ contract(x)
+ local d2,r2,s2,p2=delayed_fixture()
+ r2.selectedAbilityRaw=r2.selectedAbilityRaw+1
+ p2.selectedAbilityRaw=r2.selectedAbilityRaw
+ local y=M.reviewPendingAtBoundary(d2,r2,s2,p2)
+ assert(y.status=='HOLD_BOUNDARY_SELECTED_WEAPON_DRIFT')
+ contract(y)
+end)
+test('boundary_delayed_changed_enemy_rejected_even_if_reranked_claimed',function()
+ local d,r,s,p=delayed_fixture()
+ s.targetActorId=s.targetActorId+1
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_ACTOR_TARGET_OR_DECISION_DRIFT')
+ contract(x)
+end)
+test('queue_response_rejects_forged_time_and_boundary_flags',function()
+ local d,r,s,p=delayed_fixture()
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+ x.boundaryTick=d.pendingWeaponChange.tick-1
+ local a=M.composeUniversalQueuedActionCandidate(x)
+ assert(a.status=='HOLD_UNIVERSAL_QUEUE_ACTOR_TARGET_SESSION_MISMATCH')
+ contract(a)
+ local d2,r2,s2,p2=delayed_fixture()
+ local y=M.reviewPendingAtBoundary(d2,r2,s2,p2)
+ y.decisionReevaluationRequired=false
+ local b=M.composeUniversalQueuedActionCandidate(y)
+ assert(b.status=='HOLD_UNIVERSAL_QUEUE_ACTOR_TARGET_SESSION_MISMATCH')
+ contract(b)
+end)
+test('boundary_zero_tick_same_context_legacy_still_sourceonly',function()
+ local d,r,s,p=boundary_fixture();r.actionRaw=0
+ local x=M.reviewPendingAtBoundary(d,r,s,p)
+ assert(x.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+ assert(x.decisionReevaluationRequired==false and
+   x.boundarySnapshotId==d.pendingWeaponChange.snapshotId)
+ contract(x)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
