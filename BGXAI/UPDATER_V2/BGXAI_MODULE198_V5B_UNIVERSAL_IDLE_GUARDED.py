@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""BGXAI module197: guarded V5B successor on installed V4Z last167.
-Fix verified kit false HOLD and manual staff rearm. Same onefile and native
-XEquipItem385; safe IDLE only, not target-specific combat switching.
-No automatic rollback, retry, rearm or attack interruption.
+"""BGXAI guarded 198 source after V5A WeiDU168: idle-only actor-first
+melee, compatible ammo, ranged launcher and lawful shield staging.
+Same original onefile CMD; strict parent and backup SHA; no auto rollback.
+No enemy action, EPS/manual queue intervention or mid-round swap.
 """
 from __future__ import annotations
 import argparse
@@ -18,13 +18,13 @@ import shutil
 import subprocess
 import tempfile
 
-SCHEMA="BGXAI_V5B_KIT_MANUAL_LAST168_GUARDED_V1"
+SCHEMA="BGXAI_V5B_UNIVERSAL_IDLE_LAST169_GUARDED_V1"
 GAME=Path(r"C:\Games\BG_EET_FOXX_NEW")
 SRC=Path(__file__).resolve().parents[2]/(
  "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5B_SOURCE_ONLY.lua")
-OLD_SHA="3daee73d7fa2ccc5049da78aa71120bc11890613731c62d8cba6fc48b577b3d1"
-NEW_SHA="8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6"
-NEW_BYTES=26663
+OLD_SHA="8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6"
+NEW_SHA="cbad8d26ca639b8ea523e2ee27c7de8c1c7fc0f1dcc6a19c525f765235b882df"
+NEW_BYTES=34894
 WEIDU_SHA="0d17e26e3f3ef5b36796eb0ee8ae73cb851d8b62c9702c2e224da2945caafb75"
 GAME_KEY_SHA="ad67498a222043421c39bcdb2026abf6cdf0fbd160cba51135ab61d6a85d9515"
 DPLAYER_SHA="8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3"
@@ -32,21 +32,22 @@ BDDEFAI_SHA="421ca9a8e47559be535713fea9404976eb9243033701892af4748d449961d241"
 CURRENT_LUA="override/M_BGXAW.lua"
 DPLAYER="override/DPLAYER.BCS"
 BDDEFAI="override/BDDEFAI.BCS"
-PROOF_PREV="BGXV4Z/PROOF.json"
+PROOF_PREV="BGXV5A/PROOF.json"
 WORK="BGXV5B"
 PROOF="BGXV5B/PROOF.json"
 EXE="BGXV5B/setup-BGXV5B.exe"
 TP2="BGXV5B/setup-BGXV5B.tp2"
 STAGE="BGXV5B/staged/M_BGXAW.lua"
-OPEN="INSTALL_BGXAI_V5B_KIT_MANUAL_GUARDED"
-INSTALL="INSTALL_BGXAI_V5B_KIT_NATIVE_LAST168"
-ROLLBACK="ROLLBACK_BGXAI_V5B_LAST168_TO_V4Z"
-LAST_PREV=re.compile(r"^~(?:[^~]*[/\\])?BGXV4Z[/\\]SETUP-BGXV4Z[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
+OPEN="INSTALL_BGXAI_V5B_UNIVERSAL_IDLE_GUARDED"
+INSTALL="INSTALL_BGXAI_V5B_NATIVE_LAST169"
+ROLLBACK="ROLLBACK_BGXAI_V5B_LAST169_TO_V5A"
+LAST_ROOT=re.compile(r"^~(?:[^~]*[/\\])?BGXV4Z[/\\]SETUP-BGXV4Z[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
+LAST_PREV=re.compile(r"^~(?:[^~]*[/\\])?BGXV5A[/\\]SETUP-BGXV5A[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
 LAST_NEXT=re.compile(r"^~(?:[^~]*[/\\])?BGXV5B[/\\]SETUP-BGXV5B[.]TP2~\s+#0\s+#0(?:\s|$)",re.I)
 TP2_TEXT=(
  "BACKUP ~BGXV5B/backup~\n"
- "AUTHOR ~BGXAI V5B actor kit manual override~\n"
- "BEGIN ~BGXAI V5B current kit and respect manual unequip~\n"
+ "AUTHOR ~BGXAI V5B actor first idle universal equipment~\n"
+ "BEGIN ~BGXAI V5B stage safe melee ammo launcher shield~\n"
  "COPY ~BGXV5B/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~\n"
 )
 class Hold(ValueError): pass
@@ -81,7 +82,7 @@ def protect(game,closed=False):
   if proc.returncode!=0:raise Hold("HOLD_V5B_GAME_PROCESS_STATE_UNAVAILABLE")
   blockers={"baldur.exe","baldurii.exe","bg2ee.exe","infinityloader.exe",
      "weidu.exe","setup-bgxv4r.exe","setup-bgxv4u.exe","setup-bgxv4w.exe", "setup-bgxv4x.exe", "setup-bgxv4y.exe", "setup-bgxv4z.exe",
-     "setup-enhanced-powergaming-scripts.exe"}
+     "setup-bgxv5a.exe", "setup-bgxv5b.exe", "setup-enhanced-powergaming-scripts.exe"}
   if any(row and row[0].strip().lower() in blockers
          for row in csv.reader(io.StringIO(proc.stdout))):
    raise Hold("HOLD_V5B_GAME_LOADER_WEIDU_RUNNING")
@@ -287,8 +288,8 @@ def main():
   print(json.dumps({"schema":SCHEMA,
       "status":"HOLD_V5B_ORIGINAL_ONEFILE_TYPED_APPROVAL"}))
   return 3
- print("V5B actor-specific kit and manual priority: "
-       "0=exit, 1=status RO, 2=guarded install after V4Z last167, 3=last-only rollback")
+ print("V5B universal safe-idle equipment (melee / ammo / launcher / shield): "
+       "0=exit, 1=status RO, 2=guarded install after V5A last168, 3=last-only rollback")
  choice=input("V5B choice [0]: ").strip()
  if choice not in ("1","2","3"):
   print(json.dumps({"schema":SCHEMA,"status":"V5B_CANCELLED_NO_WRITES"}))
