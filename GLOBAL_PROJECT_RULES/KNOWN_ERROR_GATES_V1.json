@@ -1425,6 +1425,26 @@
       "closure_condition": "Source/CI PASS does not mean game PASS. After user explicitly installs onefile module192, actual #164 proof required and one in-game item equip observation needed. User game currently remains #163.",
       "do_not_repeat": "Do not request prior R3 ITEM report, new #163 game log, 188-191 native compiles/installations, artificial 609 test suite or a new CMD. No auto rollback on HOLD.",
       "game_status": "#163 live no equipment move; #164 installer prepared but not yet installed"
+    },
+    {
+      "error_id": "BGXAI_V4W_165_QUEUED_NATIVE385_NOT_PHYSICAL_EQUIP_20261129",
+      "project": "BGXAI",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_SOURCE_ONLY",
+      "discovered_at": "2026-11-29",
+      "trigger": "Interpreting EEex native action 472 -> XEquipItem action385 queuedCount=1 as physical equip success, or setting one-shot consumed before verifying weapon slot change.",
+      "observed_failure": "Actual user BGXAI_V4R(3).log: V4W loader line52, STAF01 actor eligible lines453-456, action queued line468, native action385 line469, quick weapon slots35-38 remain empty through next actions; user confirms no physical movement.",
+      "cause": "Confirmed design flaw: V4W sets S.consumed[id]=true before verifying equipped slot; reason for engine action385 no physical move still UNKNOWN until parsed native action params and subsequent physical proof.",
+      "do_not_repeat": "Never claim QUEUED or actionRaw385 as an equipped weapon; never rerun previous #163/#164 gates, invert EEex queue arguments, or substitute generic FillSlot when selected STAF01 matters. Do not re-run 193 or auto-rollback on HOLD.",
+      "safe_action": "Reuse original BGXAI_UPDATE.cmd onefile guarded module194 V4X, exact last165 predecessor; parse and log CAIAction385 item + numeric fields, use explicit SLOT_WEAPON0 35/EQUIP 1, verify source inventory empties and slot35 gains exact item; allow at most one retry only when safely idle, leave EPS/BCS/manual actions untouched.",
+      "closure_condition": "Independent current-game evidence: 194 installed with original WeiDU #166 and proof, then actual item moves from backpack to quick weapon slot35, confirmed by log PHYSICAL_EQUIP_VERIFIED and visible game inventory; source CI alone is not closure.",
+      "evidence": [
+        "/BGXAI/CURRENT/00_CURRENT_STATUS.md",
+        "user upload BGXAI_V4R(3).log (2026-11-29)",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46238580355",
+        "/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua"
+      ],
+      "enforcement": "Source/CI gate in .github/workflows/bgxai-v4-universal-idle-live-package-gate.yml checks exact immutable hashes and guards, no extra action listener, no FillSlot, physical verification token. No live autonomous enforcement until installed."
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
