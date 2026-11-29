@@ -9,7 +9,7 @@
 local triggerEvaluatedInSession=false
 local S={
  schema='BGXAI_V5C_ACTOR_FIRST_RANKED_MULTIACTOR_EMPTY_SLOT_V1',
- active=false,frozen={},done={},pending={},tries={},verified={},seenActors={},currentActorId=nil,lastScans={},itemCache={},
+ active=false,frozen={},done={},pending={},tries={},verified={},provenByKind={},rearms={},rearmChecks={},seenActors={},currentActorId=nil,lastScans={},itemCache={},
  attempted=0,submitted=0,lastStatus='UNINITIALIZED'
 }
 local function fld(o,k)
@@ -684,6 +684,8 @@ local function pendingGate(actor,id)
   S.done[id][p.kind]=true
   S.verified[id]={item=p.item,source=p.slot,targetSlot=p.targetSlot,
                   kind=p.kind,others=p.others}
+  S.provenByKind[id]=S.provenByKind[id] or {}
+  S.provenByKind[id][p.kind]={item=p.item,targetSlot=p.targetSlot}
   S.pending[id]=nil
   S.lastStatus='PHYSICAL_EQUIP_VERIFIED_'..p.item
   print('[BGXAI V5C] PHYSICAL_EQUIP_VERIFIED actor '..tostring(id)..
@@ -714,16 +716,62 @@ local function pendingGate(actor,id)
  diagnostic('NATIVE385_NO_PHYSICAL_MOVE_IDLE_RETRY_ONCE_'..p.item)
  return false
 end
--- After a VERIFIED physical equip, a player may manually put the same
--- weapon back in the backpack for a new test. V4X's permanent consumed bit
--- would prevent all subsequent attempts. Re-arm only in a peaceful stable
--- actor context, with ALL weapon slots empty and this SAME unique ordinary
--- melee item demonstrably in backpack. Never interrupt a manual action.
--- Two re-arms per actor per loaded game are deliberately bounded; a future
--- tactical optimizer will replace this temporary safe-pilot policy.
--- Explicit player equipment removal has priority. Once a physical
--- equip is verified, stop for this actor until the next game session.
--- No automatic re-arm of an item moved back to the backpack by the player.
+-- Adapt the already existing V4Z 3-idle-check bounded manual re-arm.
+-- This is not a new listener: it only runs from the same guarded BCS trigger.
+-- Re-equip at most twice per kind/actor in this loaded game. No interrupt.
+local function inventorySignature(items)
+ local p={}
+ for i=0,38 do
+  local x=items[i]
+  if not x then return nil end
+  if x.empty then p[#p+1]=i..':-' else
+   if not ref(x.resref) then return nil end
+   p[#p+1]=table.concat({i,x.resref,x.flags,x.a,x.b,x.c},':')
+  end
+ end
+ return table.concat(p,'|')
+end
+local function manualRearmGate(actor,id)
+ local proven=S.provenByKind[id]
+ local done=S.done[id]
+ if not proven or not done or context(actor,'TRIGGER')~=id or
+    not isolated(actor) then return false end
+ local a=inventory(actor)
+ local b=inventory(actor)
+ if not a or not stableEqual(a,b) then return false end
+ local sig=inventorySignature(a)
+ if not sig then return false end
+ S.rearms[id]=S.rearms[id] or {}
+ S.rearmChecks[id]=S.rearmChecks[id] or {}
+ for _,kind in ipairs({'MELEE','AMMO','LAUNCHER','SHIELD'}) do
+  local proof=proven[kind]
+  if proof and done[kind] and a[proof.targetSlot] and
+     a[proof.targetSlot].empty==true then
+   local total=0
+   for slot=18,33 do
+    local item=a[slot]
+    if item and not item.empty and item.resref==proof.item and
+       (item.flags==0 or item.flags==1) and
+       (kind~='AMMO' or int(item.a,1,65535)) then total=total+1 end
+   end
+   if total==1 and (S.rearms[id][kind] or 0)<2 then
+    local old=S.rearmChecks[id][kind]
+    local checks=old and old.sig==sig and old.count+1 or 1
+    S.rearmChecks[id][kind]={sig=sig,count=checks}
+    if checks>=3 then
+     S.rearms[id][kind]=(S.rearms[id][kind] or 0)+1
+     done[kind]=nil
+     S.tries[tostring(id)..':'..kind]=0
+     proven[kind]=nil
+     S.rearmChecks[id][kind]=nil
+     diagnostic('SAFE_BACKPACK_REARM_'..kind..'_'..proof.item)
+     return true
+    end
+   else S.rearmChecks[id][kind]=nil end
+  else S.rearmChecks[id][kind]=nil end
+ end
+ return false
+end
 local function trigger()
  if not triggerEvaluatedInSession then
   triggerEvaluatedInSession=true
@@ -744,6 +792,7 @@ local function trigger()
  end
  if pendingGate(actor,id) then return false end
  if S.frozen[id] then return false end
+ if S.done[id] then manualRearmGate(actor,id) end
  id=context(actor,'TRIGGER')
  if not id then return false end
  local candidate=prove(actor,'TRIGGER')
@@ -862,6 +911,9 @@ if type(onDestroy)=='function' then
  pcall(onDestroy,function()
   S.frozen={}
   S.done={}
+  S.provenByKind={}
+  S.rearms={}
+  S.rearmChecks={}
   S.seenActors={}
   S.currentActorId=nil
   S.pending={}
@@ -888,16 +940,16 @@ if rawget(_G,'BGXAI_V4ActionGate')==nil and
   return v
  end)
  S.active=true
- S.lastStatus='ACTIVE_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_NO_REARM'
+ S.lastStatus='ACTIVE_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_BOUNDED_REARM'
  print('[BGXAI V5C] native item eligibility by current actor, no hardcoded CRE')
 end
 rawset(_G,'BGXAI_V4_IDLE_FIRST_LIVE_STATUS',function()
  return {schema=S.schema,status=S.lastStatus,active=S.active,
   attempted=S.attempted,submitted=S.submitted,
-  manualRearmEnabled=false,manualOverridePreserved=true,
+  manualRearmEnabled=true,manualRearmLimitPerKind=2,manualOverridePreserved='strict_idle_only',
   physicalEquipProven=S.lastStatus:find('^PHYSICAL_EQUIP_VERIFIED_')~=nil,
   scope='ACTOR_FIRST_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_ONLY',
   manualEpsAndCombatInstructionsNeverCleared=true,
   targetSpecificDPRRankingInstalled=false,
-  version='V5B_SAFE_IDLE_MULTIPHASE_NOT_COMBAT_SWITCH'}
+  version='V5C_SOURCE_ONLY_REARM_AND_SHIELD_BOW_NO_COMBAT_SWITCH'}
 end)
