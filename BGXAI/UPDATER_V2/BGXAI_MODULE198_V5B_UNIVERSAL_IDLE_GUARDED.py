@@ -180,30 +180,33 @@ def call(game,uninstall=False):
   raise Hold("HOLD_V5B_NATIVE_WEIDU_STOP_PRESERVE_OUTPUT")
 def installed(game):
  h=history(game)
- if len(h)!=168 or not LAST_NEXT.match(h[-1]) or not LAST_PREV.match(h[-2]):
-  raise Hold("HOLD_V5B_NOT_LAST168_AFTER_V4Z")
+ if (len(h)!=169 or not LAST_NEXT.match(h[-1]) or
+     not LAST_PREV.match(h[-2]) or not LAST_ROOT.match(h[-3])):
+  raise Hold("HOLD_V5B_NOT_EXACT_LAST169_AFTER_V5A")
  p=json.loads(read(path(game,PROOF)).decode("utf-8"))
  if (type(p) is not dict or p.get("schema")!=SCHEMA or
-     p.get("status")!="V5B_KIT_MANUAL_INSTALLED_AWAITING_GAMEPLAY" or
+     p.get("status")!="V5B_UNIVERSAL_IDLE_INSTALLED_AWAITING_GAMEPLAY" or
      p.get("installed") is not True or p.get("userApproved") is not True or
-     p.get("baseWeiDUCount")!=167 or p.get("newWeiDUComponent")!=168 or
+     p.get("baseWeiDUCount")!=168 or p.get("newWeiDUComponent")!=169 or
      p.get("previousLuaSha256")!=OLD_SHA or p.get("installedLuaSha256")!=NEW_SHA or
      p.get("previousComponentPreserved") is not True or
      sha(path(game,CURRENT_LUA))!=NEW_SHA or
      sha(path(game,DPLAYER))!=DPLAYER_SHA or
      sha(path(game,BDDEFAI))!=BDDEFAI_SHA):
-  raise Hold("HOLD_V5B_INSTALLED_NATIVE_PROOF_OR_SHA_DRIFT")
+  raise Hold("HOLD_V5B_INSTALLED_NATIVE_PROOF_OR_RESOURCE_DRIFT")
  return p
+
 def status(game):
  protect(game)
  h=history(game)
  if h and LAST_NEXT.match(h[-1]):
   p=installed(game)
   return {"schema":SCHEMA,"status":"V5B_INSTALLED_AWAITING_GAMEPLAY",
-          "installed":True,"newWeiDUComponent":168,"gameModified":False}
+    "installed":True,"newWeiDUComponent":169,"gameModified":False}
  prev=predecessor(game)
  return {"schema":SCHEMA,"status":"V5B_READY_GUARDED_NOT_INSTALLED",
-         "installed":False,"previousWeiDUCount":prev["count"],"gameModified":False}
+    "installed":False,"previousWeiDUCount":prev["count"],"gameModified":False}
+
 def install(game,token):
  if token!=INSTALL:raise Hold("HOLD_V5B_EXACT_TYPED_INSTALL_REQUIRED")
  protect(game,closed=True)
@@ -240,7 +243,7 @@ def install(game,token):
   raise Hold("HOLD_V5B_POST_NATIVE_LAST_OR_LUA_DRIFT")
  unchanged(game,baseline,("WeiDU.log",CURRENT_LUA))
  evidence={
-  "schema":SCHEMA,"status":"V5B_KIT_MANUAL_INSTALLED_AWAITING_GAMEPLAY",
+  "schema":SCHEMA,"status":"V5B_UNIVERSAL_IDLE_INSTALLED_AWAITING_GAMEPLAY",
   "installed":True,"userApproved":True,"gameModified":True,
   "baseWeiDUCount":prev["count"],
   "newWeiDUComponent":prev["count"]+1,
