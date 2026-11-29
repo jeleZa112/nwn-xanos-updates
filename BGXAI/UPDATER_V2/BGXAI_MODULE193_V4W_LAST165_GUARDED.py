@@ -314,7 +314,7 @@ def main():
   reason=str(exc).split(":",1)[0]
   if not re.fullmatch(r"HOLD_[A-Z0-9_]{5,130}",reason):
    reason="HOLD_V4W_UNEXPECTED_NATIVE_STATE"
-  result={"schema":SCHEMA,"status":"V4U_STOP_MANUAL_REVIEW","reason":reason,
+  result={"schema":SCHEMA,"status":"V4W_STOP_MANUAL_REVIEW","reason":reason,
           "gameModifiedUnknown":op!="status","ordersSent":0,
           "noAutoRetry":True,"noAutoRollback":True}
   ret=3
