@@ -6,7 +6,7 @@ local function valid(v,lo,hi)
  return type(v)=="number" and v==v and v%1==0 and v>=lo and v<=hi
 end
 local function res(v)
- return type(v)=="string" and #v>=1 and #v<=8 and not v:find("[^%w_#]")
+ return type(v)=="string" and #v>=1 and #v<=8 and not v:find("[^%w_#%-]")
 end
 local function field(o,k)
  if o==nil then return nil end
