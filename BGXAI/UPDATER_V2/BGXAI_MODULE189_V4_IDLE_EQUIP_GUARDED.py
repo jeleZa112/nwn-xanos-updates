@@ -205,8 +205,15 @@ def status(game:Path):
  h=history(game)
  if len(h)==160:
   original_160(game)
-  if rel(game,PROOF).exists() or rel(game,GAME_LUA).exists():
-   raise Hold("HOLD_V4_ABSENT_BUT_STAGED_FILES_FOUND")
+  if rel(game,GAME_LUA).exists():
+   raise Hold("HOLD_V4_R49_LAST160_WITH_STALE_LUA")
+  if rel(game,PROOF).exists():
+   prior=json.loads(read(rel(game,PROOF)).decode("utf-8"))
+   if prior.get("schema")!=SCHEMA or prior.get("status")!= \
+      "V4_ROLLBACK_RESTORED_R49_LAST160" or prior.get("installed") is not False:
+    raise Hold("HOLD_V4_STAGED_OR_UNACCOUNTED_PROOF")
+   return {"schema":SCHEMA,"status":"V4_ROLLED_BACK_R49_LAST160",
+      "installed":False,"gameModified":False,"ordersSent":0}
   return {"schema":SCHEMA,"status":"V4_NOT_INSTALLED_ORIGINAL_R49_LAST160",
      "installed":False,"gameModified":False,"ordersSent":0}
  x=current_161(game)
@@ -297,6 +304,11 @@ def rollback(game:Path,token:str):
  if rel(game,GAME_LUA).exists() or digest_file(rel(game,DPLAYER),False)!=snap[DPLAYER]:
   raise Hold("HOLD_V4_ROLLBACK_EEEX_OR_DPLAYER_NOT_RESTORED")
  unchanged(game,snap,(HIST,))
+ x["status"]="V4_ROLLBACK_RESTORED_R49_LAST160"
+ x["installed"]=False
+ x["gameplayEquippedVerified"]=False
+ x["rolledBackUtc"]=datetime.now(timezone.utc).isoformat()
+ rel(game,PROOF).write_text(json.dumps(x,indent=2),encoding="utf-8")
  return {"schema":SCHEMA,"status":"V4_ROLLBACK_R49_LAST160_VERIFIED",
   "installed":False,"gameModified":True,"ordersSent":0,"noAutoRetry":True}
 def main():
