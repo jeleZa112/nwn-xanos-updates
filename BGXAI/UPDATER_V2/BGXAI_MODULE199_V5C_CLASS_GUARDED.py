@@ -25,6 +25,11 @@ SRC=Path(__file__).resolve().parents[2]/(
 OLD_SHA="cbad8d26ca639b8ea523e2ee27c7de8c1c7fc0f1dcc6a19c525f765235b882df"
 NEW_SHA="74954857a9ea1077ed64af438094d9b7111bb2448dfe0da4f87ebdde595b495d"
 NEW_BYTES=36935
+BAF_SRC=Path(__file__).resolve().parents[2]/(
+ "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_V4_UNIVERSAL_LUAACTION_SOURCE_ONLY.baf")
+BAF_BYTES=1038
+BAF_SHA="880af3f9bac07f84b4151fa89b53fa8fc1129cbfccc5949ee5fb2b945f37038a"
+STAGE_BAF="BGXV5C/staged/CLASS_IDLE.baf"
 WEIDU_SHA="0d17e26e3f3ef5b36796eb0ee8ae73cb851d8b62c9702c2e224da2945caafb75"
 GAME_KEY_SHA="ad67498a222043421c39bcdb2026abf6cdf0fbd160cba51135ab61d6a85d9515"
 DPLAYER_SHA="8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3"
@@ -49,6 +54,7 @@ TP2_TEXT=(
  "AUTHOR ~BGXAI V5C actor first idle universal equipment~\n"
  "BEGIN ~BGXAI V5C stage safe melee ammo launcher shield~\n"
  "COPY ~BGXV5C/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~\n"
+ "EXTEND_BOTTOM ~BDDEFAI.BCS~ ~BGXV5C/staged/CLASS_IDLE.baf~\n"
 )
 class Hold(ValueError): pass
 def digest(b):return hashlib.sha256(b).hexdigest()
@@ -82,7 +88,7 @@ def protect(game,closed=False):
   if proc.returncode!=0:raise Hold("HOLD_V5C_GAME_PROCESS_STATE_UNAVAILABLE")
   blockers={"baldur.exe","baldurii.exe","bg2ee.exe","infinityloader.exe",
      "weidu.exe","setup-bgxv4r.exe","setup-bgxv4u.exe","setup-bgxv4w.exe", "setup-bgxv4x.exe", "setup-bgxv4y.exe", "setup-bgxv4z.exe",
-     "setup-bgxv5a.exe", "setup-bgxv5b.exe", "setup-enhanced-powergaming-scripts.exe"}
+     "setup-bgxv5a.exe", "setup-bgxv5b.exe", "setup-bgxv5c.exe", "setup-enhanced-powergaming-scripts.exe"}
   if any(row and row[0].strip().lower() in blockers
          for row in csv.reader(io.StringIO(proc.stdout))):
    raise Hold("HOLD_V5C_GAME_LOADER_WEIDU_RUNNING")
@@ -113,6 +119,18 @@ def source():
     b"ExecuteResponseStringOnAIBaseInstantly(")
  if any(k not in raw for k in required) or any(k in raw for k in forbidden):
   raise Hold("HOLD_V5C_NATIVE_STAGE_OR_MANUAL_OVERRIDE_UNSAFE")
+ return raw
+
+def class_source():
+ raw=read(BAF_SRC)
+ if len(raw)!=BAF_BYTES or digest(raw)!=BAF_SHA:
+  raise Hold("HOLD_V5C_CLASS_BAF_SOURCE_DRIFT")
+ for token in (b"InParty(Myself)",b"ActionListEmpty()",b"EEex_LuaTrigger(",
+               b"BGXAI_V4ActionGate",b"EEex_LuaAction(",
+               b"BGXAI_V4ActionRun",b"RESPONSE #100"):
+  if token not in raw:raise Hold("HOLD_V5C_CLASS_BAF_GUARD_MISSING")
+ if raw.count(b"\nIF\n")!=1 or raw.count(b"\nEND\n")!=1:
+  raise Hold("HOLD_V5C_CLASS_BAF_NOT_SINGLE_LOW_PRIORITY_BLOCK")
  return raw
 
 def predecessor(game):
@@ -192,7 +210,10 @@ def installed(game):
      p.get("previousComponentPreserved") is not True or
      sha(path(game,CURRENT_LUA))!=NEW_SHA or
      sha(path(game,DPLAYER))!=DPLAYER_SHA or
-     sha(path(game,BDDEFAI))!=BDDEFAI_SHA):
+     p.get("classRoutingAppended") is not True or
+     not isinstance(p.get("postClassBcsSha256"),str) or
+     p.get("postClassBcsSha256")==BDDEFAI_SHA or
+     sha(path(game,BDDEFAI))!=p.get("postClassBcsSha256")):
   raise Hold("HOLD_V5C_INSTALLED_NATIVE_PROOF_OR_RESOURCE_DRIFT")
  return p
 
@@ -212,7 +233,8 @@ def install(game,token):
  protect(game,closed=True)
  prev=predecessor(game)
  new=source()
- for n in (WORK,STAGE,TP2,EXE,PROOF):
+ class_baf=class_source()
+ for n in (WORK,STAGE,STAGE_BAF,TP2,EXE,PROOF):
   if path(game,n).exists():raise Hold("HOLD_V5C_STAGING_ALREADY_EXISTS")
  compiler(game)
  baseline=snapshot(game)
@@ -223,9 +245,11 @@ def install(game,token):
  path(game,WORK).mkdir(exist_ok=False)
  path(game,STAGE).parent.mkdir(parents=True,exist_ok=False)
  path(game,STAGE).write_bytes(new)
+ path(game,STAGE_BAF).write_bytes(class_baf)
  path(game,TP2).write_text(TP2_TEXT,encoding="ascii",newline="\n")
  shutil.copy2(compiler(game),path(game,EXE))
- if sha(path(game,STAGE))!=NEW_SHA or sha(path(game,EXE))!=WEIDU_SHA:
+ if (sha(path(game,STAGE))!=NEW_SHA or
+     sha(path(game,STAGE_BAF))!=BAF_SHA or sha(path(game,EXE))!=WEIDU_SHA):
   raise Hold("HOLD_V5C_STAGING_NATIVE_SHA_DRIFT")
  protect(game,closed=True)
  if predecessor(game)!=prev:raise Hold("HOLD_V5C_PREINSTALL_STATE_CHANGED")
@@ -239,9 +263,11 @@ def install(game,token):
  call(game)
  h=history(game)
  if (len(h)!=prev["count"]+1 or h[-2]!=prev["last"] or
-     not LAST_NEXT.match(h[-1]) or sha(path(game,CURRENT_LUA))!=NEW_SHA):
+     not LAST_NEXT.match(h[-1]) or sha(path(game,CURRENT_LUA))!=NEW_SHA or
+     sha(path(game,BDDEFAI))==BDDEFAI_SHA):
   raise Hold("HOLD_V5C_POST_NATIVE_LAST_OR_LUA_DRIFT")
- unchanged(game,baseline,("WeiDU.log",CURRENT_LUA))
+ unchanged(game,baseline,("WeiDU.log",CURRENT_LUA,BDDEFAI))
+ class_hash=sha(path(game,BDDEFAI))
  evidence={
   "schema":SCHEMA,"status":"V5C_CLASS_ROUTE_INSTALLED_AWAITING_GAMEPLAY",
   "installed":True,"userApproved":True,"gameModified":True,
@@ -250,6 +276,7 @@ def install(game,token):
   "previousComponentPreserved":True,
   "originalR49Preserved":True,"DPLAYERUnchanged":True,
   "previousLuaSha256":prev["sha"],"installedLuaSha256":NEW_SHA,
+  "postClassBcsSha256":class_hash,"classRoutingAppended":True,
   "backup":str(saved),"baselineSnapshot":baseline,
   "ordersSentAtInstall":0,"gameplayEquippedVerified":False,
   "noAutoRetry":True,"noAutoRollback":True}
@@ -265,7 +292,7 @@ def undo(game,token):
  old=p["previousLuaSha256"]
  if (not isinstance(baseline,dict) or baseline.get(CURRENT_LUA)!=old):
   raise Hold("HOLD_V5C_RESTORE_PREIMAGE_MISSING")
- unchanged(game,baseline,("WeiDU.log",CURRENT_LUA))
+ unchanged(game,baseline,("WeiDU.log",CURRENT_LUA,BDDEFAI))
  home=os.environ.get("USERPROFILE")
  root=Path(home)/"Documents"/"BGXAI_BACKUPS" if home else None
  back=Path(p.get("backup",""))
@@ -281,6 +308,7 @@ def undo(game,token):
  call(game,uninstall=True)
  h=history(game)
  if (len(h)!=prev or sha(path(game,CURRENT_LUA))!=old or
+     sha(path(game,BDDEFAI))!=BDDEFAI_SHA or
      not LAST_PREV.match(h[-1])):
   raise Hold("HOLD_V5C_NATIVE_ROLLBACK_MANUAL_REVIEW")
  unchanged(game,baseline,("WeiDU.log",))
