@@ -1,4 +1,4 @@
-name: BGXAI V4 onefile 189 live package syntax and immutable pins (no game)
+name: BGXAI V4 onefile 195 native manual rearm syntax and immutable pins (no game)
 on:
   push:
     branches: [bg-eet-ai]
@@ -15,8 +15,10 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4V_SOURCE_ONLY.lua'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE193_V4W_LAST165_GUARDED.py'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE194_V4X_LAST166_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE195_V4Y_LAST167_GUARDED.py'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4W_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua'
       - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-v4-universal-idle-live-package-gate.yml'
   workflow_dispatch:
@@ -57,6 +59,10 @@ jobs:
           lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua"))'
           luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua /tmp/bgxai_v4_194_luajit.luac
           python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE194_V4X_LAST166_GUARDED.py
+          lua5.3 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua"))'
+          lua5.4 -e 'assert(loadfile("BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua"))'
+          luajit -b BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4Y_SOURCE_ONLY.lua /tmp/bgxai_v4_195_luajit.luac
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE195_V4Y_LAST167_GUARDED.py
       - name: The one original CMD manifest has exactly the pinned assets used by native 189
         shell: bash
         run: |
@@ -124,7 +130,7 @@ jobs:
            raise SystemExit("HOLD universal native V4U menu191 absent")
           if v4u[0]["approval"]!="INSTALL_BGXAI_V4U_ACTOR_ELIGIBILITY_GUARDED":
            raise SystemExit("HOLD V4U outer menu guarded token incompatible")
-          if j["modules"][-1]["code"]!=194:
+          if j["modules"][-1]["code"]!=195:
            raise SystemExit("HOLD V4U last menu order")
           for asset in v4u[0]["files"]:
            payload=(root/asset["path"]).read_bytes()
@@ -241,6 +247,44 @@ jobs:
             raise SystemExit("HOLD onefile194 last165 Lua-only guarded delta "+tok)
           if 'EXTEND_BOTTOM' in x_py or 'EXTEND_TOP' in x_py:
            raise SystemExit("HOLD onefile194 changes BCS")
+          # Actual user #166: game verified STAF01 in weapon slot 35,
+          # then USER deliberately moved it back to backpack for retest.
+          # The permanent actor consumed flag blocked the second attempt.
+          y=[m for m in j["modules"] if m["code"]==195]
+          if len(y)!=1 or y[0]["mode"]!="guarded" or len(y[0]["files"])!=2:
+           raise SystemExit("HOLD onefile195 absent or malformed")
+          if y[0]["approval"]!="INSTALL_BGXAI_V4Y_MANUAL_BACKPACK_REARM_GUARDED":
+           raise SystemExit("HOLD onefile195 guarded approval mismatch")
+          for asset in y[0]["files"]:
+           raw=(root/asset["path"]).read_bytes()
+           if len(raw)!=asset["size"] or hashlib.sha256(raw).hexdigest()!=asset["sha256"]:
+            raise SystemExit("HOLD onefile195 immutable SHA pin drift "+asset["path"])
+          y_py=(root/y[0]["entry"]).read_text()
+          y_lua=(root/y[0]["files"][1]["path"]).read_text()
+          if 'NEW_SHA="'+hashlib.sha256(y_lua.encode()).hexdigest()+'"' not in y_py:
+           raise SystemExit("HOLD onefile195 native source SHA mismatch")
+          for tok in ('local function manualRearmGate(actor,id)',
+                      'S.verified[id]={item=p.item,source=p.slot}',
+                      'S.consumed[id] and not manualRearmGate(actor,id)',
+                      'S.rearms[id]=used+1', "S.tries[id]=0",
+                      'S.rearmChecks[id]<3', 'PHYSICAL_EQUIP_VERIFIED'):
+           if tok not in y_lua:
+            raise SystemExit("HOLD onefile195 manual rearm state gate "+tok)
+          for tok in ('PROOF_PREV="BGXV4X/PROOF.json"',
+                      'p.get("status")!="V4X_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY"',
+                      'p.get("previousComponent165Preserved") is not True',
+                      'len(h)!=167','"newWeiDUComponent":167',
+                      'COPY ~BGXV4Y/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~',
+                      'ROLLBACK_BGXAI_V4Y_RESTORE_LAST166_ONLY',
+                      'INSTALL_BGXAI_V4Y_MANUAL_REARM_TWICE_LAST167'):
+           if tok not in y_py:
+            raise SystemExit("HOLD onefile195 prior user proof, reversible onefile delta "+tok)
+          if ('S.prepared' in y_lua or 'expected.actor' in y_lua or
+              'EEex_Action_AddSpriteStartedActionListener(' in y_lua or
+              'ClearActions(' in y_lua or 'FillSlot(' in y_lua or
+              'EXTEND_BOTTOM' in y_py or 'EXTEND_TOP' in y_py):
+           raise SystemExit("HOLD onefile195 unsafe change")
+          print("BGXAI_ONEFILE195_REARM_TWICE_SAFE_IDLE_SHA_PIN_PASS_NO_GAME")
           print("BGXAI_ONEFILE194_NATIVE385_NUMERIC_PHYSICAL_VERIFY_PINNED_PASS_NO_GAME")
           print("BGXAI_ONEFILE193_CURRENT_ACTOR_NATIVE_DISPATCH_RELEASE_PASS_NO_GAME")
           print("BGXAI_ONEFILE192_NORMAL_EQUIP_EFFECTS_ACTOR_GENERIC_PINNED_PASS_NO_GAME")
