@@ -87,11 +87,46 @@ jobs:
           # to the cached last-good manifest and UNKNOWN_MODULE for #190.
           import re
           for module in j["modules"]:
+           # Match ALL fields that Windows PowerShell 5.1 Check-Index rejects,
+           # not just approval. A comma in the #195 label caused the entire
+           # online manifest to be silently rejected and fallback to cached
+           # #190, which made #196 seem UNKNOWN despite a correct code number.
+           code=module.get("code")
+           if type(code) is not int or not 180<=code<=899:
+            raise SystemExit("HOLD invalid module code "+str(code))
+           if not isinstance(module.get("label"),str) or not re.fullmatch(
+              r"[A-Za-z0-9 .:_()/+\\-]{3,90}", module["label"]
+           ):
+            raise SystemExit("HOLD hub rejects label for "+str(code))
+           if module.get("language") not in ("python","powershell") or module.get("mode") not in ("readonly","guarded"):
+            raise SystemExit("HOLD hub rejects language or mode for "+str(code))
+           if not re.fullmatch(r"[a-f0-9]{40}",module.get("commit","")):
+            raise SystemExit("HOLD hub rejects commit pin for "+str(code))
+           files=module.get("files")
+           if not isinstance(files,list) or not 1<=len(files)<=30:
+            raise SystemExit("HOLD hub rejects asset count for "+str(code))
+           names=set()
+           for asset in files:
+            remote=asset.get("path","")
+            if (not isinstance(remote,str) or
+                not re.fullmatch(r"BGXAI/(?:UPDATER_V2|BUILD|patchsets)/[A-Za-z0-9_./-]{1,210}",remote) or
+                ".." in remote or "//" in remote or remote.endswith("/") or
+                remote in names):
+             raise SystemExit("HOLD hub rejects asset path for "+str(code)+": "+str(remote))
+            names.add(remote)
+            if type(asset.get("size")) is not int or not 1<=asset["size"]<=1000000 or not re.fullmatch(r"[a-f0-9]{64}",asset.get("sha256","")):
+             raise SystemExit("HOLD hub rejects asset size or SHA for "+str(code))
+           if module.get("entry") not in names:
+            raise SystemExit("HOLD hub rejects missing pinned entry for "+str(code))
            if module["mode"]=="guarded" and not re.fullmatch(
               r"(?:INSTALL|ROLLBACK)_BGXAI_[A-Z0-9_]{8,100}",
               module.get("approval","")
            ):
-            raise SystemExit("HOLD guarded hub token incompatible: "+str(module["code"]))
+            raise SystemExit("HOLD guarded hub token incompatible: "+str(code))
+          if len(j["modules"])!=len({mod["code"] for mod in j["modules"]}):
+           raise SystemExit("HOLD hub duplicate modules")
+          assert {191,192,193,194,195,196}.issubset({mod["code"] for mod in j["modules"]})
+          print("BGXAI_HUB_V2_FULL_INDEX_180_TO_196_ALLOWLIST_VALID_PASS")
           m=[x for x in j["modules"] if x["code"]==189]
           if len(m)!=1 or m[0]["mode"]!="guarded" or len(m[0]["files"])!=3:raise SystemExit("HOLD module189")
           if m[0]["approval"]!="INSTALL_BGXAI_V4_OPEN_GUARDED_MENU_NO_GAME_WRITES":
