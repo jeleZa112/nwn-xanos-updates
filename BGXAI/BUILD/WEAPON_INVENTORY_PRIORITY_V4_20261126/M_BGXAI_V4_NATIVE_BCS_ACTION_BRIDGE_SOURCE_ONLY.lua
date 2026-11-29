@@ -175,6 +175,50 @@ function M.nativeAction()
  if queued and accepted==true then M.queueCalls=M.queueCalls+1 end
  return -1
 end
+
+-- A future SHA-checked, typed installer should call prepare() first, then
+-- bindBCSGlobals() only AFTER the existing R40 lifecycle is proven. This
+-- bind step supplies the EXACT two function names expected by the generic
+-- BAF. It does not register any listener or issue an engine action.
+local ownedGate,ownedRun=nil,nil
+function M.bindBCSGlobals()
+ if not M.executorActive or installedPorts==nil or
+    epoch()==nil or epoch()~=epochBound then
+  return report('HOLD_GLOBAL_BRIDGE_NO_VERIFIED_SESSION') end
+ if rawget(_G,'BGXAI_V4ActionGate')~=nil or
+    rawget(_G,'BGXAI_V4ActionRun')~=nil then
+  return report('HOLD_FOREIGN_OR_DUPLICATE_BCS_GLOBAL') end
+ local gate=function()return M.nativeTrigger()end
+ local run=function()return M.nativeAction()end
+ rawset(_G,'BGXAI_V4ActionGate',gate)
+ rawset(_G,'BGXAI_V4ActionRun',run)
+ if rawget(_G,'BGXAI_V4ActionGate')~=gate or
+    rawget(_G,'BGXAI_V4ActionRun')~=run then
+  if rawget(_G,'BGXAI_V4ActionGate')==gate then
+   rawset(_G,'BGXAI_V4ActionGate',nil) end
+  if rawget(_G,'BGXAI_V4ActionRun')==run then
+   rawset(_G,'BGXAI_V4ActionRun',nil) end
+  return report('HOLD_BCS_GLOBAL_BIND_FAILED') end
+ ownedGate,ownedRun=gate,run
+ return report('NATIVE_BCS_GLOBALS_BOUND_NO_COMMAND',{
+  bcsGlobalsBoundToThisModule=true,ordersSent=0})
+end
+-- A session destroy / exact rollback must invalidate this bridge without
+-- deleting any global installed by another mod or another BGXAI version.
+function M.unbindBCSGlobals()
+ if ownedGate==nil or ownedRun==nil or
+    rawget(_G,'BGXAI_V4ActionGate')~=ownedGate or
+    rawget(_G,'BGXAI_V4ActionRun')~=ownedRun then
+  return report('HOLD_NOT_OWNED_BCS_GLOBALS') end
+ rawset(_G,'BGXAI_V4ActionGate',nil)
+ rawset(_G,'BGXAI_V4ActionRun',nil)
+ ownedGate,ownedRun=nil,nil
+ PENDING={};ATTEMPTED={}
+ installedPorts=nil;epochBound=nil;M.executorActive=false
+ return report('OWN_BCS_GLOBALS_UNBOUND_NO_QUEUE_ACTION',{
+  bcsGlobalsBoundToThisModule=false})
+end
+
 function M.status()
  return report('UNINSTALLED_NATIVE_ACTION_BRIDGE_SOURCE_ONLY',{
   pendingCount=0,ordersAttempted=M.ordersAttempted,
