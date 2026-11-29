@@ -168,8 +168,16 @@ jobs:
           hub=(root/"BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1").read_bytes()
           if pin["script_size"]!=len(hub) or pin["script_sha256"]!=hashlib.sha256(hub).hexdigest():
            raise SystemExit("HOLD onefile original CMD current hub SHA pin")
-          if b"Download-Bounded $url 131072" not in hub or b"$bytes.Length -le 131072" not in hub:
+          # The immutable-fallback hub passes a validated source hashtable
+          # URL instead of the old plain $url, but retains the SAME 128KB cap.
+          bound_fetch=(b"Download-Bounded $url 131072" in hub or
+                       b"Download-Bounded ([string]$source.Url) 131072" in hub)
+          if not bound_fetch or b"$bytes.Length -le 131072" not in hub:
            raise SystemExit("HOLD onefile original hub manifest capacity outdated")
+          if (b"$IndexFallbackSha='1e11447404cbc4134aa0219dca4776c382233f585dbded57d8da3067461c46b6'" not in hub or
+              b"$IndexFallbackSize=36430" not in hub or
+              b"HOLD_UPDATER_V2_PINNED_FALLBACK_MANIFEST_HASH_MISMATCH" not in hub):
+           raise SystemExit("HOLD immutable rescue manifest not pinned or verified")
           v4u=[m for m in j["modules"] if m["code"]==191]
           if len(v4u)!=1 or v4u[0]["mode"]!="guarded" or len(v4u[0]["files"])!=2:
            raise SystemExit("HOLD universal native V4U menu191 absent")
