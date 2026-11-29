@@ -1753,12 +1753,15 @@ test('ready_replan_same_resref_but_other_model_is_stale',function()
 end)
 test('legitimate_mod_resref_with_hash_allowed_but_injection_denied',function()
  local d,r,s,p=boundary_fixture(nil,'backpack');r.actionRaw=0
- d.pendingWeaponChange.weaponIdOrResref='C#GREY'
- local reviewed=M.reviewPendingAtBoundary(d,r,s,p)
- assert(reviewed.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
- local preview=M.composeUniversalQueuedActionCandidate(reviewed)
- assert(preview.responseStringPreview=='XEquipItem("C#GREY",Myself,SLOT_WEAPON1,EQUIP)')
- contract(preview)
+ for _,name in ipairs({'C#GREY','C#GR-01'}) do
+  d.pendingWeaponChange.weaponIdOrResref=name
+  local reviewed=M.reviewPendingAtBoundary(d,r,s,p)
+  assert(reviewed.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+  local preview=M.composeUniversalQueuedActionCandidate(reviewed)
+  assert(preview.responseStringPreview==
+     'XEquipItem("'..name..'",Myself,SLOT_WEAPON1,EQUIP)')
+  contract(preview)
+ end
  d.pendingWeaponChange.weaponIdOrResref='C#GREY")Stop()'
  local forbidden=M.reviewPendingAtBoundary(d,r,s,p)
  assert(forbidden.status=='HOLD_BOUNDARY_WEAPON_OPERATION_INVALID')
