@@ -298,6 +298,7 @@ function M.planWithV3(backpack,quick,other,scene,candidates,v3Scene,previous,v3)
     v3Next=preview.next,selectedScoreModel=selectedScore,
     bestEquippedScoreModel=readyBest.value,
     bestEquippedWeaponId=readyBest.id,
+    bestEquippedResref=quick[35+readyBest.slotIndex].resref,
     suggestedQuickslotIndex=readyBest.slotIndex,
     comparisonBasis='BEST_ALREADY_EQUIPPED_QUICKSLOT',
     backpackCandidateCount=0})
@@ -346,6 +347,7 @@ function M.planWithV3(backpack,quick,other,scene,candidates,v3Scene,previous,v3)
  advice.selectedScoreModel=selectedScore
  advice.bestEquippedScoreModel=readyBest and readyBest.value or nil
  advice.bestEquippedWeaponId=readyBest and readyBest.id or nil
+ advice.bestEquippedResref=readyBest and quick[35+readyBest.slotIndex].resref or nil
  advice.comparisonBasis='BEST_ALREADY_EQUIPPED_QUICKSLOT'
  if advice.status=='KEEP_CURRENT_NO_MEANINGFUL_GAIN' and
     readyBest~=nil and readyBest.id~=current.id then
@@ -613,8 +615,10 @@ function M.planBattleDecision(advice,r37,scene)
  if advice.status=='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE' then
   kind='SELECT_ALREADY_EQUIPPED_QUICKSLOT'
   target=advice.suggestedQuickslotIndex
-  name=advice.bestEquippedWeaponId
-  if not integer(target,0,3) or type(name)~='string' then
+  name=advice.bestEquippedResref
+  if not integer(target,0,3) or not ref(name) or
+     type(advice.bestEquippedWeaponId)~='string' or
+     #advice.bestEquippedWeaponId==0 then
    return result('HOLD_READY_WEAPON_INTENT_INVALID') end
  elseif advice.status=='ADVISE_BACKPACK16_TO_EMPTY_QUICKSLOT_DRYRUN_ONLY' then
   kind='EQUIP_BACKPACK_TO_EMPTY_QUICKSLOT'
@@ -632,6 +636,8 @@ function M.planBattleDecision(advice,r37,scene)
   targetActorId=scene.targetActorId,snapshotId=scene.snapshotId,
   tick=scene.tick,sourceSlot=source,targetSlot=target,
   weaponIdOrResref=name,
+  modelWeaponId=kind=='SELECT_ALREADY_EQUIPPED_QUICKSLOT' and
+    advice.bestEquippedWeaponId or nil,
   selectedWeaponAtDecisionRaw=r37.selectedWeaponRaw,
   selectedAbilityAtDecisionRaw=r37.selectedAbilityRaw,
   modelOnly=true,manualEpsOriginVerified=false,
@@ -1378,8 +1384,7 @@ function M.composeUniversalQueuedActionCandidate(review)
  local response,engineAction
  if p.kind=='SELECT_ALREADY_EQUIPPED_QUICKSLOT' then
   if not integer(p.targetSlot,0,3) or
-     p.sourceSlot~=nil or type(p.weaponIdOrResref)~='string' or
-     #p.weaponIdOrResref==0 then
+     p.sourceSlot~=nil or not ref(p.weaponIdOrResref) then
    return result('HOLD_UNIVERSAL_QUEUE_QUICKSLOT_INVALID') end
   -- SelectWeaponAbility is already native-compiled in the project's R29
   -- lineage. Only the whitelisted numeric slot is interpolated.
