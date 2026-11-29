@@ -80,7 +80,7 @@
     "Automated test cannot hear correct stress, evaluate acting, verify local user installation or rewrite live update scripts.",
     "The guard is source-only; execution by a future updater must be wired and tested separately. No game/deployed scripts are modified by this release."
   ],
-  "updated_at": "2026-11-28",
+  "updated_at": "2026-11-29",
   "scope": "all_user_projects_with_or_without_updaters",
   "procedure": {
     "single_source_of_truth": "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json",
@@ -1036,9 +1036,9 @@
       "status": "MITIGATED_SOURCE_ONLY",
       "discovered_at": "2026-11-28",
       "trigger": "User's second actual V2 menu180 on Windows after stage-aware patch: failureStage=PARSE_SAVED_GAM, exceptionType=KNOWN_READER_HOLD, reason=HOLD_EXISTING_READER_HOLD_INVALID_RESREF_BYTES, exit 3.",
-      "observed_failure": "GAM save reader refuses resref name bytes outside [A-Za-z0-9_], while existing R3 native KEY/ITM resref reader and module180 saved_names allow # and -; prior user real save includes modded resref C#GRTOO0. Exact offending resref in latest selected Windows save not observed; do not claim identified.",
+      "observed_failure": "GAM save reader refuses resref name bytes outside [A-Za-z0-9_], while existing R3 native KEY/ITM resref reader and module180 saved_names allow # and -; prior user real save includes modded resref C#GRTOO0. Exact offending resref in latest selected Windows save not observed; do not claim identified. 29.11.2026: тот же устаревший regex выявлен в SOURCE-only V3 raw backpack и V4 preview; он отвергал легальные C#GREY и C#GR-01. В обоих существующих модулях исправлен без нового executor/установки; синтетические regression PASS.",
       "cause": "CONFIRMED CODE DEFECT: GAM checkedres() accepted only letters/digits/underscore, inconsistent with existing native R3 RESREF [A-Z0-9_#-]. This can falsely reject legitimate modded EET resource IDs with #/-. EXACT latest saved-file offending bytes UNKNOWN.",
-      "do_not_repeat": "Do not rerun old unchanged menu180 pin; do not ask for prior GAM/file upload, run R47 capture again, reinstall mods, overwrite user's save, make another CMD/hub, clear caches or broaden grammar to arbitrary bytes. Do not assert game/save corruption.",
+      "do_not_repeat": "Do not rerun old unchanged menu180 pin; do not ask for prior GAM/file upload, run R47 capture again, reinstall mods, overwrite user's save, make another CMD/hub, clear caches or broaden grammar to arbitrary bytes. Do not assert game/save corruption. Не заводить новый error-id для того же класса ошибки в V3/V4; использовать эту запись.",
       "safe_action": "Modify ONLY existing source GAM reader's positive regex to [A-Za-z0-9_#-]{1,8}; retain slash/backslash/dot/semicolon/control/non-ASCII rejection. Extend existing GAM reader and module180 R3 integration tests to include # and - and verify zero game writes. Pin exactly the revised GAM source via the existing V2 MODULES_V1.json to immutable commit and SHA256, keeping module180 and legacy unchanged. After Windows+Ubuntu CI PASS, one changed read-only 180 run is allowed; on HOLD/STOP analyze new reason without retry.",
       "closure_condition": "CI passes Windows+Ubuntu for GAM parser and V2 module180 cross-reader source tests + pinned SHA, then user's next single V2/180 read-only run no longer reports original HOLD_INVALID_RESREF_BYTES (or exact invalid bytes source proven and handled safely). General autoequip remains out of scope.",
       "evidence": [
@@ -1046,7 +1046,10 @@
         "/BGXAI/patchsets/ranged_fighter_guarded_20261119/BGXAI_WEAPON_NATIVE_ITM_R3_RO.py",
         "/BGXAI/UPDATER_V2/MODULES_V1.json",
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/0f321e8f5957e03b0d64e9c07e89ec12d40d7d1e",
-        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46158072171"
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46158072171",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/9ee663d67c329709ccfbc01bea8e2b8b03749956",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/b66a93af0bde40add49f7bc6a806354e50146669",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/b0746546bd9968a2e9d3fe49de15f8ab834de734"
       ],
       "enforcement": "Read-only, no silent in-game writes; same BGXAI_UPDATE.cmd, module180 code and existing native R3. Distinguish source mitigation from user's real save success. First failed CI originated from bad \\\\0 fixture serialization, corrected in existing tests; no GAME mutation.",
       "source_repair": {
@@ -1306,6 +1309,47 @@
         "r50UserInstallApproved": false,
         "r50LiveXEquipVerified": false
       }
+    },
+    {
+      "error_id": "BGXAI_V4_READY_MODEL_ID_NOT_ITM_RESREF_20261129",
+      "project": "BGXAI",
+      "type": "CONFIRMED_SOURCE_DEFECT",
+      "status": "MITIGATED_SOURCE_ONLY",
+      "discovered_at": "2026-11-29",
+      "trigger": "Review existing V4 already-equipped quickslot decision before composing a universal engine SelectWeaponAbility action",
+      "observed_failure": "V4.planBattleDecision used advisory.bestEquippedWeaponId (internal V3 score-model identifier such as SWORD) as if it were item RESREF. It did not preserve the exact current quickslot resref SW1H04 for native recheck. No game action was sent.",
+      "cause": "Scoring model ID and native inventory resource identity were mixed despite existing V3/V4 quickslotId<->native resref validation.",
+      "do_not_repeat": "Never treat V3 weapon IDs as ITM resrefs or use invented slot/actor identities; no actor-specific workaround, duplicate engine action or reinstallation of R49/R50.",
+      "safe_action": "Reuse validated quick[35+quickslotIndex].resref from the existing V3/V4 join; carry modelWeaponId separately; compare both at deferred boundary and reject stale/missing resref. Live top-level native recheck must independently confirm the exact item before any guarded transaction.",
+      "closure_condition": "Source fixed and CI verifies model ID vs real slot item and denies stale/injection cases. GAME DEPLOY/LIVE remains unverified pending independent engine authorization and actual guarded install.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/b74bf54c301f77deb9b1f3f559fce45b298ab61d",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/c353876f6ca810a7a1f2a47efd6c24dde5ab94a3",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/f31d35d7c8af043d714031c82b48504f246830cc",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230926978"
+      ],
+      "enforcement": "V4 existing read-only CI validates exact resref and model ID as separate fields; no engine dispatch. CODE/TEST only, not GAME/LIVE."
+    },
+    {
+      "error_id": "BGXAI_V4_SOURCE_REGRESSION_FOOTER_86_FALSE_FAILURE_20261129",
+      "project": "BGXAI",
+      "type": "CONFIRMED_CI_GATE_DEFECT",
+      "status": "MITIGATED_CI_VERIFIED",
+      "discovered_at": "2026-11-29",
+      "trigger": "Primary BGXAI Weapon Priority V3 regression workflow after V4 source-only tests expanded",
+      "observed_failure": "Primary regression runner hardcoded the old V4 literal `86 synthetic tests PASS` and a 542 total. The actual V4 suite reached 138 and later 145, but all Lua cases printed PASS; runner nonetheless failed SOURCE_REGRESSION_HOLD (exit code 1).",
+      "cause": "Historical fixed test count and total were retained as a gate instead of matching actual per-test PASS rows to the suite footer. The separate V4 CI succeeded, creating contradictory status reports.",
+      "do_not_repeat": "Do not rerun old 86/542 baseline or claim native game failure from obsolete test-count markers; never fix CI by deleting real V4 tests. No new updater or gameplay reinstall.",
+      "safe_action": "Existing run_weapon_priority_v3_regression.py now reads V4 footer using bounded regex, requires count>=86, verifies number of PASS rows and computes total from fixed suites + actual V4. Existing workflow labels test count dynamically, preserving legacy required status context identifier.",
+      "closure_condition": "Actual primary Linux+Windows source CI success with V4 145 cases x3 and fixed companion suites. The code does not alter user's EET/WeiDU or enable automatic equip.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230705359",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/7aae46869be36fdad9eb937b390fa67841e6c62b",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/cce5cfeed1233f2e9f82b6633664e8dce6b8467c",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230870568",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230927005"
+      ],
+      "enforcement": "Primary regression now checks dynamic V4 footer vs each PASS line, and fixed suites are included in total. No mock CI is promoted to runtime native or GAME LIVE proof."
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
