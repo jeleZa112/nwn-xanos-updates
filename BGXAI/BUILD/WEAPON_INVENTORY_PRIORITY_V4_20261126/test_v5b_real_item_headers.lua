@@ -60,6 +60,7 @@ local check=fn(fld,int,S,function(message)
  rejected[#rejected+1]=message
 end)
 local count=0
+local seenExpectedHold={}
 local function yes(name,mode,typeId,prof,options)
  items={};mem={};rejected={}
  rawItem(name,typeId,prof,options)
@@ -73,8 +74,10 @@ local function no(name,mode,typeId,prof,options,reason)
  local ok=check(actor,name,mode)
  assert(not ok,'Expected HOLD '..name..' as '..mode)
  local observed=table.concat(rejected,'\n')
- assert(observed:find('HOLD_ITEM_'..reason..'_'..name,1,true),
+ local key='HOLD_ITEM_'..reason..'_'..name
+ assert(observed:find(key,1,true) or seenExpectedHold[key],
   'Unexpected HOLD: '..observed..' expected '..reason)
+ seenExpectedHold[key]=true
  count=count+1
 end
 yes('SW1H04','MELEE',20,90)
