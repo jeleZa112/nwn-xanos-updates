@@ -56,9 +56,19 @@ local function same(a,b)
  return true
 end
 -- Run after an independently observed attempt, never as action authorization.
--- expected={actorId, sourceSlot in 18..33, targetSlot in 35..38,
---           resref, sessionToken, beforeSequence, afterSequence}.
+-- expected={actorId, sourceSlot in 18..33,
+--   targetSlot 35..38 with kind MELEE / LAUNCHER / nil (legacy),
+--   targetSlot 11..14 ONLY with kind AMMO,
+--   targetSlot 9 ONLY with kind SHIELD,
+--   resref, sessionToken, beforeSequence, afterSequence}.
+-- No inference of item type: caller must independently authenticate ITM role.
 -- This API intentionally has no dispatch-related input and output authority.
+local function targetKindAllowed(slot,kind)
+ if integer(slot,35,38) then
+  return kind==nil or kind=="MELEE" or kind=="LAUNCHER" end
+ if integer(slot,11,14) then return kind=="AMMO" end
+ return slot==9 and kind=="SHIELD"
+end
 function M.verify(before,after,expected)
  if not fullMap(before) or not fullMap(after) or
    type(expected)~="table" or
@@ -72,7 +82,7 @@ function M.verify(before,after,expected)
    before.actorId~=after.actorId or
    expected.actorId~=before.actorId or
    not integer(expected.sourceSlot,18,33) or
-   not integer(expected.targetSlot,35,38) or
+   not targetKindAllowed(expected.targetSlot,expected.kind) or
    not ref(expected.resref) then
   return ret("HOLD_INCOMPLETE_OR_CROSS_ACTOR") end
  local from,to=expected.sourceSlot,expected.targetSlot
@@ -102,7 +112,8 @@ function M.verify(before,after,expected)
  -- establish that an engine action really produced this result.
  return ret("OBSERVED_EXACT_TOPLEVEL_CONSERVATION_ADVICE_ONLY",{
   actorId=before.actorId,sourceSlot=from,targetSlot=to,
-  itemResref=src.resref,topLevelConservationMatches=true,
+  itemResref=src.resref,moveKind=expected.kind or "WEAPON_LEGACY",
+  topLevelConservationMatches=true,
   itemFlagsAndChargesUnchanged=true,
   unobservedContainerContentsExcluded=true})
 end
