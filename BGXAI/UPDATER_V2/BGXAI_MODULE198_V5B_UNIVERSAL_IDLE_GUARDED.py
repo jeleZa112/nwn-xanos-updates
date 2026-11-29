@@ -93,39 +93,49 @@ def history(game):
 def source():
  raw=read(SRC)
  if len(raw)!=NEW_BYTES or digest(raw)!=NEW_SHA:
-  raise Hold("HOLD_V5B_IMMUTABLE_NATIVE_ACTION_SOURCE_DRIFT")
+  raise Hold("HOLD_V5B_NATIVE_SOURCE_SHA_OR_SIZE_DRIFT")
  required=(b"local CLASS_RESTRICTION=",b"local RACE_RESTRICTION=",
     b"KIT_MASK_FOR_ACTOR=",b"kitRestrictionAllowed(actor,meta,name)",
-    b"BGXAI_V4ActionGate",b"BGXAI_V4ActionRun",
+    b"local function prepareAmmo(actor,first,launcher)",
+    b"local function prepareLauncher(actor,first,launcher)",
+    b"local function prepareShield(actor,first)",
+    b"local function nextCandidate(actor,first)",
+    b"ACTOR_SEEN id=",b"S.done[id][p.kind]=true",
+    b"if S.frozen[id] then return false end",
+    b"CombatCounter(0)",b"!See([EVILCUTOFF])",
     b"EEex_Action_QueueResponseStringOnAIBase",
+    b"BGXAI_V4ActionGate",b"BGXAI_V4ActionRun",
     b"PHYSICAL_EQUIP_VERIFIED",b"parsedNativeAction",b"XEquipItem(",
-    b"ACTOR_FIRST_RANKED",b"manualRearmEnabled=false",
-    b"if S.consumed[id] then return false end")
+    b"manualRearmEnabled=false")
  forbidden=(b"manualRearmGate(",b"MANUAL_BACKPACK_REARM",
-    b"S.rearms",b"S.rearmChecks",b"FillSlot(",b"ClearActions(",
-    b"EEex_Action_AddSpriteStartedActionListener(")
+    b"S.consumed",b"ClearActions(",b"FillSlot(",
+    b"EEex_Action_AddSpriteStartedActionListener(",
+    b"ExecuteResponseStringOnAIBaseInstantly(")
  if any(k not in raw for k in required) or any(k in raw for k in forbidden):
-  raise Hold("HOLD_V5B_NATIVE_SOURCE_UNSAFE")
+  raise Hold("HOLD_V5B_NATIVE_STAGE_OR_MANUAL_OVERRIDE_UNSAFE")
  return raw
 
 def predecessor(game):
  h=history(game)
- if len(h)!=167 or not LAST_PREV.match(h[-1]):
-  raise Hold("HOLD_V5B_REQUIRES_V4Z_EXACT_LAST167")
- p=json.loads(read(path(game,PROOF_PREV)).decode("utf-8"))
- if (type(p) is not dict or
-     p.get("schema")!="BGXAI_V4Z_ACTOR_FIRST_DIRECT_LAST167_GUARDED_V1" or
-     p.get("status")!="V4Z_ACTOR_FIRST_INSTALLED_AWAITING_GAMEPLAY" or
-     p.get("installed") is not True or p.get("userApproved") is not True or
-     p.get("previousComponentPreserved") is not True or
-     p.get("originalR49Preserved") is not True or
-     p.get("DPLAYERUnchanged") is not True or
-     p.get("installedLuaSha256")!=OLD_SHA or
+ if len(h)!=168 or not LAST_PREV.match(h[-1]) or not LAST_ROOT.match(h[-2]):
+  raise Hold("HOLD_V5B_REQUIRES_EXACT_V5A_LAST168")
+ proof=json.loads(read(path(game,PROOF_PREV)).decode("utf-8"))
+ if (type(proof) is not dict or
+     proof.get("schema")!="BGXAI_V5A_KIT_MANUAL_LAST168_GUARDED_V1" or
+     proof.get("status")!="V5A_KIT_MANUAL_INSTALLED_AWAITING_GAMEPLAY" or
+     proof.get("installed") is not True or proof.get("userApproved") is not True or
+     proof.get("baseWeiDUCount")!=167 or
+     proof.get("newWeiDUComponent")!=168 or
+     proof.get("previousComponentPreserved") is not True or
+     proof.get("originalR49Preserved") is not True or
+     proof.get("DPLAYERUnchanged") is not True or
+     proof.get("installedLuaSha256")!=OLD_SHA or
      sha(path(game,CURRENT_LUA))!=OLD_SHA or
      sha(path(game,DPLAYER))!=DPLAYER_SHA or
      sha(path(game,BDDEFAI))!=BDDEFAI_SHA):
-  raise Hold("HOLD_V5B_PREDECESSOR_PROOF_OR_SHA_DRIFT")
- return {"count":167,"sha":OLD_SHA,"proof":PROOF_PREV,"last":h[-1]}
+  raise Hold("HOLD_V5B_V5A_PROOF_OR_GAME_RESOURCES_DRIFT")
+ return {"count":168,"sha":OLD_SHA,"proof":PROOF_PREV,"last":h[-1]}
+
 def snapshot(game):
  paths=("chitin.key","WeiDU.log",PROOF_PREV,CURRENT_LUA,
         DPLAYER,BDDEFAI,"override/M_BGXR27.lua",
