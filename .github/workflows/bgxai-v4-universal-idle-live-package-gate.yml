@@ -376,3 +376,16 @@ jobs:
           print("BGXAI_ONEFILE190_FIXED_EMPTY_ITEM_NATIVE_LUA_PACKAGE_PASS_NO_GAME")
           print("BGXAI_ONEFILE189_SYNTAX_SHA_PIN_AND_DPLAYER_CONTRACT_PASS_NO_GAME")
           PY
+
+  windows-ps51-real-hub-manifest:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Actual PowerShell 5.1 Check-Index 180-196 plus malformed label and token guards
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1' -SelfTest -IndexFixturePath 'BGXAI/UPDATER_V2/MODULES_V1.json'
+          if($LASTEXITCODE -ne 0){throw ('BGXAI_HUB_V2_PS51_FULL_INDEX_TEST_FAILED '+$LASTEXITCODE)}
+          Write-Host 'BGXAI_HUB_V2_WINDOWS_POWERSHELL51_FULL_180_TO_196_PASS_NO_GAME'
