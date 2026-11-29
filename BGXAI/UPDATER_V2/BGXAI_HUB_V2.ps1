@@ -267,6 +267,17 @@ function Run-SelfTest {
  $obj.modules[0].mode='guarded'
  try{$null=Check-Index $obj;throw 'SELFTEST_GUARDED_WITHOUT_TOKEN_ACCEPTED'}
  catch{if($_.Exception.Message -ceq 'SELFTEST_GUARDED_WITHOUT_TOKEN_ACCEPTED'){throw}}
+ # These TWO exact historic defects led to the user receiving only menu190
+ # even though 196 existed in GitHub. Make Windows PS 5.1 test both.
+ $obj=ConvertFrom-Json $fixture
+ $obj.modules[0].label='Bad,Comma'
+ try{$null=Check-Index $obj;throw 'SELFTEST_INVALID_LABEL_COMMA_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_INVALID_LABEL_COMMA_ACCEPTED'){throw}}
+ $obj=ConvertFrom-Json $fixture
+ $obj.modules[0].mode='guarded'
+ $obj.modules[0] | Add-Member -NotePropertyName approval -NotePropertyValue 'OPEN_BGXAI_INVALID_TOKEN'
+ try{$null=Check-Index $obj;throw 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'){throw}}
  if($IndexFixturePath -ne ''){
   $actual=Get-Content -LiteralPath $IndexFixturePath -Raw -Encoding UTF8 | ConvertFrom-Json
   $active=@(Check-Index $actual)
