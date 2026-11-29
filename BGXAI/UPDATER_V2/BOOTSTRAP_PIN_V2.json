@@ -2,9 +2,9 @@
   "schema": 2,
   "channel": "bgxai-fox-new-modular-v2",
   "branch": "bg-eet-ai",
-  "commit": "40cd303fdcf9e776e6062b9ce6c8eaa3d00a7376",
+  "commit": "1e056d82ffacfc7cc3eba6cf9879025c84114413",
   "script_path": "BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1",
-  "script_sha256": "74ec9a026ea4a9d96cff21a66a5c753c8916fb0802e1b3d729426109795c8706",
-  "script_size": 12133,
-  "description": "One BGXAI_UPDATE.cmd forever-oriented V2 hub. Legacy 1-179 exact pinned; 180+ immutable pinned modules in MODULES_V1.json. Content-addressed last good offline fallback. No install without guarded consent."
+  "script_sha256": "e03392e206522a40ab681095860839e11cd7789ec9c9b679f555eeb9bdb5bdda",
+  "script_size": 12128,
+  "description": "Original onefile V2 hub; immutable pinned legacy and SHA modules, bounded 128KB manifest, explicit guard invalidity messages. No game writes except typed install."
 }
