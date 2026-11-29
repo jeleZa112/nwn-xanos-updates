@@ -275,6 +275,14 @@ function Run-SelfTest {
   if(-not $has180 -or ($active.Count -ne 1 -and -not $has196)){
    throw 'SELFTEST_ACTUAL_MANIFEST_REJECTED'
   }
+  if($has196){
+   $actualBytes=[IO.File]::ReadAllBytes([IO.Path]::GetFullPath($IndexFixturePath))
+   if($actualBytes.Length -ne $IndexFallbackSize -or
+      (Digest $actualBytes) -cne $IndexFallbackSha){
+    throw 'SELFTEST_IMMUTABLE_MANIFEST196_SHA_OR_LENGTH_DRIFT'
+   }
+   Write-Host 'BGXAI_V2_FULL_MANIFEST_180_TO_196_SHA_PIN_AND_CHECK_INDEX_PASS'
+  }
   Write-Host 'BGXAI_UPDATER_V2_ACTUAL_MANIFEST_COMPATIBLE_PASS'
  }
  Write-Host 'BGXAI_UPDATER_V2_SELFTEST_PASS'
