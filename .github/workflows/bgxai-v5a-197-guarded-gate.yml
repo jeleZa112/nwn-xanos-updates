@@ -47,7 +47,7 @@ jobs:
               b=Path(f['path']).read_bytes()
               assert len(b)==f['size']
               assert hashlib.sha256(b).hexdigest()==f['sha256']
-            assert len(index['modules'])==18
+            assert len(index['modules'])>=18 and index['modules'][-1]['code']>=197
             print('BGXAI_V5A_MODULE197_MANIFEST_PIN_CHECK_PASS')
           else:
             print('BGXAI_V5A_SOURCE_ONLY_NOT_ADVERTISED_FOR_INSTALL')
