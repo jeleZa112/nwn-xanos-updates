@@ -1,5 +1,15 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 29.11.2026 — ONEFILE 190 UNKNOWN_MODULE FIXED MANIFEST TOKEN (GAME STILL #161)
+
+**USER REAL CMD OUTPUT:** BGXAI_UPDATE.cmd, old verified hub 40cd303fdcf9, menu list ended at Module 189; choice 190 produced HOLD_UPDATER_V2_UNKNOWN_MODULE exit 3. This was a **manifest/index validation failure, not a gameplay install**: no module190 dispatched, no file in game changed, no rollback. The installed user WeiDU component remains #161; do not repeat 189, 188, or rollback.
+
+**EXACT ROOT CAUSE from hub:** permanent BGXAI_HUB_V2.ps1 Check-Index requires guarded approval regex ^(?:INSTALL|ROLLBACK)_BGXAI_[A-Z0-9_]{8,100}$. Initial module190 approval OPEN_BGXAI_V4R_NATIVE_REPAIR_GUARDED failed the invariant. Get-ModuleIndex caught error as manifest unavailable, restored the valid cached last-good menu 180–189. Thus #190 was correctly unknown. This is reproducible source evidence, not speculation about user's internet.
+
+**FIX:** changed *only* module190 source OPEN constant and manifest approval to INSTALL_BGXAI_V4R_NATIVE_REPAIR_GUARDED. Exact module190 source committed at https://github.com/jeleZa112/nwn-xanos-updates/commit/4f4b7d01c353d2b5095b776a7ac7d36a843a6be8 and SHA256 c22a4d0e035cd383ebfd349e9c0033c40fe533a54f573fbac9ff22243b9a39e6, 13981 bytes. Corrected manifest https://github.com/jeleZa112/nwn-xanos-updates/commit/5e63b8d01cab29fc5a4a72d94114e47a30b4e4cf, 32626/32768 bytes. Old modules 180–189, legacy, same original updater, same pinned hub, game #161, R49, EPS were not touched. Targeted CI now checks the actual guarded-token regex for EVERY guarded module: https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46234595277 SUCCESS. This is only CODE/INDEX verified, not real #162 installation or gameplay.
+
+**ONE NEXT ACTION FOR USER:** close EET + InfinityLoader; run same C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd again. Confirm the menu first actually shows Module 190: V4R empty CItem native fix guarded last162 [guarded]. If still missing, DO NOT enter 190 / reinstall anything; preserve startup lines about V2 manifest host unavailable or offline last verified module index, and investigate network/cache. If present, choose 190, outer exact confirmation INSTALL_BGXAI_V4R_NATIVE_REPAIR_GUARDED, submenu 2, inner exact INSTALL_BGXAI_V4R_NATIVE_EMPTY_SLOT_FIX_AFTER_LAST161. Do not auto-retry/rollback on HOLD. #162 installation and one real inventory gameplay observation are still pending.
+
 ## 29.11.2026 — ONEFILE 190 V4R PREPARED AFTER LIVE NO-EQUIP (NOT INSTALLED)
 
 **RESULT ACTUAL USER:** после успешной EET установки WeiDU #161 (V4 generic autoequip) пользователь прислал **три скриншота** (Jagan cleric с одним посохом, Khalid fighter с несколькими предметами, вид мира) и прямое наблюдение **«ничего ни у кого»**. На **двух скриншотах инвентаря стоит «ПАУЗА»**, поэтому они сами по себе не доказывают длительный runtime при AI ON; однако пользователь явно сообщает failure. Считать состояние **LIVE EQUIP NOT VERIFIED / OBSERVED NO EQUIP**; НЕ писать «works». Сам #161, WeiDU.log и original files не изменялись после отчёта.
