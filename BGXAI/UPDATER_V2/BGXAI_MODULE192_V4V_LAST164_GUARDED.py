@@ -118,7 +118,7 @@ def last163(game):
   raise Hold("HOLD_V4V_NOT_EXACT_USER_LAST163")
  p=json.loads(read(path(game,PROOF_PREV)).decode("utf-8"))
  if (type(p) is not dict or
-     p.get("status")!="V4V_NATIVE_EFFECTS_FIXED_AWAITING_GAMEPLAY" or
+     p.get("status")!="V4U_ACTOR_ELIGIBILITY_INSTALLED_AWAITING_GAMEPLAY" or
      p.get("installed") is not True or
      p.get("userApproved") is not True or
      p.get("previousComponent162Preserved") is not True or
@@ -231,7 +231,7 @@ def install(game,token):
  call(game)
  h=history(game)
  if len(h)!=164 or not LAST163.match(h[-2]) or not LAST164.match(h[-1]):
-  raise Hold("HOLD_V4V_AFTER_NATIVE_INSTALL_NOT_LAST163")
+  raise Hold("HOLD_V4V_AFTER_NATIVE_INSTALL_NOT_LAST164")
  if sha(path(game,CURRENT_LUA))!=NEW_SHA:
   raise Hold("HOLD_V4V_RUNTIME_SOURCE_NOT_CHANGED")
  unchanged(game,baseline,("WeiDU.log",CURRENT_LUA))
@@ -291,9 +291,9 @@ def main():
   return 3
  print("V4V normal equipping effects count: "
        "0=exit, 1=status RO, 2=guarded install last164, 3=last-only rollback")
- choice=input("V4U choice [0]: ").strip()
+ choice=input("V4V choice [0]: ").strip()
  if choice not in ("1","2","3"):
-  print(json.dumps({"schema":SCHEMA,"status":"V4U_CANCELLED_NO_WRITES"}))
+  print(json.dumps({"schema":SCHEMA,"status":"V4V_CANCELLED_NO_WRITES"}))
   return 0
  op={"1":"status","2":"install","3":"rollback"}[choice]
  token=""
@@ -301,7 +301,7 @@ def main():
   expected=INSTALL if op=="install" else ROLLBACK
   token=input("Type "+expected+" exactly (Enter cancels): ").strip()
   if token!=expected:
-   print(json.dumps({"schema":SCHEMA,"status":"V4U_DECLINED_NO_WRITES"}))
+   print(json.dumps({"schema":SCHEMA,"status":"V4V_DECLINED_NO_WRITES"}))
    return 0
  try:
   result={"status":status,"install":install,"rollback":undo}[op](
