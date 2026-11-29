@@ -1,5 +1,14 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 29.11.2026 — V4R #162 LIVE EQUIP NOT OBSERVED; EEex CONSOLE LOG LOCATION
+
+**NEW REAL USER FEEDBACK** after successful last #162: "**ничего**" (no automatic equipment). GAME DEPLOY #162=PASS, LIVE XEquip=NOT OBSERVED/FAIL. This is **not** an install error. Do not ask to reinstall #162, repeat 188/189/190 installs, or rollback on HOLD. Previous source fix was not yet proven to fix the observed no-equip behavior.
+
+**Where diagnostics actually go:** corrected installed override/M_BGXAW.lua writes `print('[BGXAI V4R] ...')` to the *EEex/InfinityLoader console/stdout*, **not** the game's combat journal. The original upstream EEex v1.1.7 `EEex/loader/InfinityLoader.ini` documents `LogFile=` (blank by default) as the path where *all console output is mirrored*; `KeepConsoleAttached=0` by default and `KeepCrtStreamsAttached=1`. The user can read the black loader/engine console if preserved, or set `LogFile=BGXAI_V4R.log` in the existing InfinityLoader.ini alongside InfinityLoader.exe, then launch from InfinityLoader and inspect the resulting logfile **after one unpaused game session**. Confirm actual output path on this user's machine instead of inventing a file. Absence of BGXAI lines means either no Lua load / no script evaluation / no console capture; it does not by itself prove which. For analysis first find (1) runtime loaded, (2) DPLAYER trigger evaluated, (3) first HOLD_ or queued line; no extra synthetic tests.
+
+**BE CAREFUL:** screenshots taken on inventory screen show PAUSE; closing the inventory and running an unpaused session is necessary before inferring BCS runtime. User has already reported no equip twice. Minimize user actions; use existing logs where available. Current code still only covers idle unarmed one plain weapon, not target-aware scoring. Maintain actor-universal requirement. Preserve prior work gate and one updater.
+
+
 ## 29.11.2026 — ONEFILE 190 V4R INSTALLED LAST162, AWAITING FIRST LIVE RETEST
 
 **REAL USER CONSOLE (2026-11-29):** Same original `BGXAI_UPDATE.cmd`, menu 190, outer exact `INSTALL_BGXAI_V4R_NATIVE_REPAIR_GUARDED`, inner menu 2, exact `INSTALL_BGXAI_V4R_NATIVE_EMPTY_SLOT_FIX_AFTER_LAST161` returned `V4R_NATIVE_CORRECTION_INSTALLED_AWAITING_GAMEPLAY`. Verified fields: `installed=true`, `userApproved=true`, `gameModified=true`, `newWeiDUComponent=162`, `previousComponent161Preserved=true`, `originalR49Preserved=true`, `DPLAYERUnchanged=true`, `gameplayEquippedVerified=false`, `ordersSentAtInstall=0`, `noAutoRetry=true`.
