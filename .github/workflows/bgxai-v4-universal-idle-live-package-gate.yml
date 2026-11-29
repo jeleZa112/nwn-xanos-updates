@@ -314,12 +314,15 @@ jobs:
            if needle not in z_lua:
             raise SystemExit("HOLD onefile196 missing actor-first or physical verifier "+needle)
           for needle in ('PROOF_PREV="BGXV4X/PROOF.json"',
-                         'p.get("status")!="V4X_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY"',
-                         'len(h)!=167',
+                         'PROOF_PREV_Y="BGXV4Y/PROOF.json"',
+                         'expected="V4X_NATIVE_EQUIP_PHYSICAL_VERIFY_INSTALLED_AWAITING_GAMEPLAY"',
+                         'expected="V4Y_MANUAL_BACKPACK_REARM_INSTALLED_AWAITING_GAMEPLAY"',
+                         'len(h) not in (167,168)',
                          'COPY ~BGXV4Z/staged/M_BGXAW.lua~ ~override/M_BGXAW.lua~',
                          'INSTALL_BGXAI_V4Z_ACTOR_FIRST_NATIVE_LAST167',
                          'ROLLBACK_BGXAI_V4Z_RESTORE_LAST166_ONLY',
-                         '"newWeiDUComponent":167'):
+                         '"newWeiDUComponent":prev["count"]+1',
+                         '"noAutoRollback":True'):
            if needle not in z_py:
             raise SystemExit("HOLD onefile196 predecessor or guarded installer "+needle)
           if any(tok in z_lua for tok in ("ClearActions(", "FillSlot(",
