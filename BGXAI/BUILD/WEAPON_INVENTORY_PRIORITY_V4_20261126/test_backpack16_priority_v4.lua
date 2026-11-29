@@ -1429,4 +1429,91 @@ test('boundary_zero_tick_same_context_legacy_still_sourceonly',function()
  contract(x)
 end)
 
+
+local function fresh_model_decision(op,weapon)
+ local d,r,s,p=boundary_fixture(123,op)
+ r.actionRaw=0
+ s.tick=s.tick+2
+ s.snapshotId='EET-run-1-after-action'
+ p.tick=s.tick
+ p.snapshotId=s.snapshotId
+ p.currentEffectAndInventoryFingerprintMatched=true
+ local advice
+ if op=='backpack' then
+  advice={status='ADVISE_BACKPACK16_TO_EMPTY_QUICKSLOT_DRYRUN_ONLY',
+   readOnly=true,sourceOnly=true,executable=false,
+   dispatchAuthorized=false,inventoryMoveAuthorized=false,
+   sourceSlot=18,targetSlot=36,candidateResref=weapon or 'HAMM01',
+   topLevelResrefOccurrences=1,topLevelItemMappingComplete=true}
+ else
+  advice={status='PREFER_ALREADY_EQUIPPED_QUICKSLOT_NO_INVENTORY_MOVE',
+   readOnly=true,sourceOnly=true,executable=false,
+   dispatchAuthorized=false,inventoryMoveAuthorized=false,
+   suggestedQuickslotIndex=1,bestEquippedWeaponId=weapon or 'SWORD'}
+ end
+ local fresh=M.planBattleDecision(advice,r,s)
+ assert(fresh.pendingWeaponChange and fresh.pendingWeaponChange.tick==s.tick)
+ return d,fresh,r,s,p
+end
+test('replanned_real_two_v4_decisions_match_and_stage_only',function()
+ for _,op in ipairs({'ready','backpack'}) do
+  local d,f,r,s,p=fresh_model_decision(op)
+  p.decisionReevaluatedAtBoundary=false
+  p.sameWinningWeaponAndTargetVerified=false
+  p.originalSnapshotId='BAD-FORGED-ORIGINAL'
+  local x=M.reviewReplannedPending(d,f,r,s,p)
+  assert(x.status=='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH')
+  assert(x.freshModelDecisionCompared==true)
+  assert(x.freshDecisionTick==s.tick and x.freshDecisionSnapshotId==s.snapshotId)
+  local q=M.composeUniversalQueuedActionCandidate(x)
+  assert(q.status=='SOURCE_ONLY_UNIVERSAL_QUEUED_RESPONSE_PREVIEW')
+  assert(q.actualGameActionsQueued==0 and q.nativeParserExecuted==false)
+  contract(x);contract(q)
+ end
+end)
+test('replanned_changed_best_weapon_keeps_action_not_stale_switch',function()
+ for _,op in ipairs({'ready','backpack'}) do
+  local d,f,r,s,p=fresh_model_decision(op,'AXE01')
+  local x=M.reviewReplannedPending(d,f,r,s,p)
+  assert(x.status=='KEEP_CURRENT_REPLAN_CHANGED_PREFERRED_WEAPON')
+  assert(M.composeUniversalQueuedActionCandidate(x).status==
+   'HOLD_UNIVERSAL_QUEUE_RESPONSE_NOT_STAGED')
+  contract(x)
+ end
+end)
+test('replanned_changed_target_or_actor_not_transferable',function()
+ local d,f,r,s,p=fresh_model_decision('ready')
+ f.pendingWeaponChange.targetActorId=f.pendingWeaponChange.targetActorId+1
+ local x=M.reviewReplannedPending(d,f,r,s,p)
+ assert(x.status=='HOLD_REPLAN_ACTOR_TARGET_CONTEXT_OR_WEAPON_DRIFT')
+ contract(x)
+ local d2,f2,r2,s2,p2=fresh_model_decision('ready')
+ f2.pendingWeaponChange.actorId=777
+ local y=M.reviewReplannedPending(d2,f2,r2,s2,p2)
+ assert(y.status=='HOLD_REPLAN_ACTOR_TARGET_CONTEXT_OR_WEAPON_DRIFT')
+ contract(y)
+end)
+test('replanned_no_effect_fingerprint_proof_still_holds',function()
+ local d,f,r,s,p=fresh_model_decision('ready')
+ p.currentEffectAndInventoryFingerprintMatched=false
+ local x=M.reviewReplannedPending(d,f,r,s,p)
+ assert(x.status=='HOLD_BOUNDARY_LATER_SCENE_NEEDS_FRESH_RANKING')
+ contract(x)
+end)
+test('replanned_selected_slot_changed_cannot_reuse_old_preference',function()
+ local d,f,r,s,p=fresh_model_decision('ready')
+ f.pendingWeaponChange.selectedWeaponAtDecisionRaw=36
+ local x=M.reviewReplannedPending(d,f,r,s,p)
+ assert(x.status=='HOLD_REPLAN_ACTOR_TARGET_CONTEXT_OR_WEAPON_DRIFT')
+ contract(x)
+end)
+test('replanned_genuine_queued_attack_defers_without_queue_write',function()
+ local d,f,r,s,p=fresh_model_decision('ready')
+ r.queuedActionsRaw=2
+ local x=M.reviewReplannedPending(d,f,r,s,p)
+ assert(x.status=='DEFER_BOUNDARY_NONEMPTY_ENGINE_QUEUE')
+ assert(x.ordersSent==0)
+ contract(x)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
