@@ -2,9 +2,9 @@
   "schema": 2,
   "channel": "bgxai-fox-new-modular-v2",
   "branch": "bg-eet-ai",
-  "commit": "1e056d82ffacfc7cc3eba6cf9879025c84114413",
+  "commit": "f187d1fc2f14a718ad284b766560c2549bb1600f",
   "script_path": "BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1",
-  "script_sha256": "e03392e206522a40ab681095860839e11cd7789ec9c9b679f555eeb9bdb5bdda",
-  "script_size": 12128,
-  "description": "Original onefile V2 hub; immutable pinned legacy and SHA modules, bounded 128KB manifest, explicit guard invalidity messages. No game writes except typed install."
+  "script_sha256": "32ca081c91736640c73333ab0151602d42d5d5820e91577ae9e61aa20f3cd3f8",
+  "script_size": 14869,
+  "description": "Original onefile immutable-PowerShell hub; dynamic online index with SHA-pinned immutable 180-196 rescue if RAW or CDN return stale invalid module lists; no game writes without typed guard."
 }
