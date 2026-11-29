@@ -7,6 +7,11 @@ $ProgressPreference='SilentlyContinue'
 $Repo='jeleZa112/nwn-xanos-updates'
 $Branch='bg-eet-ai'
 $IndexPath='BGXAI/UPDATER_V2/MODULES_V1.json'
+# Never lose module196 to stale mutable RAW/CDN branch data.
+# The fallback contains code196 and is pinned by BOTH commit and exact SHA256.
+$IndexFallbackCommit='6cdeeb5f3d12b464c37f3b3a94312867cd9959aa'
+$IndexFallbackSha='1e11447404cbc4134aa0219dca4776c382233f585dbded57d8da3067461c46b6'
+$IndexFallbackSize=36430
 $LegacyCommit='8fb1296926925b1298085665255bb9ef95ebddd7'
 $LegacyPath='BGXAI/UPDATER_V2/BGXAI_SYNC_LEGACY_F282.ps1'
 $LegacySize=80027
@@ -149,20 +154,37 @@ function Get-ModuleIndex {
  $filename=Join-Path $Cache 'last_verified_index.json'
  $lock=Join-Path $Cache 'last_verified_index.sha256'
  Stop-IfReparse $filename;Stop-IfReparse $lock
+ # Do not trust a stale branch manifest or a stale-but-valid older index.
+ # Immutable commit fallback has verified 196 and has its own SHA pin.
+ $nonce=[DateTime]::UtcNow.Ticks
  $hosts=@(
-  ('https://raw.githubusercontent.com/'+$Repo+'/'+$Branch+'/'+$IndexPath+'?bgxnonce='+[DateTime]::UtcNow.Ticks),
-  ('https://cdn.jsdelivr.net/gh/'+$Repo+'@'+$Branch+'/'+$IndexPath+'?bgxnonce='+[DateTime]::UtcNow.Ticks)
+  @{Name='branch-raw';Pinned=$false;Url=('https://raw.githubusercontent.com/'+$Repo+'/'+$Branch+'/'+$IndexPath+'?bgxnonce='+$nonce)},
+  @{Name='branch-cdn';Pinned=$false;Url=('https://cdn.jsdelivr.net/gh/'+$Repo+'@'+$Branch+'/'+$IndexPath+'?bgxnonce='+$nonce)},
+  @{Name='pinned-raw';Pinned=$true;Url=('https://raw.githubusercontent.com/'+$Repo+'/'+$IndexFallbackCommit+'/'+$IndexPath)},
+  @{Name='pinned-cdn';Pinned=$true;Url=('https://cdn.jsdelivr.net/gh/'+$Repo+'@'+$IndexFallbackCommit+'/'+$IndexPath)}
  )
- foreach($url in $hosts){
+ foreach($source in $hosts){
   try{
-   $bytes=Download-Bounded $url 131072
+   $bytes=Download-Bounded ([string]$source.Url) 131072
+   if($source.Pinned -eq $true){
+    if($bytes.Length -ne $IndexFallbackSize -or
+       (Digest $bytes) -cne $IndexFallbackSha){
+     throw 'HOLD_UPDATER_V2_PINNED_FALLBACK_MANIFEST_HASH_MISMATCH'
+    }
+   }
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
-   $null=Check-Index $m
+   $all=@(Check-Index $m)
+   if(@($all | Where-Object {[int]$_.code -eq 196}).Count -ne 1){
+    throw 'HOLD_UPDATER_V2_BRANCH_MANIFEST_OLDER_THAN_196'
+   }
    $hash=Digest $bytes
    [IO.File]::WriteAllBytes($filename,$bytes)
    [IO.File]::WriteAllText($lock,$hash,[Text.Encoding]::ASCII)
+   Write-Host ('BGXAI V2: verified '+[string]$source.Name+' index; modules through '+(($all | Measure-Object -Property code -Maximum).Maximum))
    return $m
-  }catch{Write-Host ('V2 manifest host unavailable: '+$_.Exception.Message)}
+  }catch{
+   Write-Host ('V2 manifest '+[string]$source.Name+' unavailable: '+$_.Exception.Message)
+  }
  }
  if((Test-Path -LiteralPath $filename -PathType Leaf) -and
     (Test-Path -LiteralPath $lock -PathType Leaf)){
@@ -170,8 +192,10 @@ function Get-ModuleIndex {
   if($bytes.Length -le 131072 -and
      (Digest $bytes) -ceq [IO.File]::ReadAllText($lock).Trim()){
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
-   $null=Check-Index $m
-   Write-Host 'BGXAI V2: offline last verified module index.'
+   $all=@(Check-Index $m)
+   $has196=@($all | Where-Object {[int]$_.code -eq 196}).Count -eq 1
+   if($has196){Write-Host 'BGXAI V2: offline last verified index supports module196.'}
+   else {Write-Host 'BGXAI V2: cached offline index is OLDER than module196; do NOT install new module.'}
    return $m
   }
  }
@@ -246,11 +270,12 @@ function Run-SelfTest {
  if($IndexFixturePath -ne ''){
   $actual=Get-Content -LiteralPath $IndexFixturePath -Raw -Encoding UTF8 | ConvertFrom-Json
   $active=@(Check-Index $actual)
-  if($active.Count -ne 1 -or $active[0].code -ne 180 -or
-     $active[0].mode -cne 'readonly'){
-   throw 'SELFTEST_ACTUAL_MANIFEST_180_INVALID'
+  $has180=@($active | Where-Object {[int]$_.code -eq 180 -and $_.mode -ceq 'readonly'}).Count -eq 1
+  $has196=@($active | Where-Object {[int]$_.code -eq 196 -and $_.mode -ceq 'guarded'}).Count -eq 1
+  if(-not $has180 -or ($active.Count -ne 1 -and -not $has196)){
+   throw 'SELFTEST_ACTUAL_MANIFEST_REJECTED'
   }
-  Write-Host 'BGXAI_UPDATER_V2_ACTUAL_MODULE180_MANIFEST_PASS'
+  Write-Host 'BGXAI_UPDATER_V2_ACTUAL_MANIFEST_COMPATIBLE_PASS'
  }
  Write-Host 'BGXAI_UPDATER_V2_SELFTEST_PASS'
 }
