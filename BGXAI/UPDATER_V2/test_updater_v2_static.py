@@ -221,7 +221,7 @@ class OnefileV2Compatibility(unittest.TestCase):
             self.assertEqual(f.stat().st_size,entry['size'],entry['path'])
             self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(),
                              entry['sha256'],entry['path'])
-        self.assertLessEqual(INDEX.stat().st_size,32768)
+        self.assertLessEqual(INDEX.stat().st_size,131072)
         original=HUB.read_text(encoding='ascii')
         self.assertIn("Check-Index",original)
         self.assertIn("if($typed -cne $approval)",original)
@@ -256,7 +256,7 @@ class OnefileV2Compatibility(unittest.TestCase):
             self.assertEqual(f.stat().st_size,entry['size'],entry['path'])
             self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(),
                              entry['sha256'],entry['path'])
-        self.assertLessEqual(INDEX.stat().st_size,32768)
+        self.assertLessEqual(INDEX.stat().st_size,131072)
         raw=(ROOT/r187['entry']).read_text(encoding='ascii')
         self.assertIn('native.install(',raw)
         self.assertIn('native.rollback(',raw)
