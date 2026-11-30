@@ -137,7 +137,10 @@ function M.nativeTrigger()
  -- Token is memory-local, one-shot, actor+session-bound; no actor LOCALS.
  -- Identical script evaluation cannot arm an action twice.
  if PENDING[id] then return false end
- PENDING[id]={epoch=e,actor=id,sprite=sprite,
+ -- EEex may hand LuaTrigger and LuaAction different wrappers for the
+ -- SAME native sprite. Store stable actor ID/epoch, not Lua userdata identity.
+ -- A separate action-phase native identity+manual/EPS attestation is mandatory.
+ PENDING[id]={epoch=e,actor=id,
    action=v.responseStringPreview,preview=v}
  return true
 end
@@ -155,7 +158,6 @@ function M.nativeAction()
  M.ordersAttempted=M.ordersAttempted+1
  ATTEMPTED[id]={epoch=state.epoch,roundEpoch=state.preview.expectedRoundEpoch}
  if not M.executorActive or state.actor~=id or
-    state.sprite~=sprite or
     state.epoch~=epochBound or epoch()~=state.epoch or
     not previewValid(state.preview,id) then return -1 end
  -- Current action MUST be native EEex_LuaAction (472), not attack 105/134,
@@ -165,8 +167,21 @@ function M.nativeAction()
  local interrupt=field(sprite,'m_bNoInterrupt')
  if action~=472 or queue~=0 or interrupt~=0 then return -1 end
  if not permit('BCS_ACTION',sprite,state.preview) then return -1 end
- local ok,same=pcall(installedPorts.finalRecheck,sprite,state.preview)
- if not ok or same~=true then return -1 end
+ -- A Boolean "true" is NOT sufficient. An independently implemented
+ -- native port must attest same session/actor/round, the current action,
+ -- unchanged selected weapon/target/equipment, and manual/EPS permission.
+ -- No such native port is installed or implemented by this source preview.
+ local ok,proof=pcall(installedPorts.finalRecheck,sprite,state.preview)
+ if not ok or type(proof)~='table' or
+    proof.nativeActorIdentityVerified~=true or
+    proof.nativeManualEpsRoundSafe~=true or
+    proof.equipmentAndTargetUnchanged~=true or
+    proof.observedActorId~=id or
+    proof.observedEpoch~=state.epoch or
+    proof.observedRoundEpoch~=state.preview.expectedRoundEpoch or
+    proof.observedCurrentActionRaw~=472 or
+    proof.observedQueueCount~=0 or
+    proof.observedNoInterruptRaw~=0 then return -1 end
  -- Actual native queue appending is only reachable after 2-phase proof.
  -- The separately typed installer is not yet implemented; do not claim
  -- this path can be exercised in user's EET by loading this file.
