@@ -1,0 +1,50 @@
+name: BGXAI V5D 200 guarded user main manual equipment CI
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE200_V5D_NPC_ONLY_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module200_v5d_npc_only_guarded.py'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5D_SOURCE_ONLY.lua'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - '.github/workflows/bgxai-v5d-200-guarded-release-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-user-v5c-native-parent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run guarded mock tests and print exact source artifact pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE200_V5D_NPC_ONLY_GUARDED.py
+          python3 -m unittest discover -s BGXAI/UPDATER_V2/ -p 'test_module200_v5d_npc_only_guarded.py' -v
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('BGXAI/UPDATER_V2/BGXAI_MODULE200_V5D_NPC_ONLY_GUARDED.py')
+          source=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5D_SOURCE_ONLY.lua')
+          for f in (p,source):
+              data=f.read_bytes()
+              print('BGXAI_V5D_SHA256',str(f),len(data),hashlib.sha256(data).hexdigest(),flush=True)
+          m=json.loads(Path('BGXAI/UPDATER_V2/MODULES_V1.json').read_text())
+          codes=[x['code'] for x in m['modules']]
+          assert len(codes)==len(set(codes)) and codes==sorted(codes)
+          if 200 in codes:
+              assert codes[-1]==200
+              entry=next(x for x in m['modules'] if x['code']==200)
+              assert entry['mode']=='guarded'
+              assert entry['approval']=='INSTALL_BGXAI_V5D_NPC_ONLY_GUARDED'
+              assert len(entry['files'])==2
+              for x in entry['files']:
+                  b=Path(x['path']).read_bytes()
+                  assert len(b)==x['size']
+                  assert hashlib.sha256(b).hexdigest()==x['sha256']
+          else:
+              assert codes[-1]==199
+          print('BGXAI_V5D_200_SOURCE_TESTS_ONLY_NO_GAME_WRITES')
+          PY
