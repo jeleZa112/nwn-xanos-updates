@@ -1290,6 +1290,112 @@ function M.observeExistingLuaTriggerBinding(expectedActorId,r35,statsReader)
 end
 
 
+
+-- Existing R37 callback and existing EEex 1.1.7 script-level RESREF API.
+-- Pure read-only observation; NOT an action-origin/attack-round authority.
+-- Reuse nativeIdleReadOnce and the R37 context; no listener or game commands.
+local R37_SCRIPT_LEVEL={
+ [0]={id=0,name='OVERRIDE'},[1]={id=1,name='AREA'},
+ [2]={id=2,name='SPECIFICS'},[3]={id=4,name='CLASS'},
+ [4]={id=5,name='RACE'},[5]={id=6,name='GENERAL'},
+ [6]={id=7,name='DEFAULT'}
+}
+local R37_SCRIPT_READ_KEYS={
+ 'actorId','actionRaw','queuedActionsRaw','selectedWeaponRaw',
+ 'selectedAbilityRaw','inActionExecutionRaw','noInterruptRaw',
+ 'scriptRaw','responseSetRaw','responseNumberRaw'
+}
+local function nativeR37ScriptReadOnce(sprite)
+ local s=nativeIdleReadOnce(sprite)
+ if s==nil then return nil end
+ s.scriptRaw=readNativeField(sprite,'m_curScriptNum')
+ s.responseSetRaw=readNativeField(sprite,'m_curResponseSetNum')
+ s.responseNumberRaw=readNativeField(sprite,'m_curResponseNum')
+ if not integer(s.scriptRaw,0,6) or
+    not integer(s.responseSetRaw,-1,1048575) or
+    not integer(s.responseNumberRaw,-1,1048575) then return nil end
+ return s
+end
+local function stableNativeR37Script(a,b)
+ if type(a)~='table' or type(b)~='table' then return false end
+ for _,key in ipairs(R37_SCRIPT_READ_KEYS) do
+  if a[key]~=b[key] then return false end
+ end
+ return true
+end
+function M.observeR37CurrentScriptResRefRO(sprite,r37)
+ if type(r37)~='table' or
+    r37.schema~='BGXAI_R27_SINGLE_CALLBACK_SELECTED_RO_V1' or
+    r37.status~='CURRENT_SELECTED_SAME_CALLBACK_SOURCE_CANDIDATE' or
+    r37.readOnly~=true or r37.dispatchAuthorized~=false or
+    r37.ordersSent~=0 or r37.sameLuaListenerInvocation~=true or
+    r37.queueSnapshotStable~=true or
+    r37.actionContextSnapshotStable~=true or
+    r37.actionOriginVerified~=false or
+    r37.manualEpsQueueVerified~=false or
+    not integer(r37.actor,1,2147483647) or
+    not integer(r37.partyIndex,0,5) or
+    not integer(r37.actionRaw,0,65535) or
+    not integer(r37.queuedActionsRaw,0,512) or
+    not integer(r37.selectedWeaponRaw,0,65535) or
+    not integer(r37.selectedAbilityRaw,0,255) or
+    not integer(r37.currentScriptNumberRaw,0,6) then
+  return result('HOLD_R37_SCRIPT_SOURCE_EVENT_CONTRACT_MISSING') end
+ local api=rawget(_G,'EEex_AIBase_GetScriptLevelResRef')
+ if type(api)~='function' then
+  return result('HOLD_R37_SCRIPT_EEEX_RESREF_API_UNAVAILABLE') end
+ local first=nativeR37ScriptReadOnce(sprite)
+ if first==nil then
+  return result('HOLD_R37_SCRIPT_NATIVE_CONTEXT_UNAVAILABLE') end
+ if first.actorId~=r37.actor or
+    first.actionRaw~=r37.actionRaw or
+    first.queuedActionsRaw~=r37.queuedActionsRaw or
+    first.selectedWeaponRaw~=r37.selectedWeaponRaw or
+    first.selectedAbilityRaw~=r37.selectedAbilityRaw or
+    first.scriptRaw~=r37.currentScriptNumberRaw then
+  return result('HOLD_R37_SCRIPT_EVENT_NATIVE_CONTEXT_DRIFT') end
+ local level=R37_SCRIPT_LEVEL[first.scriptRaw]
+ if level==nil then return result('HOLD_R37_SCRIPT_UNKNOWN_SCRIPT_LEVEL') end
+ local second=nativeR37ScriptReadOnce(sprite)
+ if not stableNativeR37Script(first,second) then
+  return result('HOLD_R37_SCRIPT_NATIVE_DOUBLE_READ_DRIFT') end
+ -- EEex_AIBase.lua: function returns the script's actual CResRef.
+ -- EEex_Debug.lua: raw >=3 maps to SCRLEV(raw+1).
+ -- The observed slot is NOT proven to be the action's issuer: an already
+ -- executing engine/manual/EPS action can outlive this script evaluation.
+ local ok1,name1=pcall(api,sprite,level.id)
+ if not ok1 or not ref(name1) then
+  return result('HOLD_R37_SCRIPT_NATIVE_RESREF_UNAVAILABLE') end
+ local third=nativeR37ScriptReadOnce(sprite)
+ if not stableNativeR37Script(first,third) then
+  return result('HOLD_R37_SCRIPT_CHANGED_DURING_RESREF_READ') end
+ local ok2,name2=pcall(api,sprite,level.id)
+ if not ok2 or name1~=name2 then
+  return result('HOLD_R37_SCRIPT_RESREF_CHANGED_BETWEEN_READS') end
+ local fourth=nativeR37ScriptReadOnce(sprite)
+ if not stableNativeR37Script(first,fourth) then
+  return result('HOLD_R37_SCRIPT_CHANGED_AFTER_RESREF_READ') end
+ return result('OBSERVED_R37_SCRIPT_LEVEL_RESREF_NO_ACTION_ORIGIN_PROOF',{
+  observedActorId=first.actorId,observedPartyIndex=r37.partyIndex,
+  observedActionRaw=first.actionRaw,
+  observedQueuedActionsRaw=first.queuedActionsRaw,
+  observedSelectedWeaponRaw=first.selectedWeaponRaw,
+  observedSelectedAbilityRaw=first.selectedAbilityRaw,
+  observedScriptRaw=first.scriptRaw,
+  resolvedScriptLevel=level.id,resolvedScriptLevelName=level.name,
+  observedScriptResref=name1:upper(),
+  observedResponseSetRaw=first.responseSetRaw,
+  observedResponseNumberRaw=first.responseNumberRaw,
+  nativeContextDoubleReadStable=true,nativeResrefDoubleReadStable=true,
+  nativeSameCallbackActionOriginVerified=false,
+  sameSessionScriptResrefInUserEETVerified=false,
+  manualEpsOriginVerified=false,safeRoundBoundaryVerified=false,
+  activeAttackRoundCompleteVerified=false,
+  alternateEffectiveAPRVerified=false,
+  existingR29V6ActionOwnerAbsentVerified=false,
+  gameEngineOrdersSent=0,actionQueueNotCleared=true})
+end
+
 -- Unlike the older R49 hardcoded backpack SLOT_MISC5 and a future guessed
 -- character Name(), this checker reads CURRENT top-level slots 0..38 of the
 -- exact numeric actor provided to EEex_LuaTrigger. It is read-only and only

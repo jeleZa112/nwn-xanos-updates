@@ -2173,4 +2173,160 @@ test('composite_source_does_not_write_or_bind_v5d_globals',function()
  assert(b.queueCalls==0 and b.ordersAttempted==0)
 end)
 
+
+-- Source-only R37 script-resref attribution: no new listener or dispatch.
+local function native_r37_script_fixture(rawScript,actionID)
+ local sprite,r37=r37_fixture()
+ local names={[0]='KHALID',[1]='AREA01',[2]='SPEC01',
+  [4]='BDDEFAI',[5]='RACE01',[6]='WTASIGHT',[7]='DPLAYER'}
+ sprite.m_curAction={m_actionID=actionID or 105}
+ sprite.m_queuedActions={m_nCount=0}
+ sprite.m_bNoInterrupt=0;sprite.m_bInActionExecution=1
+ sprite.m_equipment.m_selectedWeapon=r37.selectedWeaponRaw
+ sprite.m_equipment.m_selectedWeaponAbility=r37.selectedAbilityRaw
+ sprite.m_curScriptNum=rawScript or 3
+ sprite.m_curResponseSetNum=12;sprite.m_curResponseNum=7
+ r37.actionRaw=sprite.m_curAction.m_actionID
+ r37.currentScriptNumberRaw=sprite.m_curScriptNum
+ return sprite,r37,names
+end
+local function with_native_script_api(api,fn)
+ local k='EEex_AIBase_GetScriptLevelResRef'
+ local old=rawget(_G,k)
+ rawset(_G,k,api)
+ local ok,err=pcall(fn)
+ rawset(_G,k,old)
+ assert(ok,tostring(err))
+end
+local function script_origin_contract(x)
+ contract(x)
+ assert(x.gameModified==false and x.ordersSent==0 and
+  x.dispatchAuthorized==false and x.inventoryMoveAuthorized==false)
+end
+test('r37_script_raw3_class_action105_retains_origin_unknown',function()
+ local sprite,r37,names=native_r37_script_fixture(3,105)
+ with_native_script_api(function(s,level)return names[level]end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='OBSERVED_R37_SCRIPT_LEVEL_RESREF_NO_ACTION_ORIGIN_PROOF')
+  assert(x.resolvedScriptLevel==4 and x.resolvedScriptLevelName=='CLASS')
+  assert(x.observedScriptResref=='BDDEFAI' and x.observedActionRaw==105)
+  assert(x.observedResponseSetRaw==12 and x.observedResponseNumberRaw==7)
+  assert(x.nativeSameCallbackActionOriginVerified==false and
+    x.sameSessionScriptResrefInUserEETVerified==false and
+    x.safeRoundBoundaryVerified==false and
+    x.activeAttackRoundCompleteVerified==false)
+  script_origin_contract(x)
+ end)
+end)
+test('r37_script_raw3_class_action92_still_unknown_command_owner',function()
+ local sprite,r37,names=native_r37_script_fixture(3,92)
+ with_native_script_api(function(s,level)return names[level]end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='OBSERVED_R37_SCRIPT_LEVEL_RESREF_NO_ACTION_ORIGIN_PROOF')
+  assert(x.observedActionRaw==92 and x.resolvedScriptLevel==4)
+  assert(x.manualEpsOriginVerified==false)
+  script_origin_contract(x)
+ end)
+end)
+test('r37_script_raw5_general134_and_raw6_default105',function()
+ for _,spec in ipairs({{5,134,6,'WTASIGHT','GENERAL'},
+                         {6,105,7,'DPLAYER','DEFAULT'}}) do
+  local sprite,r37,names=native_r37_script_fixture(spec[1],spec[2])
+  with_native_script_api(function(s,level)return names[level]end,function()
+   local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+   assert(x.status=='OBSERVED_R37_SCRIPT_LEVEL_RESREF_NO_ACTION_ORIGIN_PROOF')
+   assert(x.resolvedScriptLevel==spec[3] and
+     x.observedScriptResref==spec[4] and
+     x.resolvedScriptLevelName==spec[5])
+   script_origin_contract(x)
+  end)
+ end
+end)
+test('r37_script_other_valid_raw_levels_remain_generic',function()
+ for _,spec in ipairs({{0,0},{1,1},{2,2},{4,5}}) do
+  local sprite,r37,names=native_r37_script_fixture(spec[1],0)
+  with_native_script_api(function(s,level)return names[level]end,function()
+   local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+   assert(x.status=='OBSERVED_R37_SCRIPT_LEVEL_RESREF_NO_ACTION_ORIGIN_PROOF')
+   assert(x.resolvedScriptLevel==spec[2] and
+     x.observedScriptResref==names[spec[2]])
+   script_origin_contract(x)
+  end)
+ end
+end)
+test('r37_script_missing_native_api_and_response_fields_hold',function()
+ local sprite,r37,names=native_r37_script_fixture(3,105)
+ with_native_script_api(nil,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='HOLD_R37_SCRIPT_EEEX_RESREF_API_UNAVAILABLE')
+  script_origin_contract(x)
+ end)
+ sprite.m_curResponseNum=nil
+ with_native_script_api(function(s,level)return names[level]end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='HOLD_R37_SCRIPT_NATIVE_CONTEXT_UNAVAILABLE')
+  script_origin_contract(x)
+ end)
+end)
+test('r37_script_action_weapon_script_context_drift_refused',function()
+ for _,change in ipairs({'action','selected','script'}) do
+  local sprite,r37,names=native_r37_script_fixture(3,105)
+  if change=='action' then sprite.m_curAction.m_actionID=134
+  elseif change=='selected' then sprite.m_equipment.m_selectedWeapon=12
+  else sprite.m_curScriptNum=5 end
+  with_native_script_api(function(s,level)return names[level]end,function()
+   local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+   assert(x.status=='HOLD_R37_SCRIPT_EVENT_NATIVE_CONTEXT_DRIFT')
+   script_origin_contract(x)
+  end)
+ end
+end)
+test('r37_script_mutated_response_or_queue_refused',function()
+ local sprite,r37,names=native_r37_script_fixture(3,105)
+ with_native_script_api(function(s,level)
+  s.m_curResponseNum=8
+  return names[level]
+ end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='HOLD_R37_SCRIPT_CHANGED_DURING_RESREF_READ')
+  script_origin_contract(x)
+ end)
+ local sprite2,r372,names2=native_r37_script_fixture(3,105)
+ sprite2.m_queuedActions.m_nCount=1
+ with_native_script_api(function(s,level)return names2[level]end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite2,r372)
+  assert(x.status=='HOLD_R37_SCRIPT_EVENT_NATIVE_CONTEXT_DRIFT')
+  script_origin_contract(x)
+ end)
+end)
+test('r37_script_resref_changed_or_missing_rejected',function()
+ local sprite,r37,names=native_r37_script_fixture(3,105)
+ local n=0
+ with_native_script_api(function(s,level)
+  n=n+1;return n==1 and 'BDDEFAI' or 'OTHER'
+ end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='HOLD_R37_SCRIPT_RESREF_CHANGED_BETWEEN_READS')
+  script_origin_contract(x)
+ end)
+ with_native_script_api(function(s,level)return ''end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='HOLD_R37_SCRIPT_NATIVE_RESREF_UNAVAILABLE')
+  script_origin_contract(x)
+ end)
+end)
+test('r37_script_idle_zero_queue_never_proves_round_end',function()
+ local sprite,r37,names=native_r37_script_fixture(6,0)
+ sprite.m_bInActionExecution=0
+ with_native_script_api(function(s,level)return names[level]end,function()
+  local x=M.observeR37CurrentScriptResRefRO(sprite,r37)
+  assert(x.status=='OBSERVED_R37_SCRIPT_LEVEL_RESREF_NO_ACTION_ORIGIN_PROOF')
+  assert(x.observedActionRaw==0 and x.observedQueuedActionsRaw==0)
+  assert(x.safeRoundBoundaryVerified==false and
+   x.activeAttackRoundCompleteVerified==false and
+   x.manualEpsOriginVerified==false)
+  script_origin_contract(x)
+ end)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")
