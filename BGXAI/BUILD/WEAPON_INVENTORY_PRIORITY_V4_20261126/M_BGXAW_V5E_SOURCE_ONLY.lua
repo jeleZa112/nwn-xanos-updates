@@ -929,6 +929,19 @@ local function trigger()
  -- V5E: never rearm a deliberately unequipped companion item without
  -- a provable engine-not-manual removal; no such native proof exists.
  -- manualRearmGate intentionally NOT called.
+ -- Existing EEex BCS gate handles idle equipment AND combat selection.
+ S.combatArm[id]=nil
+ if context(actor,'TRIGGER')==id and not S.pending[id] then
+  local c=combatCandidate(actor,'TRIGGER')
+  if c then
+   local old=S.combatLast[id]
+   if not (old and old.target==c.target and old.mode==c.mode
+           and old.selected==c.selected and old.resref==c.resref) then
+    S.combatArm[id]=c
+    return true
+   end
+  end
+ end
  id=context(actor,'TRIGGER')
  if not id then return false end
  local candidate=prove(actor,'TRIGGER')
@@ -984,6 +997,9 @@ local function run()
     S.frozen[id] or S.pending[id] then
   diagnostic('HOLD_ACTION472_ACTOR_INACTIVE_CONSUMED_OR_PENDING')
   return -1 end
+ if S.combatArm[id] then
+  return runCombat(actor,id,S.combatArm[id])
+ end
  S.attempted=S.attempted+1
  local candidate=prove(actor,'ACTION')
  if not candidate then
@@ -1046,6 +1062,9 @@ local onDestroy=rawget(_G,'EEex_GameState_AddDestroyedListener')
 if type(onDestroy)=='function' then
  pcall(onDestroy,function()
   S.frozen={}
+  S.combatArm={}
+  S.combatLast={}
+  S.combatSubmitted=0
   S.done={}
   S.provenByKind={}
   S.rearms={}
@@ -1076,13 +1095,15 @@ if rawget(_G,'BGXAI_V4ActionGate')==nil and
   return v
  end)
  S.active=true
- S.lastStatus='ACTIVE_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_BOUNDED_REARM'
+ S.lastStatus='ACTIVE_NPC_IDLE_EQUIP_AND_COMBAT_QUICKSLOT_NO_MANUAL_REARM'
  print('[BGXAI V5D] native item eligibility by current actor, no hardcoded CRE')
 end
 rawset(_G,'BGXAI_V4_IDLE_FIRST_LIVE_STATUS',function()
  return {schema=S.schema,status=S.lastStatus,active=S.active,
   attempted=S.attempted,submitted=S.submitted,
   manualRearmEnabled=false,manualRearmLimitPerKind=0,manualOverridePreserved='no_automatic_backpack_rearm',
+  combatQuickslotSwitchActive=true,combatSwitchesQueued=S.combatSubmitted,
+  activeAttackCompletionProven=false,manualEpsOriginProofAvailable=false,
   physicalEquipProven=S.lastStatus:find('^PHYSICAL_EQUIP_VERIFIED_')~=nil,
   scope='ACTOR_FIRST_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_ONLY',
   manualEpsAndCombatInstructionsNeverCleared=true,
