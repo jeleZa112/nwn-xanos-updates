@@ -97,19 +97,23 @@ def source_module():
  return mod
 
 def weidu_io(exe,game,folder,source,target,stage):
- # The first revision passed non-8-character script names and relied on the
- # WeiDU auto-selected locale, while discarding stdout on exit=0/no output.
- # EE script resrefs use <=8 chars; exact safe temp stems and explicit ru_ru
- # must be checked here as well as in the real candidate builder.
- if (len(source.stem)>8 or len(target.stem)>8 or
-     source.parent!=folder or target.parent!=folder or
-     source.suffix.lower() not in ('.bcs','.baf') or
-     target.suffix.lower() not in ('.bcs','.baf') or
-     source.suffix.lower()==target.suffix.lower()):
-  raise Hold('HOLD_201_INVALID_TEMP_SCRIPT_NAMES')
+ # WeiDU 251 command-line BAF/BCS compilation uses --out DIRECTORY.
+ # It generates target basename from the INPUT (input.baf -> input.bcs).
+ # Never assume --out /absolute/OTHER_NAME.BCS renames a compiled script.
+ # One input directory and one separate initially empty output directory:
+ # no chance an old .BCS can satisfy a missing-output check.
+ if (stage not in ('DECOMPILE','RECOMPILE') or
+     len(source.stem)>8 or len(target.stem)>8 or
+     source.stem.lower()!=target.stem.lower() or
+     source.suffix.lower()!=('.bcs' if stage=='DECOMPILE' else '.baf') or
+     target.suffix.lower()!=('.baf' if stage=='DECOMPILE' else '.bcs') or
+     source.parent==target.parent or
+     folder not in source.parents or folder not in target.parents or
+     not source.is_file() or not target.parent.is_dir() or target.exists()):
+  raise Hold('HOLD_201_INVALID_TEMP_SCRIPT_NAMES_OR_OUTPUT_DIRECTORY')
  cmd=[str(exe),'--noautoupdate','--no-exit-pause',
       '--game',str(game),'--use-lang','ru_ru',
-      '--out',str(target),str(source)]
+      '--out',str(target.parent),str(source)]
  proc=subprocess.run(cmd,cwd=folder,stdin=subprocess.DEVNULL,
                      capture_output=True,text=True,errors='replace',
                      timeout=300,check=False)
@@ -118,17 +122,17 @@ def weidu_io(exe,game,folder,source,target,stage):
  bad_log=bool(re.search(r'(?im)^\s*(ERROR:|FATAL ERROR:)',output))
  missing=target.is_symlink() or not target.is_file()
  if bad_return or bad_log or missing:
-  # Distinguish invocation/locale errors from an output-path mismatch.
-  # Do not silently accept an auto-generated alternate filename or copy it.
-  files=sorted(x.name for x in folder.iterdir()
+  files=sorted(str(x.relative_to(folder)) for x in folder.rglob('*')
                if x.is_file() and x.suffix.lower() in ('.bcs','.baf'))
   diagnosis={'phase':stage,'exitCode':proc.returncode,
              'inputName':source.name,'expectedOutputName':target.name,
+             'outputDirectory':target.parent.name,
              'tempScriptFiles':files[:12],
              'weiduOutputTail':output[-1100:]}
   reason=('HOLD_201_NATIVE_WEIDU_'+stage+'_FAIL' if bad_return or bad_log
           else 'HOLD_201_NATIVE_'+stage+'_OUTPUT_ABSENT')
   raise Hold(reason,diagnosis)
+
 
 def native_preview(game,preview,blobs,exe,snapshot):
  # Temp data are outside game tree, all bytes erased on exit.
@@ -144,18 +148,21 @@ def native_preview(game,preview,blobs,exe,snapshot):
    size,sha,nblocks=EXPECTED_CANDIDATES[name]
    if len(candidate)!=size or digest(candidate)!=sha:
     raise Hold('HOLD_201_CANDIDATE_PIN_DRIFT_'+Path(name).stem)
-   # One isolated 8-character resource stem per WeiDU roundtrip. The original
-   # failed with candidate_BDDEFAI.BCS / BDDEFAI.BCS.candidate.baf.
+   # Three disjoint TEMP locations per script: decompiled source and
+   # recompiled BCS can never overwrite old candidate or satisfy themselves.
    work=temp/Path(name).stem
-   work.mkdir()
-   raw_native=work/'VERIFY.BCS'
+   for d in ('native','decompiled','inputbaf','compiled'):
+    (work/d).mkdir(parents=True)
+   raw_native=work/'native'/'SOURCE.BCS'
    raw_native.write_bytes(candidate)
-   baf=work/'VERIFY.BAF'
-   compiled=work/'RESULT.BCS'
+   baf=work/'decompiled'/'SOURCE.baf'
    weidu_io(compiler,game,work,raw_native,baf,'DECOMPILE')
    if not b'IF\r' in raw(baf) and not b'IF\n' in raw(baf):
     raise Hold('HOLD_201_DECOMPILED_BAF_MISSING_IF')
-   weidu_io(compiler,game,work,baf,compiled,'RECOMPILE')
+   compile_src=work/'inputbaf'/'CHECK.baf'
+   compile_src.write_bytes(raw(baf))
+   compiled=work/'compiled'/'CHECK.bcs'
+   weidu_io(compiler,game,work,compile_src,compiled,'RECOMPILE')
    compiled_bytes=raw(compiled)
    if compiled_bytes!=candidate:
     raise Hold('HOLD_201_NATIVE_RECOMPILE_NOT_BYTE_IDENTICAL_'+Path(name).stem)
