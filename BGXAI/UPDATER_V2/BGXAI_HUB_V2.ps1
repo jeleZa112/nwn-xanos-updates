@@ -7,11 +7,15 @@ $ProgressPreference='SilentlyContinue'
 $Repo='jeleZa112/nwn-xanos-updates'
 $Branch='bg-eet-ai'
 $IndexPath='BGXAI/UPDATER_V2/MODULES_V1.json'
-# Never lose module196 to stale mutable RAW/CDN branch data.
-# The fallback contains code196 and is pinned by BOTH commit and exact SHA256.
-$IndexFallbackCommit='6cdeeb5f3d12b464c37f3b3a94312867cd9959aa'
-$IndexFallbackSha='1e11447404cbc4134aa0219dca4776c382233f585dbded57d8da3067461c46b6'
-$IndexFallbackSize=36430
+# Never silently run an old MODULE201 after a newer version has been published.
+# Immutable fallback now includes verified module201 diagnostic R2; no cached downgrade.
+$IndexFallbackCommit='2d83012a1ee37b2bf97d7ef6b3a9e61450a61bbd'
+$IndexFallbackSha='a47485a3e760f47e28a7e71e075cbc57c99f6707309084b8adf7887616b4e9e5'
+$IndexFallbackSize=39734
+# Minimum verified revision of the existing read-only menu201; fail closed on stale RAW, CDN or offline index.
+$Require201Commit='45c275182d02e7cb806d17d5b449440892c4ac12'
+$Require201Size=10130
+$Require201Sha='03564c40f62c4fff799669be5f0baa07e595e9645ffc7a4b7a23f561f53655df'
 $LegacyCommit='8fb1296926925b1298085665255bb9ef95ebddd7'
 $LegacyPath='BGXAI/UPDATER_V2/BGXAI_SYNC_LEGACY_F282.ps1'
 $LegacySize=80027
@@ -150,6 +154,23 @@ function Check-Index($Index){
  }
  return $mods
 }
+function Assert-Current201($Mods){
+ $found=@($Mods | Where-Object {[int]$_.code -eq 201})
+ if($found.Count -ne 1){throw 'HOLD_UPDATER_V2_FRESH_201_REQUIRED'}
+ $m=$found[0]
+ $assets=@($m.files)
+ $codePath='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py'
+ $src=@($assets | Where-Object {[string]$_.path -ceq $codePath})
+ if(([string]$m.commit -cne $Require201Commit) -or
+    ([string]$m.mode -cne 'readonly') -or
+    ([string]$m.entry -cne $codePath) -or
+    $assets.Count -ne 2 -or $src.Count -ne 1 -or
+    [long]$src[0].size -ne $Require201Size -or
+    [string]$src[0].sha256 -cne $Require201Sha){
+  throw 'HOLD_UPDATER_V2_MODULE201_STALE_PIN_REFUSED'
+ }
+ return ($Mods | Measure-Object -Property code -Maximum).Maximum
+}
 function Get-ModuleIndex {
  $filename=Join-Path $Cache 'last_verified_index.json'
  $lock=Join-Path $Cache 'last_verified_index.sha256'
@@ -157,6 +178,23 @@ function Get-ModuleIndex {
  # Do not trust a stale branch manifest or a stale-but-valid older index.
  # Immutable commit fallback has verified 196 and has its own SHA pin.
  $nonce=[DateTime]::UtcNow.Ticks
+ # A previously verified higher-numbered module index must never be downgraded
+ # by an eventually consistent branch mirror, CDN or immutable fallback.
+ $lastKnownMax=201
+ if((Test-Path -LiteralPath $filename -PathType Leaf) -and
+    (Test-Path -LiteralPath $lock -PathType Leaf)){
+  $lastBytes=[IO.File]::ReadAllBytes($filename)
+  if($lastBytes.Length -le 131072 -and
+     (Digest $lastBytes) -ceq [IO.File]::ReadAllText($lock).Trim()){
+   try{
+    $previous=[Text.Encoding]::UTF8.GetString($lastBytes) | ConvertFrom-Json
+    $previousMods=@(Check-Index $previous)
+    $lastKnownMax=[Math]::Max(201,[int](Assert-Current201 $previousMods))
+   }catch{
+    Write-Host ('BGXAI V2 old index not trusted as current: '+$_.Exception.Message)
+   }
+  }
+ }
  $hosts=@(
   @{Name='branch-raw';Pinned=$false;Url=('https://raw.githubusercontent.com/'+$Repo+'/'+$Branch+'/'+$IndexPath+'?bgxnonce='+$nonce)},
   @{Name='branch-cdn';Pinned=$false;Url=('https://cdn.jsdelivr.net/gh/'+$Repo+'@'+$Branch+'/'+$IndexPath+'?bgxnonce='+$nonce)},
@@ -174,13 +212,14 @@ function Get-ModuleIndex {
    }
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
    $all=@(Check-Index $m)
-   if(@($all | Where-Object {[int]$_.code -eq 196}).Count -ne 1){
-    throw 'HOLD_UPDATER_V2_BRANCH_MANIFEST_OLDER_THAN_196'
+   $maxCurrent=[int](Assert-Current201 $all)
+   if($maxCurrent -lt $lastKnownMax){
+    throw 'HOLD_UPDATER_V2_STALE_MANIFEST_DOWNGRADE_REFUSED'
    }
    $hash=Digest $bytes
    [IO.File]::WriteAllBytes($filename,$bytes)
    [IO.File]::WriteAllText($lock,$hash,[Text.Encoding]::ASCII)
-   Write-Host ('BGXAI V2: verified '+[string]$source.Name+' index; modules through '+(($all | Measure-Object -Property code -Maximum).Maximum))
+   Write-Host ('BGXAI V2: verified '+[string]$source.Name+' index; modules through '+$maxCurrent+'; 201 DIAG-R2 SHA='+$Require201Sha.Substring(0,12))
    return $m
   }catch{
    Write-Host ('V2 manifest '+[string]$source.Name+' unavailable: '+$_.Exception.Message)
@@ -193,9 +232,9 @@ function Get-ModuleIndex {
      (Digest $bytes) -ceq [IO.File]::ReadAllText($lock).Trim()){
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
    $all=@(Check-Index $m)
-   $has196=@($all | Where-Object {[int]$_.code -eq 196}).Count -eq 1
-   if($has196){Write-Host 'BGXAI V2: offline last verified index supports module196.'}
-   else {Write-Host 'BGXAI V2: cached offline index is OLDER than module196; do NOT install new module.'}
+   $maxCurrent=[int](Assert-Current201 $all)
+   if($maxCurrent -lt $lastKnownMax){throw 'HOLD_UPDATER_V2_OFFLINE_MANIFEST_DOWNGRADE_REFUSED'}
+   Write-Host ('BGXAI V2: offline verified index supports current 201 DIAG-R2; modules through '+$maxCurrent)
    return $m
   }
  }
@@ -213,6 +252,10 @@ function Execute-Legacy([int]$Choice) {
  if($LASTEXITCODE -ne 0){throw ('HOLD_UPDATER_V2_LEGACY_EXIT_'+$LASTEXITCODE)}
 }
 function Execute-Module($Module) {
+ if([int]$Module.code -eq 201){
+  $maxVerified=[int](Assert-Current201 @($Module))
+  Write-Host ('BGXAI 201 VERIFIED NATIVE_DIAGNOSTICS_R2; source SHA256 '+$Require201Sha)
+ }
  if($Module.mode -ceq 'guarded'){
   $approval=[string]$Module.approval
   Write-Host 'GUARDED MODULE: a separate exact confirmation is required.'
@@ -290,9 +333,10 @@ function Run-SelfTest {
    $actualBytes=[IO.File]::ReadAllBytes([IO.Path]::GetFullPath($IndexFixturePath))
    if($actualBytes.Length -ne $IndexFallbackSize -or
       (Digest $actualBytes) -cne $IndexFallbackSha){
-    throw 'SELFTEST_IMMUTABLE_MANIFEST196_SHA_OR_LENGTH_DRIFT'
+    throw 'SELFTEST_IMMUTABLE_MANIFEST201_SHA_OR_LENGTH_DRIFT'
    }
-   Write-Host 'BGXAI_V2_FULL_MANIFEST_180_TO_196_SHA_PIN_AND_CHECK_INDEX_PASS'
+   $null=Assert-Current201 $active
+   Write-Host 'BGXAI_V2_FULL_MANIFEST_180_TO_201_SHA_PIN_AND_NO_DOWNGRADE_PASS'
   }
   Write-Host 'BGXAI_UPDATER_V2_ACTUAL_MANIFEST_COMPATIBLE_PASS'
  }
