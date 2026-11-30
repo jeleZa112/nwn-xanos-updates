@@ -1,5 +1,13 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 30.11.2026 — USER POLICY: PROTAGONIST MANUAL EQUIPMENT ONLY; APPLY FIX AFTER V5C TEST
+
+**Explicit user requirement after successful V5C WeiDU170 install:** MAIN PROTAGONIST `Player1` / party slot 0 is **MANUAL CONTROLLED** for weapon selection and equipping; USER personally chooses protagonist's weapons and other equipment. **Do not treat lack of protagonist auto-equip as a bug.** All AI equipment selection, including weapon/ammo/shield staging and manual rearm, should be **excluded for the protagonist**, while working for companions in party slots 1..5. User says "главному герою не надо выбирать я сам буду после проверки попрвь" — **apply code fix after current single bundled gameplay test**, NOT to the installed V5C during the test. This is a universal *party role/slot policy*, not a character-name/CRE-specific exception. Route must be safe regardless of original scripted default names `DPLAYER`, `DPLAYER2`, `DPLAYER3` and shared class `BDDEFAI`.
+
+**EXACT CURRENT STATE:** `BGXAI_MODULE199_V5C_CLASS_GUARDED.py` installed with WeiDU last170; `BDDEFAI` universal route may currently evaluate Player1 because `InParty(Myself)` includes protagonist. User wants no automated actions to Player1; until next guarded patch, avoid interpreting actions to Player1 as desired. During current gameplay test, focus on Imoen and other NPCs, Khalid sword+shield+bow preparation, safe re-arm; hero's own equipment choice/behavior remains out of scope and must not be forced. Do not recommend changing installed mod manually or disabling global party AI to achieve this. Preserve EPS and gameplay if a hold occurs.
+
+**PLANNED MINIMAL POST-TEST DELTA:** In next protected version, guard the actual equipment BCS trigger and action-phase for `!InPartySlot(Myself,0)` (or equivalently verified party-index in native actor context) so a Player1 action never queues; preserve other actor coverage and existing safe idle/queue gates. Add CI cases for protagonist exemption and companion inclusion without hardcoding names. Avoid unsafely inferring that the *entire* party AI, protection buffs etc. should be disabled for Player1: user only forbids *automatic weapon and equipment selection* here. Do NOT patch/reinstall or rollback before user's present V5C test.
+
 ## 30.11.2026 — V5C 199 INSTALLED EXACT USER NATIVE OUTPUT WeiDU 170; GAMEPLAY PENDING
 
 **AUTHORITATIVE DIRECT USER CONSOLE OUTPUT** of ORIGINAL `C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd` (SHA-pinned loader `f187d1fc2f14`) shows branch-raw index modules through **199** and exact typed guarded installation:
