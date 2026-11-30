@@ -14,8 +14,8 @@ IF
   ActionListEmpty()
   !StateCheck(Myself,STATE_PANIC)
   !StateCheck(Myself,STATE_HELPLESS)
-  EEex_LuaTrigger("return type(BGXAI_V5DActionGate)=='function' and BGXAI_V5DActionGate()")
+  EEex_LuaTrigger("return type(BGXAI_V4ActionGate)=='function' and BGXAI_V4ActionGate()")
 THEN
   RESPONSE #100
-    EEex_LuaAction("if type(BGXAI_V5DActionRun)=='function' then return BGXAI_V5DActionRun() end")
+    EEex_LuaAction("if type(BGXAI_V4ActionRun)=='function' then return BGXAI_V4ActionRun() end")
 END
