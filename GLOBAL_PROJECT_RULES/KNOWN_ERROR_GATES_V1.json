@@ -1661,16 +1661,17 @@
       "status": "MITIGATED_SOURCE_ONLY",
       "discovered_at": "2026-11-30",
       "trigger": "The module201 R3 update changed the active pinned BGXAI_HUB_V2.ps1 from the old 12,133-byte hub to the current 18,472-byte hub, while BGXAI_HUB_V2_STAGED.ps1 remained an older copy.",
-      "observed_failure": "The existing BGXAI R42 compatibility workflow failed on both Ubuntu and Windows in test_separate_v2_bootstrap_is_exact_sha_and_under_old_cmd_limit at the assertion that the active pinned hub equals the staged hub. The active hub exactly matched immutable pin commit 079ab8f; the staged copy was 12,133 bytes and did not contain the module201 freshness gate.",
-      "cause": "The active module201 R3 hub and its immutable bootstrap pin were updated, but the existing staged mirror used by the original V2 compatibility regression was not refreshed. The regression correctly detected source drift; no game action or user updater change occurred.",
+      "observed_failure": "The existing BGXAI R42 compatibility workflow failed on both Ubuntu and Windows in test_separate_v2_bootstrap_is_exact_sha_and_under_old_cmd_limit at the assertion that the active pinned hub equals the staged hub. The active hub exactly matched immutable pin commit 079ab8f; the staged copy was 12,133 bytes and did not contain the module201 freshness gate. After the staged hub copy was synchronized, the Ubuntu R42 job passed but Windows PowerShell 5.1 failed at the next stale assertion: the workflow still required exactly 8 modules (180-187) although the current manifest contains 22 modules (180-201).",
+      "cause": "The active module201 R3 hub and its immutable bootstrap pin were updated, but the existing staged mirror used by the original V2 compatibility regression was not refreshed. The regression correctly detected source drift; no game action or user updater change occurred. The same legacy workflow also retained an obsolete hard-coded module count of 8, so updating the staged hub alone exposed the next stale compatibility fixture.",
       "do_not_repeat": "Do not revert the active R3 hub to the older 12,133-byte copy, weaken or delete the equality test, alter the user's CMD, change BOOTSTRAP_PIN_V2, or run/install any game module to address this source-only CI mismatch.",
-      "safe_action": "Copy the exact current immutable-pinned BGXAI_HUB_V2.ps1 into the existing BGXAI_HUB_V2_STAGED.ps1 path, update the existing README's approximate hub size, preserve all pins and the single original CMD, then rerun the existing R42 compatibility workflow. No new updater or staged file is needed.",
-      "closure_condition": "The existing BGXAI R42 workflow passes test_updater_v2_static.py on Ubuntu and Windows, including exact active-vs-staged byte equality and all legacy compatibility checks. This closes only source staging/CI; no live EET or gameplay status changes.",
+      "safe_action": "Keep the active R3 hub and staged copy byte-identical. Update the existing R42 Windows PowerShell 5.1 manifest check to validate all 22 codes 180-201, the exact guarded V5D module200 approval, and exact readonly module201 via Assert-Current201. Do not revert the hub, weaken the test, alter the user's CMD, or touch game files.",
+      "closure_condition": "The existing R42 workflow passes on both Ubuntu and Windows, including exact active-vs-staged hub equality, all 22 current manifest entries, module200/201 mode checks, and native Windows PowerShell 5.1 Check-Index/Assert-Current201.",
       "evidence": [
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46441574498",
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/079ab8fbee0eb01553dc3ebb4e21dc2e1272d843",
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/b6bc918e042e51d57cb374191314427f2ec3846d",
-        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46442242101"
       ],
       "enforcement": "Existing test_updater_v2_static.py exact equality check, immutable BOOTSTRAP_PIN_V2 and original R42 workflow; source-only correction must preserve the exact active hub and not touch game files."
     }
