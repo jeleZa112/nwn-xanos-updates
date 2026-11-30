@@ -47,7 +47,7 @@ Previous source-only Inventory Prep V1/V2 used **WRONG** `15..34` as backpack. I
 ## Этап 1. Локализовать отправителя команды 92 в УЖЕ записанном бою
 
 1. Просмотреть исходники/компиляционные блоки `BDDEFAI.BCS`, `DPLAYER.BCS`, R29 и EPS 18.4 (сохранённые live evidence/технические артефакты, не переустанавливать).
-2. `currentScriptNumberRaw=3` у seq7 и seq8 — **только цифра**. Не объявлять её идентичностью `BDDEFAI` или `DPLAYER` до сверки с EEex script-slot mapping. Установленный R29 `SelectWeaponAbility` — сильный кандидат, **не доказанный источник**.
+2. `currentScriptNumberRaw` теперь сопоставлен с SCRLEV по исходникам EEex: raw3→SCRLEV4/CLASS, raw5→SCRLEV6/GENERAL, raw6→SCRLEV7/DEFAULT. R37 seq7/8 (105/92) были CLASS, seq9 (134) GENERAL, seq10 (105) DEFAULT. Сохранённый CRE snapshot указывает CLASS=BDDEFAI, GENERAL=WTASIGHT, DEFAULT=DPLAYER, но `runtime_state_verified=false`; это вероятные владельцы, не same-session proof. `actionSourceRaw` недоступен, точный response block и manual/EPS origin не доказаны.
 3. Если реальный отправитель уже переключает без сбоя, не дублировать даже новым Lua-перехватчиком. Отдельный unknown source блокирует потенциально конфликтующий активный switch.
 
 ## Этап 2. Малое функциональное улучшение без нарушения очереди
@@ -66,7 +66,7 @@ Previous source-only Inventory Prep V1/V2 used **WRONG** `15..34` as backpack. I
 
 ## Порядок/критерий приемки
 
-**Сейчас:** игроку НЕ требуется повторять R37 capture, R29 install или V6 install. На уровне реальных сохранённых исходников исследовать право на команду 92 и почему близкий выстрел смог произойти. До обнаружения конкретного источника и безопасного изменения — CODE/ANALYSIS, не обещать DEPLOY.
+**Сейчас:** игроку НЕ требуется повторять R37 capture, R29 install или V6 install. Script-level origin частично локализован; продолжать точечный анализ same-session resrefs/response block, target identity и safe next-dispatch boundary по существующим данным. До доказательства EPS/manual ownership и безопасного изменения — CODE/ANALYSIS, не обещать DEPLOY.
 
 **Следующий тест ТОЛЬКО после рабочего, проверенного минимального патча:** отдельный typed install в ТОМ ЖЕ `C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd`; внешняя копия, SHA, WeiDU last-only. Live A/B на сохранении с тем же сценарием: лучник начинает огонь издалека, враг подходит; фиксировать число **новых** стрелковых приказов на дистанции melee и время/порядок `105→92→134→105`, отсутствие лишних выстрелов с `Дистанция:-8`, отсутствие простоя/прерывания уже начатой атаки, правильное использование `SW1H04` и штатного щита, возврат к луку на безопасной дистанции; сравнить с нынешним **исходным** R37. Не обещать ноль потерянных кадров без доступных timestamp/движковых снимков.
 
