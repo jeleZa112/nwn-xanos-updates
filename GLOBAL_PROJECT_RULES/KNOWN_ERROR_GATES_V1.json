@@ -962,19 +962,20 @@
       "error_id": "BGXAI_UNIVERSAL_ERROR_REGISTER_ENUM_DRIFT_CI_20261128",
       "project": "BGXAI",
       "type": "SOURCE_STATE_DRIFT",
-      "status": "MITIGATED_VERIFIED",
+      "status": "OPEN",
       "discovered_at": "2026-11-28",
       "trigger": "Detailed BGXAI technical type/status states were added as values of shared controlled universal error-register enums.",
-      "observed_failure": "GitHub Actions canonical resume run 46156031808 failed known_error_guard.py --self-test: ValueError unknown error class/status for BGXAI_R42_LIVE_CAPTURE_HOLD_DETAIL_MASKED_20261128.",
-      "cause": "Nine BGXAI error records have non-enum type/status; eight also lacked mandatory universal keys/evidence list due to using an earlier unstructured record form.",
+      "observed_failure": "The earlier 28-Nov validator pass was followed by 29-Nov records that reintroduced non-enum type/status values, non-array evidence and missing required fields. The 30-Nov canonical workflow run 46440848438 failed at known_error_guard.py --self-test with `unknown error class/status for BGXAI_V4_READY_MODEL_ID_NOT_ITM_RESREF_20261129`.",
+      "cause": "Subsequent BGXAI entries used detailed per-release strings directly in controlled type/status fields and omitted universal schema keys; the old pass did not prevent later append operations from reintroducing drift.",
       "do_not_repeat": "Do not replace controlled type/status enums with arbitrary source-stage strings, suppress validator, discard detailed evidence, create second register or repeat game testing to debug CI.",
-      "safe_action": "Normalize existing records to existing enum values; preserve detailed original fields and nested evidence; supply required fields using existing source/CI evidence; keep same known_error_guard.py.",
-      "closure_condition": "Independent canonical CI known_error_guard.py --self-test PASS on updated repo branch, with all 22 project error entries meeting schema.",
+      "safe_action": "Normalize all affected existing records to the controlled enums, preserve their old detailed values and evidence in auxiliary fields, fill required fields from existing sources, then rerun the existing canonical resume/error guard. Do not suppress the validator or create another registry.",
+      "closure_condition": "The existing cross_chat_resume_guard workflow passes all steps, including known_error_guard.py --self-test, on the normalized 42-record registry.",
       "evidence": [
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46156031808",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46156906413",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46440848438",
         "/GLOBAL_PROJECT_RULES/known_error_guard.py",
-        "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json",
-        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46156906413"
+        "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json"
       ],
       "enforcement": "Use existing schema CI as release gate. No game updater or gameplay changes.",
       "ci_verification": {
@@ -1313,7 +1314,7 @@
     {
       "error_id": "BGXAI_V4_READY_MODEL_ID_NOT_ITM_RESREF_20261129",
       "project": "BGXAI",
-      "type": "CONFIRMED_SOURCE_DEFECT",
+      "type": "CONFIRMED_FAILURE",
       "status": "MITIGATED_SOURCE_ONLY",
       "discovered_at": "2026-11-29",
       "trigger": "Review existing V4 already-equipped quickslot decision before composing a universal engine SelectWeaponAbility action",
@@ -1326,15 +1327,17 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/b74bf54c301f77deb9b1f3f559fce45b298ab61d",
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/c353876f6ca810a7a1f2a47efd6c24dde5ab94a3",
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/f31d35d7c8af043d714031c82b48504f246830cc",
-        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230926978"
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230926978",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
       ],
-      "enforcement": "V4 existing read-only CI validates exact resref and model ID as separate fields; no engine dispatch. CODE/TEST only, not GAME/LIVE."
+      "enforcement": "V4 existing read-only CI validates exact resref and model ID as separate fields; no engine dispatch. CODE/TEST only, not GAME/LIVE.",
+      "original_type": "CONFIRMED_SOURCE_DEFECT"
     },
     {
       "error_id": "BGXAI_V4_SOURCE_REGRESSION_FOOTER_86_FALSE_FAILURE_20261129",
       "project": "BGXAI",
-      "type": "CONFIRMED_CI_GATE_DEFECT",
-      "status": "MITIGATED_CI_VERIFIED",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_VERIFIED",
       "discovered_at": "2026-11-29",
       "trigger": "Primary BGXAI Weapon Priority V3 regression workflow after V4 source-only tests expanded",
       "observed_failure": "Primary regression runner hardcoded the old V4 literal `86 synthetic tests PASS` and a 542 total. The actual V4 suite reached 138 and later 145, but all Lua cases printed PASS; runner nonetheless failed SOURCE_REGRESSION_HOLD (exit code 1).",
@@ -1347,24 +1350,37 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/7aae46869be36fdad9eb937b390fa67841e6c62b",
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/cce5cfeed1233f2e9f82b6633664e8dce6b8467c",
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230870568",
-        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230927005"
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46230927005",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
       ],
-      "enforcement": "Primary regression now checks dynamic V4 footer vs each PASS line, and fixed suites are included in total. No mock CI is promoted to runtime native or GAME LIVE proof."
+      "enforcement": "Primary regression now checks dynamic V4 footer vs each PASS line, and fixed suites are included in total. No mock CI is promoted to runtime native or GAME LIVE proof.",
+      "original_type": "CONFIRMED_CI_GATE_DEFECT",
+      "original_status": "MITIGATED_CI_VERIFIED"
     },
     {
       "error_id": "BGXAI_MODULE190_INVALID_GUARDED_OPEN_TOKEN_CACHED_INDEX_20261129",
       "project": "BGXAI",
-      "type": "CONFIRMED_INSTALLER_INDEX_DEFECT",
-      "status": "FIXED_SOURCE_AND_CI_VERIFIED_GAME_STILL_161",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_VERIFIED",
       "discovered_at": "2026-11-29",
       "trigger": "After actual successful user EET V4 WeiDU #161, original single BGXAI_UPDATE.cmd displayed modules only through 189; user selected 190 and saw HOLD_UPDATER_V2_UNKNOWN_MODULE, exit 3.",
       "observed_failure": "The module190 was staged in current GitHub manifest but absent from live original hub's menu; updater did not dispatch the module or change game files.",
       "cause": "BGXAI_HUB_V2.ps1 Check-Index explicitly requires guarded approval to start INSTALL_BGXAI_ or ROLLBACK_BGXAI_. Module190 used OPEN_BGXAI_V4R_NATIVE_REPAIR_GUARDED, so both network manifest validations failed, were logged generically as V2 manifest host unavailable, and the hub fell back to an old SHA-verified cache with last module189. Selecting 190 produced UNKNOWN_MODULE.",
       "already_implemented": "The original V2 hub's SHA pin/strict guarded-token validation and offline last-verified-index fallback were already implemented; error was solely the newly added module190 token violating this contract.",
       "do_not_repeat": "Do not reinstall 189, rebuild a second CMD, patch original hub or old #161, redo 188, rollback at HOLD, request already available console logs or run old synthetic 609 tests.",
-      "safe_action": "Changed module190 OPEN constant and manifest guarded approval to INSTALL_BGXAI_V4R_NATIVE_REPAIR_GUARDED, re-pinned immutable source/size/SHA256 in same MODULES_V1.json at 32626/32768 bytes, added targeted CI enforcing the exact original Check-Index guarded approval regex across every guarded module.",
+      "safe_action": "Historical action was to relaunch the same CMD and verify module190. SUPERSEDED by later modules through 201 and V5D #171; do not repeat module190, patch the hub, or build another CMD. Current next safe gate is the single read-only module201 R3 run after its exact banner.",
       "closure_condition": "Source/CI regression closed (targeted run success). User next launches same CMD and confirms module190 is listed; installation #162 remains a separate explicit typed action, and real weapon equip must be observed before marking gameplay successful.",
       "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/UPDATER_V2/MODULES_V1.json",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46234595277",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
+      "enforcement": "When adding any new original onefile guarded module, check its typed approval against immutable HUB Check-Index allowlist, not merely JSON validity, path, SHA or source AST. Fail CI before publishing invalid manifest; distinguish offline cache fallback from real network failure.",
+      "game_status": "BGXV4 #161 installed, #162 not installed; no game files touched by index fix; LIVE autoequip still not observed.",
+      "original_type": "CONFIRMED_INSTALLER_INDEX_DEFECT",
+      "original_status": "FIXED_SOURCE_AND_CI_VERIFIED_GAME_STILL_161",
+      "evidence_detail": [
         "BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1",
         "BGXAI/UPDATER_V2/MODULES_V1.json",
         "BGXAI/UPDATER_V2/BGXAI_MODULE190_V4R_LAST162_GUARDED.py",
@@ -1372,15 +1388,13 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/4f4b7d01c353d2b5095b776a7ac7d36a843a6be8",
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/5e63b8d01cab29fc5a4a72d94114e47a30b4e4cf",
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46234595277"
-      ],
-      "enforcement": "When adding any new original onefile guarded module, check its typed approval against immutable HUB Check-Index allowlist, not merely JSON validity, path, SHA or source AST. Fail CI before publishing invalid manifest; distinguish offline cache fallback from real network failure.",
-      "game_status": "BGXV4 #161 installed, #162 not installed; no game files touched by index fix; LIVE autoequip still not observed."
+      ]
     },
     {
       "error_id": "BGXAI_V4R_LIVE_NO_ELIGIBLE_WEAPON_GLOBAL_ITM_MASK_20261129",
       "project": "BGXAI",
-      "type": "CONFIRMED_RUNTIME_FILTER_FAILURE_AND_SOURCE_LOGIC_DEFECT",
-      "status": "V4U_SOURCE_CI_FIXED_PENDING_GAME163_AND_LIVE",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_SOURCE_ONLY",
       "discovered_at": "2026-11-29",
       "trigger": "User-supplied BGXAI_V4R.log after real WeiDU #162 game run with AI on, weapon did not leave backpack.",
       "observed_failure": "User log lines 52,151 establish M_BGXAW.lua loaded and generic DPLAYER LuaTrigger evaluated. Lines 152,155 report KEEP_WEAPON_OR_UNPROVEN_ITEM and HOLD_NO_SINGLE_ELIGIBLE_MELEE_ITEM. No XEquip command logged and no item auto-equipped.",
@@ -1388,6 +1402,19 @@
       "already_proven": "Prior real GAM candidate: Jagan STAF01 at backpack slot20, flags1, charges0/0/0, weapon slot35 empty. Existing R39, R49 and 188 native compile already done. No reason to repeat them. Native load and BCS dispatch now explicitly observed.",
       "minimal_delta": "V4U source uses actual actor class/race/alignment/stat requirements and keeps conservative HOLD for complex kit/extra effects; item-specific first-rejection logging. Original onefile menu191 guarded last162->163 only changes override/M_BGXAW.lua, preserving old BCS/EPS. Immutable hub pinned with 128KB manifest budget, no second CMD.",
       "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46235883619",
+        "https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
+      "do_not_repeat": "Do not ask user for BGXAI_V4R.log again; do not repeat previous 188-190 installs or massive synthetic tests; no rollback on HOLD, no fixed actor identity, no insecure globally unrestricted item auto-equip.",
+      "closure_condition": "User intentionally installs guarded last163 on existing original CMD, reports first true live item movement or item-specific V4U reason. Until then GAME #162, LIVE fails/not verified.",
+      "prevention": "Do not equate flags zero for all users with item being usable by one actor; require IESDP bitmask semantics and live failure reasons, and bind module manifest guarded approval to immutable hub Check-Index before release.",
+      "original_type": "CONFIRMED_RUNTIME_FILTER_FAILURE_AND_SOURCE_LOGIC_DEFECT",
+      "original_status": "V4U_SOURCE_CI_FIXED_PENDING_GAME163_AND_LIVE",
+      "cause": "The V4R source path applied an overly broad global item/eligibility mask and returned HOLD_NO_SINGLE_ELIGIBLE_MELEE_ITEM. V4U source correction and CI were published; the #163 gameplay outcome was still pending at the time, so live repair was not proven.",
+      "safe_action": "Historical next action was guarded V4U module191 at last #163. SUPERSEDED by later V4W/V5A/V5B/V5C/V5D work and current WeiDU #171; do not run module191 or repeat 188-190. Use the current canonical status and module201 R3 gate.",
+      "enforcement": "Existing V4U source/package tests and guarded onefile module191; install and gameplay are independent. No current live success is inferred from source CI.",
+      "evidence_detail": [
         "User BGXAI_V4R.log lines 52,151,152,155 (user-provided; not uploaded to public GitHub)",
         "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4R_SOURCE_ONLY.lua",
         "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua",
@@ -1396,22 +1423,36 @@
         "BGXAI/CURRENT/00_CURRENT_STATUS.md",
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46235883619",
         "https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm"
-      ],
-      "do_not_repeat": "Do not ask user for BGXAI_V4R.log again; do not repeat previous 188-190 installs or massive synthetic tests; no rollback on HOLD, no fixed actor identity, no insecure globally unrestricted item auto-equip.",
-      "closure_condition": "User intentionally installs guarded last163 on existing original CMD, reports first true live item movement or item-specific V4U reason. Until then GAME #162, LIVE fails/not verified.",
-      "prevention": "Do not equate flags zero for all users with item being usable by one actor; require IESDP bitmask semantics and live failure reasons, and bind module manifest guarded approval to immutable hub Check-Index before release."
+      ]
     },
     {
       "error_id": "BGXAI_163_NORMAL_ITM_EQUIP_EFFECTS_ZERO_ONLY_FALSE_REJECTION_20261129",
       "project": "BGXAI",
-      "type": "LIVE_FALSE_NEGATIVE_REUSED_OLDER_NATIVE_PROOF",
+      "type": "CONFIRMED_FAILURE",
       "discovered_at": "2026-11-29",
-      "status": "SOURCE_AND_TARGETED_PACKAGE_CI_FIXED_LAST164_GAME_PENDING",
+      "status": "MITIGATED_SOURCE_ONLY",
       "observed_user_evidence": "BGXAI_V4R(1).log after WeiDU #163: line52 [BGXAI V4U] native load; lines476,477 show STAF01 and SW1H04 both HOLD_ITEM_COMPLEX_ITEM_EFFECTS_OR_NO_WEAPON_ABILITY. No XEquip action or item movement.",
       "previously_available_real_proof": "BGXAI_WEAPON_NATIVE_ITM_R3_LIVE_20261122.json from CURRENT_GAME contains STAF01 one melee ability, five opcode7 standard equipping color effects; SW1H04 one melee ability, three opcode7 equipping color effects. User should NEVER have had to repeat native ITM review.",
       "exact_code_cause": "M_BGXAW_V4U_SOURCE_ONLY.lua applied if not int(meta.abilities,1,24) or meta.effects~=0 -> same HOLD. IESDP ITM V1 0x68 counts ability headers and 0x70 counts normal global equipped effects; presence of these effects is not lack of attack ability or proof of unsafe item.",
       "minimal_reused_delta": "M_BGXAW_V4V_SOURCE_ONLY.lua checks valid bounded attack count and separate bounded equipping count (0..32), logs the latter once, does not exclude nonzero count. All actor/kit/curse/magic/manual/EPS/weapon-queue constraints reused. Same original updater module192 guarded last163->164 only copies M_BGXAW.lua via WeiDU and preserves original scripts. No extra listener and no rollback on STOP.",
       "evidence": [
+        "https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm",
+        "https://gibberlings3.github.io/iesdp/opcodes/bgee.htm",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46236862323",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
+      "regression_rule": "A plain weapon may have legitimate equipped effects; evaluate at least active attack-header count separately from equipping-effect count. Reuse prior real ITM catalog before inventing new restrictions or asking user to retest. Do not gate global equipped effects to zero.",
+      "closure_condition": "Source/CI PASS does not mean game PASS. After user explicitly installs onefile module192, actual #164 proof required and one in-game item equip observation needed. User game currently remains #163.",
+      "do_not_repeat": "Do not request prior R3 ITEM report, new #163 game log, 188-191 native compiles/installations, artificial 609 test suite or a new CMD. No auto rollback on HOLD.",
+      "game_status": "#163 live no equipment move; #164 installer prepared but not yet installed",
+      "original_type": "LIVE_FALSE_NEGATIVE_REUSED_OLDER_NATIVE_PROOF",
+      "original_status": "SOURCE_AND_TARGETED_PACKAGE_CI_FIXED_LAST164_GAME_PENDING",
+      "trigger": "The module163 normal-ITM item-equip path rejected a valid item when the native report showed ordinary item effects rather than the expected zero-only case.",
+      "observed_failure": "The user-provided BGXAI_V4R(1).log and earlier native item report exposed a false negative in the V4U/V4V item-effect classifier. The source/package correction was published; the old #163/#164 state is historical and is not the current game state.",
+      "cause": "The predicate reused an older native proof and treated ordinary item effects as a rejection condition; the V4V source/package path corrected the classifier.",
+      "safe_action": "Historical next action was guarded module192 at last #164. SUPERSEDED by later V4W/V5A/V5B/V5C/V5D releases and current WeiDU #171; do not run module192 or repeat old native compiles. Continue from module201 R3 only.",
+      "enforcement": "Existing V4V source and targeted package CI; onefile typed installation and actual physical equip remain distinct from source PASS.",
+      "evidence_detail": [
         "BGXAI_V4R(1).log (user supplied, 2026-11-29, lines 52,475-478)",
         "BGXAI_WEAPON_NATIVE_ITM_R3_LIVE_20261122.json (user saved native EET evidence)",
         "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4U_SOURCE_ONLY.lua",
@@ -1420,11 +1461,7 @@
         "https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm",
         "https://gibberlings3.github.io/iesdp/opcodes/bgee.htm",
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46236862323"
-      ],
-      "regression_rule": "A plain weapon may have legitimate equipped effects; evaluate at least active attack-header count separately from equipping-effect count. Reuse prior real ITM catalog before inventing new restrictions or asking user to retest. Do not gate global equipped effects to zero.",
-      "closure_condition": "Source/CI PASS does not mean game PASS. After user explicitly installs onefile module192, actual #164 proof required and one in-game item equip observation needed. User game currently remains #163.",
-      "do_not_repeat": "Do not request prior R3 ITEM report, new #163 game log, 188-191 native compiles/installations, artificial 609 test suite or a new CMD. No auto rollback on HOLD.",
-      "game_status": "#163 live no equipment move; #164 installer prepared but not yet installed"
+      ]
     },
     {
       "error_id": "BGXAI_V4W_165_QUEUED_NATIVE385_NOT_PHYSICAL_EQUIP_20261129",
@@ -1440,80 +1477,138 @@
       "closure_condition": "Independent current-game evidence: 194 installed with original WeiDU #166 and proof, then actual item moves from backpack to quick weapon slot35, confirmed by log PHYSICAL_EQUIP_VERIFIED and visible game inventory; source CI alone is not closure.",
       "evidence": [
         "/BGXAI/CURRENT/00_CURRENT_STATUS.md",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46238580355",
+        "/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
+      "enforcement": "Source/CI gate in .github/workflows/bgxai-v4-universal-idle-live-package-gate.yml checks exact immutable hashes and guards, no extra action listener, no FillSlot, physical verification token. No live autonomous enforcement until installed.",
+      "evidence_detail": [
+        "/BGXAI/CURRENT/00_CURRENT_STATUS.md",
         "user upload BGXAI_V4R(3).log (2026-11-29)",
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46238580355",
         "/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V4X_SOURCE_ONLY.lua"
-      ],
-      "enforcement": "Source/CI gate in .github/workflows/bgxai-v4-universal-idle-live-package-gate.yml checks exact immutable hashes and guards, no extra action listener, no FillSlot, physical verification token. No live autonomous enforcement until installed."
+      ]
     },
     {
       "error_id": "BGXAI_ONEFILE_195_COMMA_LABEL_REJECTS_196_MANIFEST_CACHED_LAST190_20261129",
       "project": "BGXAI",
-      "type": "CONFIRMED_UPDATER_MANIFEST_VALIDATION_FAILURE",
-      "status": "FIXED_SOURCE_PACKAGE_WINDOWS_PS51_AND_LINUX_CI_PASS_AWAITING_USER_LOCAL_BOOTSTRAP",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_VERIFIED",
       "discovered_at": "2026-11-29",
       "trigger": "Onefile menu prints only through module 190, choosing 196 returns HOLD_UPDATER_V2_UNKNOWN_MODULE, although BGXAI/UPDATER_V2/MODULES_V1.json contains module196.",
       "observed_failure": "Real user console: Module 190 ... Choice [0]: 196 -> BGXAI V2 STOP: HOLD_UPDATER_V2_UNKNOWN_MODULE, exit3, no game write.",
       "cause": "Module195 label had an ASCII comma in '...repeat), guarded last167', violating BGXAI_HUB_V2.ps1 Check-Index fullmanifest label regex ^[A-Za-z0-9 .:_()/+-]{3,90}$. Every online manifest version with that label fails validation; hub falls back to last verified offline index ending at 190. Prior CI checked guarded approvals but omitted label validation. Second real user output after JSON correction shows two network hosts still supplying incompatible mutable branch manifests (INVALID_MODULE_ENTRY, GUARDED_TOKEN), then fallback to cached old190; exact remote bodies unavailable. Thus fixing only comma in GitHub JSON was NOT SUFFICIENT.",
-      "evidence": "GitHub latest raw manifest after fix includes modules 180..196; before fix JS reproduction of permanent hub Check-Index found only module195 label invalid; fixed at commit 6cdeeb5f3d12b464c37f3b3a94312867cd9959aa, full 17-module mirror regression CI SUCCESS https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46240629949 Windows PowerShell v5.1 real full-17-module manifest SHA+label+guarded-token selftest SUCCESS, job in https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46241094932; source fix f187d1f and bootstrap pin 67020e, exact 36,430-byte SHA evidence. Final source/package and actual Windows PowerShell jobs in run https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46241094932 both concluded SUCCESS; canonical checkpoint updated commit 94760f0d5ada464ccdfdb26d36ea72fcde7993b2.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46240629949",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46241094932",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
       "do_not_repeat": "Never write a new updater CMD, delete verified cache without need, force rollback an unchanged EET game, or install older numbered modules just to make 196 visible. Do not confuse UNKNOWN_MODULE with a game Lua/WeiDU failure.",
-      "safe_action": "Keep ONE original BGXAI_UPDATE.cmd. Same bootstrap channel BOOTSTRAP_PIN_V2.json points to immutable hub commit f187d1fc2f14a718ad284b766560c2549bb1600f, exact 14869 bytes SHA256 32ca081c91736640c73333ab0151602d42d5d5820e91577ae9e61aa20f3cd3f8. This hub validates live RAW/CDN first but if invalid/stale, fetches immutable manifest commit 6cdeeb5f3d12b464c37f3b3a94312867cd9959aa, exact 36430 bytes SHA256 1e11447404cbc4134aa0219dca4776c382233f585dbded57d8da3067461c46b6. Windows PS51 complete Check-Index selftest passes all 17 modules and rejects comma/token. User re-launch once; verify PIN f187 and menu 196; no manual rollback/cache delete. If bootstrap remains 1e056d..., address bootstrap descriptor freshness rather than repeat 196.",
+      "safe_action": "Historical action was to verify the original CMD exposed module196. SUPERSEDED by later module numbers through 201; do not rerun module196, delete verified caches, or create another updater. The current local check is the exact module201 R3 banner.",
       "closure_condition": "Final onefile workflow CI 46241094932 SUCCESS Windows real PS5.1 + Linux SHA/package checks. User-local channel update and menu196 still unverified, no claim of game deploy or live weapon optimization.",
-      "game_modified": false
+      "game_modified": false,
+      "original_type": "CONFIRMED_UPDATER_MANIFEST_VALIDATION_FAILURE",
+      "original_status": "FIXED_SOURCE_PACKAGE_WINDOWS_PS51_AND_LINUX_CI_PASS_AWAITING_USER_LOCAL_BOOTSTRAP",
+      "evidence_detail": "GitHub latest raw manifest after fix includes modules 180..196; before fix JS reproduction of permanent hub Check-Index found only module195 label invalid; fixed at commit 6cdeeb5f3d12b464c37f3b3a94312867cd9959aa, full 17-module mirror regression CI SUCCESS https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46240629949 Windows PowerShell v5.1 real full-17-module manifest SHA+label+guarded-token selftest SUCCESS, job in https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46241094932; source fix f187d1f and bootstrap pin 67020e, exact 36,430-byte SHA evidence. Final source/package and actual Windows PowerShell jobs in run https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46241094932 both concluded SUCCESS; canonical checkpoint updated commit 94760f0d5ada464ccdfdb26d36ea72fcde7993b2.",
+      "enforcement": "Existing V2 Check-Index full manifest validation, pinned hub/fallback and Windows PowerShell 5.1 + Linux CI; local menu freshness remains distinct."
     },
     {
       "error_id": "BGXAI_V4Z_FALSE_ALL_KIT_RESTRICTION_PREVENTS_SW1H04_AND_MANUAL_STAFF_REARM_20261129",
       "project": "BGXAI",
       "discovered_at": "2026-11-29",
-      "type": "CONFIRMED_LIVE_RUNTIME_DECISION_DEFECT",
-      "status": "V5A_MULTIACTOR_PHYSICAL_EQUIP_LIVE_PROVEN_KHALID_AND_PARTY3_PROBABLY_JAGAN_THIEF_UNVERIFIED",
-      "evidence": "User uploaded BGXAI_V4R(5).log 219826 bytes 1068 lines. L153 SW1H04 false KIT_RESTRICTION_NOT_PROVEN and L154 HOLD_EXISTING_WEAPON_RANK_NOT_PROVEN; L329+ Khalid LONGSWORD 2 pips, QUARTERSTAFF 0; L340-365 native385 staff physical move; L463-501 manual rearm and second physical move; L757 CombatCounter(0) hard block after enemy appears; other party actor observed in R27 and V4Z. IESDP kit bits item bytes0x29,0x2B,0x2D,0x2F are actor-specific, not global unusability flags. https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_VERIFIED",
+      "evidence": [
+        "https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
       "root_cause": "Installed V4Z rejected any ITM with ANY kit exclusion byte nonzero, including basic SW1H04 usable by trueclass. Scanned remaining eligible staff instead; manualRearmGate blindly re-equipped after user removed staff; script explicitly idle-only CombatCounter(0), no enemy targeting or ranged combat switching.",
       "code_delta": "V5A source-only Lua 26663 bytes SHA256 8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6: current actor kit-specific bit check for standard documented kits, unknown HOLD; manual rearm entirely removed; current xEquipItem385 transport, shield preservation and action queue unchanged. Module197 guarded successor now in original onefile module manifest (18 modules), exact existing V4Z last167 -> V5A WeiDU #168, no new updater. Immutable installer commit 3e47b0d57a480ce593da9c2131b6677de864b7cc bytes14340 SHA256 1fc049bd2ca430757c652cfdc063548e17945d80d2916be38dd401c08d33f994. Manifest197 commit da319d7a1501cd7cb82cb4d7caba342dda572004.",
       "test_proof": "GitHub Actions https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46242679371 SUCCESS: 63 actor kit/manual-override regression cases + 12 existing actor-first ranker cases in Lua5.3, Lua5.4 and LuaJIT. GAME NOT MODIFIED. Native original Windows PowerShell 5.1 196 fallback/index contract plus Linux original onefile SHA package CI PASS https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46243320344; new module197 SHA+proof 11 Python negative tests PASS https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46243320333. Game still unchanged by tool. USER REAL INSTALL COMPLETE: user console original onefile 197, status V5A_KIT_MANUAL_INSTALLED_AWAITING_GAMEPLAY, installed true, gameModified true, baseWeiDUCount167 newWeiDUComponent168, installedLuaSha256 8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6, backup C:\\Users\\Drevo\\Documents\\BGXAI_BACKUPS\\PRE_BGXV5A_ykyj4efk, originalR49Preserved true, DPLAYERUnchanged true, ordersSentAtInstall0; gameplayEquippedVerified false. USER LIVE V5A #168: 'халид одел меч увидел врага пошел с мечом лук брать не стал шит одевать тоже другой спутник не одевает оружие'. True gameplay sword equip SUCCESS for Khalid, no bow/shield and another actor no equip observed; precise cause of latter unverified, no current log or inventory. Original MISROUTED BGXAI_V4R.log (776281 bytes) inspected: L370 Khalid actor139266124 SW1H04 backpack24->weapon35 PHYSICAL_EQUIP_VERIFIED, L1940 and L2161 Khalid after subsequent reload(s) SW1H04 physically moved, L2459 Jagan Battleforge in game text, L2479 actor139397198 partyIndex3 ranks STAF01 PIPS1, L2490 native action385 queue STAF01 backpack19->slot35, L2512 PHYSICAL_EQUIP_VERIFIED. Thus multiactor physical equip exists with V5A; other actor likely Jagan but independent actor-name bind unproven. No live evidence thief equip. L154 BOW05 type15 excluded, L332 SHLD03A type12 excluded, L647 CombatCounter(0) blocks current combat logic.",
       "do_not_repeat": "Do not ask for the same BGXAI_V4R(5).log. Do not repeat STAF01 native equip or old module196 install/preflight. Do not fake manual/EPS origin or target APR to force combat switch, or remove kit checking wholesale. Do not introduce Khalid-only workaround, destructive FillSlot or action cancel.",
       "safe_action": "No re-install of V5A: user posted second guarded module197 failure HOLD_V5A_REQUIRES_V4Z_EXACT_LAST167, which exact installer predecessor calls before any writes when WeiDU already #168. The prior successful V5A #168 install plus live V5A log remain valid; no retries, status/preflight or rollback. Next coherent source/native delivery must solve thief per-actor no-candidate/trigger and add compatible bow/shield combat staging/selection with proven safe action boundary; do not repeat staff test or falsely say other actors never equip.",
-      "closure_condition": "Requires native guarded source/package safe test plus one live gameplay session across at least 2 different companions: sword outranks staff when legal, manual removal respected, target-appropriate melee/ranged choice only at safe action boundary, no attack/EPS interruptions. Current code SOURCE PASS only.",
-      "game_modified": false
+      "closure_condition": "This specific global-kit false rejection is closed for the demonstrated legal SW1H04/STAF01 cases by V5A source/install and live physical-equip evidence. Do not treat this closure as proof of thief, Imoen, bow/ammunition, shield, or target-aware combat switching.",
+      "game_modified": false,
+      "original_type": "CONFIRMED_LIVE_RUNTIME_DECISION_DEFECT",
+      "original_status": "V5A_MULTIACTOR_PHYSICAL_EQUIP_LIVE_PROVEN_KHALID_AND_PARTY3_PROBABLY_JAGAN_THIEF_UNVERIFIED",
+      "trigger": "V4Z's global kit restriction rejected legal weapon choices and interfered with manual staff rearm for actors whose individual class/kit/item constraints allowed them.",
+      "observed_failure": "The user-provided V4R(5).log showed a false KIT_RESTRICTION_NOT_PROVEN for SW1H04 despite Khalid's long-sword proficiency, while STAF01 was physically equipped and manual rearm was observed. V5A later proved physical melee equipment on Khalid and another party actor. Thief-specific and ranged/shield combat behavior remain separate open gaps.",
+      "cause": "The previous restriction treated kit bits as a global item-usability mask instead of checking actor-specific class/kit/item rules.",
+      "enforcement": "V5A source/CI and native guarded install #168 with live physical equip evidence; no duplicate actor-specific workaround, FillSlot, or action cancellation.",
+      "evidence_detail": "User uploaded BGXAI_V4R(5).log 219826 bytes 1068 lines. L153 SW1H04 false KIT_RESTRICTION_NOT_PROVEN and L154 HOLD_EXISTING_WEAPON_RANK_NOT_PROVEN; L329+ Khalid LONGSWORD 2 pips, QUARTERSTAFF 0; L340-365 native385 staff physical move; L463-501 manual rearm and second physical move; L757 CombatCounter(0) hard block after enemy appears; other party actor observed in R27 and V4Z. IESDP kit bits item bytes0x29,0x2B,0x2D,0x2F are actor-specific, not global unusability flags. https://gibberlings3.github.io/iesdp/file_formats/ie_formats/itm_v1.htm"
     },
     {
       "error_id": "BGXAI_V5A_REPEATED_MODULE197_REQUIRES_PREDECESSOR_LAST167_20261129",
       "project": "BGXAI",
       "discovered_at": "2026-11-29",
-      "type": "EXPECTED_GUARDED_LAST_ONLY_HOLD_AFTER_SUCCESSFUL_INSTALL",
-      "status": "EXPLAINED_NO_GAME_WRITE_ON_PREDECESSOR_HOLD",
-      "evidence": "User pasted another BGXAI 197 typed install result V5A_STOP_MANUAL_REVIEW reason HOLD_V5A_REQUIRES_V4Z_EXACT_LAST167, generic gameModifiedUnknown:true. But previously user provided full successful V5A install with baseWeiDUCount167 -> newWeiDUComponent168, installedLuaSha256 8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6. Original BGXAI_V4R.log is 776281 bytes and proves V5A loaded and PHYSICAL_EQUIP_VERIFIED for sword and staff distinct party actors. No reliable relative timestamp for second install vs original success. Exact source BGXAI_MODULE197_V5A_KIT_MANUAL_GUARDED.py install first protect(closed=True), then predecessor(game); predecessor requires len WeiDU==167 and last V4Z. If already V5A #168, second attempt predictably holds BEFORE backup/staging/game writes.",
+      "type": "KNOWN_RISK",
+      "status": "GUARDED",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
       "do_not_repeat": "Do not suggest rerun install 197, rerun status, rollback V5A, re-install V4Z, or gameplay test of Khalid sword/staff.",
       "closure_condition": "Duplicate install blocked by design; no defect in original successful install; return to missing thief/target/combat weapon selector.",
-      "game_modified": false
+      "game_modified": false,
+      "original_type": "EXPECTED_GUARDED_LAST_ONLY_HOLD_AFTER_SUCCESSFUL_INSTALL",
+      "original_status": "EXPLAINED_NO_GAME_WRITE_ON_PREDECESSOR_HOLD",
+      "trigger": "A second attempt to install guarded V5A module197 after V5A had already been successfully installed as WeiDU #168.",
+      "observed_failure": "The repeated install returned HOLD_V5A_REQUIRES_V4Z_EXACT_LAST167 before any game write. This is the intended last-only predecessor guard, not evidence that the first V5A installation failed.",
+      "cause": "The installer correctly requires exact predecessor V4Z #167 and refuses to install again over V5A #168.",
+      "safe_action": "Do not repeat module197, run status/preflight, rollback V5A, or reinstall V4Z. Preserve the confirmed first V5A #168 install and proceed only with the current canonical module201 R3 read-only gate.",
+      "enforcement": "Existing module197 exact WeiDU predecessor check; HOLD must not trigger automatic rollback or retry.",
+      "evidence_detail": "User pasted another BGXAI 197 typed install result V5A_STOP_MANUAL_REVIEW reason HOLD_V5A_REQUIRES_V4Z_EXACT_LAST167, generic gameModifiedUnknown:true. But previously user provided full successful V5A install with baseWeiDUCount167 -> newWeiDUComponent168, installedLuaSha256 8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6. Original BGXAI_V4R.log is 776281 bytes and proves V5A loaded and PHYSICAL_EQUIP_VERIFIED for sword and staff distinct party actors. No reliable relative timestamp for second install vs original success. Exact source BGXAI_MODULE197_V5A_KIT_MANUAL_GUARDED.py install first protect(closed=True), then predecessor(game); predecessor requires len WeiDU==167 and last V4Z. If already V5A #168, second attempt predictably holds BEFORE backup/staging/game writes."
     },
     {
       "error_id": "BGXAI_V5A_IMOEN_NO_IDLE_AUTO_EQUIP_AND_BOW_AMMO_EMPTY_WITH_TARGET_20261129",
       "project": "BGXAI",
       "discovered_at": "2026-11-29",
-      "type": "LIVE_FUNCTIONAL_GAPS_NOT_INSTALL_FAILURE",
-      "status": "KHALID_JAGAN_MELEE_LIVE_SUCCESS_IMOEN_FAIL_USER_OBSERVED_BOW_INACTIVE_BY_DESIGN",
-      "evidence": "User attached original BGXAI_V4R(6).log, 203651 bytes/1030 lines: L154 BOW05 type15 rejected by V5A ORDINARY_MELEE; L155 existing bow unusable for actor melee ranking; L271 SHLD03A shield type12 rejected; L284-309 Khalid SW1H04 source26 -> quickslot35 PHYSICAL_EQUIP_VERIFIED; L353-386 Jagan STAF01 source19 ->35 PHYSICAL_EQUIP_VERIFIED; L632+ Khalid bow ammo quiver11..14 all empty, L689 enemy autopaused, L711 action22, L748 action134, L802 action105 with selected slot35 SW1H04, L775..783 actual longsword hit 8 slashing. Jaheira equips per user screenshot/gameplay observation but log6 has no authenticated separate PHYSICAL_EQUIP_VERIFIED for her. Imoen no equip per user and no Imoen R27/V5A actor callback in THIS log (only partyIndex2/3 R27), despite journal text L492 and L929. Previous different log BGXAI_V4R.log contains Imoen partyIndex4 actor139135050, action23 move, short sword1, short bow1, arrows20, backpack six unnamed items; old snapshots must not be assumed same new session.",
+      "type": "KNOWN_RISK",
+      "status": "OPEN",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
       "root_cause": "Bow and shield are NOT IMPLEMENTED by V5A safe idle melee-only native selector; bow was specifically excluded and ammunition not in Khalid's quiver in actual fight. Combat selection is disabled without proven manual/EPS-origin and safe action boundary. Imoen precise cause UNKNOWN without actor-attributed current script/eligible-item trace; do not claim universally broken or solely no arrow. Existing code logs global-deduped holds and DPLAYER gating not guaranteed executed by each companion.",
       "code_delta": "No gameplay code changed. Prior V3 scorer and V4 battle planner already calculate actor-first enemy-second advice, but explicitly SOURCE ONLY and dispatchAuthorized=false, no repeat implementation. Plan a single safe integrated release: per-actor failure telemetry with script provenance; prepare compatible bow+ammo/shield outside battle if verified safe; separately verify engine action boundary/target and alternate APR before first in-combat select.",
       "test_proof": "Latest live game V5A confirmed real native XEquipItem385 on two different actors and sword hit. No R27/proven callback from Imoen in new file, no alternate APR verified. Installed WeiDU#168 preserved.",
-      "safe_action": "Do not reinstall 197 or repeat Khalid sword/Jagan staff. No auto-rollback on HOLD. Reuse already saved BGXAI_V4R(6).log and old BGXAI_V4R.log; if later game evidence is needed collect all actors in one combined runtime and print which gate each stopped at. No midround queue edits or unsafe action cancellation.",
-      "closure_condition": "For arbitrary fighter/priest/druid/thief AI script context, safe non-destructive idle-prepared melee/ranged+compatible quiver/shield actual physical proof; Imoen owns a usable item and equips it, or an actor-attributed logical HOLD; enemy-specific switch after verified action boundaries and APR, without clobbering EPS/manual.",
-      "game_modified": false
+      "safe_action": "Keep Imoen's trap-search task intact. Do not treat the earlier no-equip observation as proof of failure. If a later test is genuinely needed, attribute each actor and task state in one combined capture after trap searching has naturally ended; no separate repeat test now. Current project gate remains module201 R3, followed by source-level action-boundary work.",
+      "closure_condition": "A later actor-attributed observation outside active trap searching either proves safe equipment preparation or records the exact eligibility/task HOLD. No interruption of trap-search is permitted.",
+      "game_modified": false,
+      "original_type": "LIVE_FUNCTIONAL_GAPS_NOT_INSTALL_FAILURE",
+      "original_status": "KHALID_JAGAN_MELEE_LIVE_SUCCESS_IMOEN_FAIL_USER_OBSERVED_BOW_INACTIVE_BY_DESIGN",
+      "trigger": "Imoen did not change equipment during the V5A test while her current task was trap searching; Khalid's compatible quiver slots were empty during the observed combat.",
+      "observed_failure": "The earlier V5A log showed no Imoen R27/V5A actor callback in that session and no Imoen equip, while Khalid's quiver slots 11–14 were empty. In the later 1.9.3 user test, the user explicitly clarified that Imoen was indeed searching for traps. Therefore the no-equip observation does not prove an item-eligibility defect and must not be fixed by interrupting her active task.",
+      "cause": "Imoen's exact equipment gate remains UNKNOWN; active trap-search is a confirmed competing task and may correctly defer gear preparation. Khalid's empty quiver explains the lack of usable bow ammunition in that recorded fight.",
+      "do_not_repeat": "Do not reinstall V5A/V5B, repeat the old Khalid/Jagan staff test, request BGXAI_V4R(6).log or older reports again, force Imoen to abandon trap searching, or alter an in-progress combat/action queue.",
+      "enforcement": "Actor-scoped task preservation and no mid-round queue mutation; no actor-specific workaround or forced gear change while trap-search is active.",
+      "evidence_detail": "User attached original BGXAI_V4R(6).log, 203651 bytes/1030 lines: L154 BOW05 type15 rejected by V5A ORDINARY_MELEE; L155 existing bow unusable for actor melee ranking; L271 SHLD03A shield type12 rejected; L284-309 Khalid SW1H04 source26 -> quickslot35 PHYSICAL_EQUIP_VERIFIED; L353-386 Jagan STAF01 source19 ->35 PHYSICAL_EQUIP_VERIFIED; L632+ Khalid bow ammo quiver11..14 all empty, L689 enemy autopaused, L711 action22, L748 action134, L802 action105 with selected slot35 SW1H04, L775..783 actual longsword hit 8 slashing. Jaheira equips per user screenshot/gameplay observation but log6 has no authenticated separate PHYSICAL_EQUIP_VERIFIED for her. Imoen no equip per user and no Imoen R27/V5A actor callback in THIS log (only partyIndex2/3 R27), despite journal text L492 and L929. Previous different log BGXAI_V4R.log contains Imoen partyIndex4 actor139135050, action23 move, short sword1, short bow1, arrows20, backpack six unnamed items; old snapshots must not be assumed same new session."
     },
     {
       "error_id": "BGXAI_V5B_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_GUARDED_MODULE198_20261129",
       "project": "BGXAI",
       "discovered_at": "2026-11-29",
-      "type": "REUSABLE_SAFE_EQUIPMENT_STAGING_METHOD_AND_LIVE_PENDING_GATES",
-      "status": "CODE_TEST_DEPLOY_PASS_NATIVE_WEIDU169_USER_CONFIRMED_GAMEPLAY_LIVE_PENDING",
-      "evidence": "User latest BGXAI_V4R(6).log: Khalid SW1H04 native385 physical equipped then real 8 slashing hit; Jagan STAF01 physical; Jaheira auto-equipped user LIVE; Imoen not; V5A rejected BOW05 as item type15, SHLD03A as12; Khalid all quiver11-14 empty. Prior V3/V4 scoring and BGXRANGED V6/round research were implemented but not safe combat-dispatchable. V5B new source commits 174f3d48, e2e881c9, d355b5f1; tested source SHA cbad8d26ca639b8ea523e2ee27c7de8c1c7fc0f1dcc6a19c525f765235b882df bytes34894. Installer198 SHA56f13447d632bd8d5b2852e540228f81f1826a26c9a6e007a1fedda92d027d24 bytes15055; SHA-pinned original onefile dynamic index198 committed ef5cc0554b4fd70d92f4742f6804cd7f1b3cb09c.",
+      "type": "KNOWN_RISK",
+      "status": "OPEN",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245591230",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245895275",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245895276",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245895464",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
       "root_cause": "Installed V5A is strict PEACEFUL-IDLE melee-only, one globally consumed stage; bows, ammo and shields are not candidate roles. Imoen exact issue may be no DPLAYER native trigger or item eligibility/active task; unknown until actor-specific runtime.",
       "code_delta": "Reuse V5A existing actor/ITM usability+native385 exact physical equip and BCS. Extend single source V5B to actor-scoped multi-stage idempotent preparation: better melee -> launcher-compatible quiver ammo -> ranged launcher -> compatible shield; per-kind 2 tries, manual override preserved, actor-ID reason, no scene combat action, no additional hooks. Strict first extended ammo header 0x10 launcher required and unique physical item; no overwrite or guessing. Unknown class/kit/ref holds.",
       "test_proof": "V5B source+three Lua engines 36 cases each PASS https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245591230. Python guarded source and exact V4Z->V5A->V5B WeiDU-chain 12 cases PASS https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245895275. Original Windows PS5.1 frozen fallback196 and dynamic 198 manifest on Linux both CI PASS https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245895276. V5A #197 CI still PASS with 198 manifest https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46245895464. No actual Windows game installation of V5B yet. USER DIRECT REAL INSTALL: same BGXAI_UPDATE.cmd pinned script f187d1fc2f14 and branch-raw 198; module198 typed outer INSTALL_BGXAI_V5B_UNIVERSAL_IDLE_GUARDED, inner2 INSTALL_BGXAI_V5B_NATIVE_LAST169; schema BGXAI_V5B_UNIVERSAL_IDLE_LAST169_GUARDED_V1 status V5B_UNIVERSAL_IDLE_INSTALLED_AWAITING_GAMEPLAY installed true gameModified true baseWeiDUCount168 newWeiDUComponent169; previousComponentPreserved:true originalR49Preserved:true DPLAYERUnchanged:true previousLuaSha256 8406e59218d5021eb007cf2da081e42e3f41d47edd16d622d276eb0d159ecea6 installedLuaSha256 cbad8d26ca639b8ea523e2ee27c7de8c1c7fc0f1dcc6a19c525f765235b882df. External backup C:\\Users\\Drevo\\Documents\\BGXAI_BACKUPS\\PRE_BGXV5B_9xoydvor, ordersSentAtInstall0, gameplayEquippedVerified:false. NOT YET LIVE VERIFIED.",
-      "safe_action": "DO NOT reinstall/rollback module198 or repeat status/preflight; installation is confirmed WeiDU169. One combined native gameplay observation via InfinityLoader in peaceful idle (AI enabled, inventory closed, unpaused): Imoen usable short sword/shortbow+matching arrow quiver as actually present; Khalid with verified compatible arrows and bow; shield only if every weapon quickslot contains compatible onehand melee (NOT bow/staff). Record per-actor HOLD/ACTOR_SEEN/IDLE_PREPARE and PHYSICAL_EQUIP_VERIFIED if available in one log. Do not expect bow switch on enemy sight: V5B only idle preparation, target-dependent combat switching unimplemented until live APR/manual EPS safe-boundary proof.",
-      "closure_condition": "Actual game native physical staged quiver+launcher and offhand shield safely for appropriate generic actors, Imoen success or actor-specific HOLD explained, no deletion or extra attacks; only then target-aware combat switch with independently validated safe engine boundary.",
-      "game_modified": true
+      "safe_action": "Treat the #169 V5B installation as historical confirmed deployment only. Do not repeat module198/199/200. Continue from the current module201 R3 read-only native gate, then the documented action-origin/safe-boundary and actor-first integration work.",
+      "closure_condition": "V5B-only gameplay is not required to be re-tested after later #199/#200 deployments. The overall live acceptance remains actor-specific physical staging and safe target-aware switching in the current integrated build.",
+      "game_modified": true,
+      "original_type": "REUSABLE_SAFE_EQUIPMENT_STAGING_METHOD_AND_LIVE_PENDING_GATES",
+      "original_status": "CODE_TEST_DEPLOY_PASS_NATIVE_WEIDU169_USER_CONFIRMED_GAMEPLAY_LIVE_PENDING",
+      "trigger": "V5B module198 was installed as WeiDU #169, but the designed peaceful-idle melee/ammunition/launcher/shield staging had not yet been verified in gameplay.",
+      "observed_failure": "The original install report confirmed native WeiDU #169 and installed source SHA, with ordersSentAtInstall=0 and gameplayEquippedVerified=false. Later modules V5C #170 and V5D #171 superseded this release; no V5B-specific gameplay PASS should be inferred.",
+      "cause": "The installer proves deployment only. Actual actor-specific idle staging, compatible ammo/launcher and shield placement require gameplay evidence; target-aware combat switching is a separate unresolved gate.",
+      "do_not_repeat": "Do not reinstall or rollback module198, repeat its status/preflight, redo module180, or run the old standalone idle test as though the game were still at #169. Later modules #199 and #200 are already installed; preserve current WeiDU #171.",
+      "enforcement": "Original onefile guarded modules198-200 with last-only WeiDU checks; installation does not imply physical gameplay equip or combat switching.",
+      "evidence_detail": "User latest BGXAI_V4R(6).log: Khalid SW1H04 native385 physical equipped then real 8 slashing hit; Jagan STAF01 physical; Jaheira auto-equipped user LIVE; Imoen not; V5A rejected BOW05 as item type15, SHLD03A as12; Khalid all quiver11-14 empty. Prior V3/V4 scoring and BGXRANGED V6/round research were implemented but not safe combat-dispatchable. V5B new source commits 174f3d48, e2e881c9, d355b5f1; tested source SHA cbad8d26ca639b8ea523e2ee27c7de8c1c7fc0f1dcc6a19c525f765235b882df bytes34894. Installer198 SHA56f13447d632bd8d5b2852e540228f81f1826a26c9a6e007a1fedda92d027d24 bytes15055; SHA-pinned original onefile dynamic index198 committed ef5cc0554b4fd70d92f4742f6804cd7f1b3cb09c."
     },
     {
       "error_id": "BGXAI_V2_MODULE201_STALE_MANIFEST_ACCEPTANCE_20261130",
