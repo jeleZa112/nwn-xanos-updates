@@ -777,6 +777,135 @@ local function manualRearmGate(actor,id)
  end
  return false
 end
+
+-- V5E combat path, under EXISTING V5D BCS globals, no second global owner.
+-- ACTOR FIRST: rank usable items already in quickslots. TARGET SECOND:
+-- close visible threat -> melee; far visible threat -> launcher with ammo.
+-- No target DPR claim; while attack/selection/spell/movement runs the
+-- existing context() returns HOLD, never cancels an EPS/manual action.
+local function combatSafe(actor)
+ return native('!InPartySlot(Myself,0)',actor) and
+  native('!GlobalTimerNotExpired("MO_SpellCast","LOCALS")',actor) and
+  native('ModalState(NONE)',actor) and
+  native('!StateCheck(Myself,STATE_PANIC)',actor) and
+  native('!StateCheck(Myself,STATE_HELPLESS)',actor) and
+  native('!CombatCounter(0)',actor) and
+  native('See(NearestEnemyOf(Myself))',actor)
+end
+local function combatActorChoices(actor,items)
+ local bestM,bestR=nil,nil
+ local tiedM,tiedR=false,false
+ local offhand=items[9].empty~=true
+ for slot=35,38 do
+  local x=items[slot]
+  if x and not x.empty then
+   local m=actorRank(actor,x.resref,offhand,'MELEE')
+   if m then
+    if not bestM or m.pips>bestM.pips then
+     bestM={slot=slot,resref=x.resref,pips=m.pips};tiedM=false
+    elseif m.pips==bestM.pips and x.resref~=bestM.resref then
+     tiedM=true
+    end
+   else
+    local r=actorRank(actor,x.resref,offhand,'LAUNCHER')
+    if r and matchingAmmo(actor,items,r.meta.launcherRequired) then
+     if not bestR or r.pips>bestR.pips then
+      bestR={slot=slot,resref=x.resref,pips=r.pips};tiedR=false
+     elseif r.pips==bestR.pips and x.resref~=bestR.resref then
+      tiedR=true
+     end
+    end
+   end
+  end
+ end
+ return tiedM and nil or bestM,tiedR and nil or bestR
+end
+local function combatTargetId(actor)
+ local fn=rawget(_G,'EEex_Object_EvalStringAsAIBase')
+ if type(fn)~='function' then return nil end
+ local ok,obj=pcall(fn,'NearestEnemyOf(Myself)',actor)
+ local id=ok and fld(obj,'m_id') or nil
+ if not int(id,1,2147483647) or id==fld(actor,'m_id') then
+  return nil end
+ return id
+end
+local function combatCandidate(actor,phase)
+ local id=context(actor,phase)
+ if not id or not combatSafe(actor) then return nil end
+ local a,b=inventory(actor),inventory(actor)
+ if not a or not stableEqual(a,b) then return nil end
+ local melee,launcher=combatActorChoices(actor,a)
+ if not melee and not launcher then return nil end
+ local sel=fld(fld(actor,'m_equipment'),'m_selectedWeapon')
+ if not int(sel,-65536,65535) then return nil end
+ -- 6/12-foot hysteresis, independently checked on both BCS phases.
+ local close=native('Range(NearestEnemyOf(Myself),6)',actor)
+ local far=not close and native('!Range(NearestEnemyOf(Myself),12)',actor)
+ local ranged=native('IsWeaponRanged(Myself)',actor)
+ local c,mode=nil,nil
+ if close and ranged and melee then c=melee;mode='CLOSE_MELEE'
+ elseif far and not ranged and launcher and
+        native('CanEquipRanged()',actor) then
+  c=launcher;mode='FAR_LAUNCHER'
+ end
+ if not c then return nil end
+ local target=combatTargetId(actor)
+ if not target or context(actor,phase)~=id then return nil end
+ return {id=id,target=target,slot=c.slot,resref=c.resref,pips=c.pips,
+         selected=sel,mode=mode,
+         action='SelectWeaponAbility(SLOT_WEAPON'..
+                tostring(c.slot-35)..',0)'}
+end
+local function parseCombatAction92(action)
+ local parse=rawget(_G,'EEex_Action_ParseResponseString')
+ local each=rawget(_G,'EEex_Utility_IterateCPtrList')
+ if type(parse)~='function' or type(each)~='function' then return false end
+ local resource=nil
+ local ok,out=pcall(function()
+  resource=parse(action)
+  local x={count=0}
+  each(resource.m_curResponse.m_actionList,function(a)
+   x.count=x.count+1;x.op=fld(a,'m_actionID')
+  end)
+  return x
+ end)
+ if resource~=nil then pcall(function()resource:free()end)end
+ return ok and type(out)=='table' and out.count==1 and out.op==92
+end
+local function runCombat(actor,id,armed)
+ S.combatArm[id]=nil
+ local c=combatCandidate(actor,'ACTION')
+ if not c or c.id~=id or c.target~=armed.target or
+    c.slot~=armed.slot or c.resref~=armed.resref or
+    c.selected~=armed.selected or c.mode~=armed.mode or
+    c.action~=armed.action then
+  diagnostic('HOLD_COMBAT_ACTOR_TARGET_OR_WEAPON_CHANGED')
+  return -1 end
+ local previous=S.combatLast[id]
+ if previous and previous.target==c.target and previous.mode==c.mode
+    and previous.selected==c.selected and previous.resref==c.resref then
+  diagnostic('HOLD_COMBAT_DUPLICATE_SAME_NATIVE_STATE')
+  return -1 end
+ if not parseCombatAction92(c.action) then
+  diagnostic('HOLD_COMBAT_NATIVE_92_PARSE_FAILED');return -1 end
+ if context(actor,'ACTION')~=id or not combatSafe(actor) or
+    combatTargetId(actor)~=c.target then
+  diagnostic('HOLD_COMBAT_FINAL_CONTEXT_DRIFT');return -1 end
+ local queue=rawget(_G,'EEex_Action_QueueResponseStringOnAIBase')
+ if type(queue)~='function' then
+  diagnostic('HOLD_COMBAT_QUEUE_API_UNAVAILABLE');return -1 end
+ if fld(fld(actor,'m_queuedActions'),'m_nCount')~=0 then return -1 end
+ local ok=pcall(queue,c.action,actor)
+ local after=fld(fld(actor,'m_queuedActions'),'m_nCount')
+ if not ok or not int(after,1,512) then
+  diagnostic('HOLD_COMBAT_92_QUEUE_NOT_CONFIRMED');return -1 end
+ S.combatLast[id]={target=c.target,mode=c.mode,
+                   selected=c.selected,resref=c.resref}
+ S.combatSubmitted=S.combatSubmitted+1
+ diagnostic('COMBAT_92_QUEUED_'..c.mode..'_'..c.resref)
+ return -1
+end
+
 local function trigger()
  if not triggerEvaluatedInSession then
   triggerEvaluatedInSession=true
