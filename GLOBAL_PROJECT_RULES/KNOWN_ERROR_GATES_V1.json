@@ -1629,8 +1629,7 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/commit/079ab8fbee0eb01553dc3ebb4e21dc2e1272d843",
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46363736283",
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md",
-        "/BGXAI/CURRENT/00_CURRENT_STATUS.md",
-        "https://github.com/jeleZa112/nwn-xanos-updates/commit/079ab8fbee0eb015942937422e7d0bed5489048f"
+        "/BGXAI/CURRENT/00_CURRENT_STATUS.md"
       ],
       "enforcement": "Existing V2 hub exact module201 revision/size/SHA assertion, immutable pinned fallback, anti-downgrade cache check, Windows PowerShell 5.1 manifest CI; user-local R3 banner is still required.",
       "native_closure": {
