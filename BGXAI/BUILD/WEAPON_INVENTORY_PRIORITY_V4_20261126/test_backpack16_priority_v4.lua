@@ -1900,7 +1900,16 @@ local function bridge_fixture()
    return M.verifyTopLevelItemAtNativeTrigger(p,idle,actor) end,
   approveNativeRoundAndManualEPS=function()return grant end,
   approveNativeAlternateEffectStats=function()return grant end,
-  finalRecheck=function()return grant end,
+  finalRecheck=function(actor,p)
+   if not grant then return false end
+   return {nativeActorIdentityVerified=true,
+    nativeManualEpsRoundSafe=true,equipmentAndTargetUnchanged=true,
+    observedActorId=actor.m_id,observedEpoch=e,
+    observedRoundEpoch=p.expectedRoundEpoch,
+    observedCurrentActionRaw=actor.m_curAction.m_actionID,
+    observedQueueCount=actor.m_queuedActions.m_nCount,
+    observedNoInterruptRaw=actor.m_bNoInterrupt}
+  end,
   queueNativeResponse=function(response,actor)
    queued[#queued+1]={action=response,id=actor.m_id}
    return true
@@ -1944,6 +1953,55 @@ test('native_action472_source_bridge_mock_exact_actor',function()
  assert(#queued==1 and queued[1].action==p.responseStringPreview)
  assert(b.queueCalls==1 and b.ordersAttempted==1)
  assert(b.installed==false)
+end)
+test('native_action472_two_eeex_wrappers_same_actor_requires_final_native_attestation',function()
+ local b,p,id,s,queued,ports=bridge_fixture()
+ assert(b.prepare(ports,BTOKEN,true).executorActive)
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==true)
+  s.m_curAction.m_actionID=472
+  -- A newly exposed Lua wrapper is NOT the same Lua object as in trigger.
+  local secondWrapper=setmetatable({}, {__index=s})
+  assert(secondWrapper~=s and secondWrapper.m_id==s.m_id)
+  rawset(_G,'EEex_LuaAction_Object',secondWrapper)
+  assert(b.nativeAction()==-1)
+ end)
+ assert(#queued==1 and b.queueCalls==1)
+ assert(b.installed==false)
+end)
+test('native_action472_identical_actor_id_without_native_proof_never_queues',function()
+ for _,bad in ipairs({'nativeActorIdentityVerified','nativeManualEpsRoundSafe',
+                       'equipmentAndTargetUnchanged','observedEpoch',
+                       'observedRoundEpoch','observedActorId'}) do
+  local b,p,id,s,queued,ports=bridge_fixture()
+  local original=ports.finalRecheck
+  ports.finalRecheck=function(actor,preview)
+   local proof=original(actor,preview)
+   if bad=='observedEpoch' or bad=='observedRoundEpoch'
+      or bad=='observedActorId' then proof[bad]=proof[bad]+1
+   else proof[bad]=false end
+   return proof
+  end
+  assert(b.prepare(ports,BTOKEN,true).executorActive)
+  withLuaActionGlobals(s,function()
+   assert(b.nativeTrigger()==true)
+   s.m_curAction.m_actionID=472
+   rawset(_G,'EEex_LuaAction_Object',setmetatable({}, {__index=s}))
+   assert(b.nativeAction()==-1)
+  end)
+  assert(#queued==0 and b.queueCalls==0,bad)
+ end
+end)
+test('native_action472_boolean_final_recheck_rejected_without_attestation',function()
+ local b,p,id,s,queued,ports=bridge_fixture()
+ ports.finalRecheck=function()return true end
+ assert(b.prepare(ports,BTOKEN,true).executorActive)
+ withLuaActionGlobals(s,function()
+  assert(b.nativeTrigger()==true)
+  s.m_curAction.m_actionID=472
+  assert(b.nativeAction()==-1)
+ end)
+ assert(#queued==0 and b.queueCalls==0)
 end)
 test('native_action472_source_bridge_wrong_action_cannot_queue',function()
  local b,p,id,s,queued,ports=bridge_fixture()
