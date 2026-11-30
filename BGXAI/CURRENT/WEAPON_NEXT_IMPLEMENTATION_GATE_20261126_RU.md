@@ -1,5 +1,13 @@
 # CRITICAL CORRECTION — 26.11.2026 V3
 
+## 30.11.2026 — R37 RAW SCRIPT NUMBER MAPPING RECOVERED
+
+Do not treat `currentScriptNumberRaw` as a BCS filename. EEex `EEex_Debug.lua` maps raw `m_curScriptNum` to SCRLEV (`raw>=3 ? raw+1 : raw`); `EEex_AIBase.lua` maps SCRLEV 4=CLASS, 6=GENERAL, 7=DEFAULT. R37 Khalid trace: action105/raw3 → action92/raw3 → action134/raw5 → action105/raw6; selected weapon changes from bow (12) to sword (35) between seq8 and seq9. The 21-Nov saved-CRE snapshot lists CLASS=BDDEFAI, GENERAL=WTASIGHT, DEFAULT=DPLAYER, but runtime_state_verified=false; same-session resrefs and exact response block are still not proven. ActionSource pointer and manual/EPS ownership remain unknown.
+
+Use this mapping to focus source audit on BDDEFAI→WTASIGHT→DPLAYER, without repeating R37. The current three-BCS candidate must only prevent a new ranged round at a safe boundary; never cancel the current AttackOneRound. A residual shot already inside the in-flight round may complete.
+
+---
+
 ## 30.11.2026 — MODULE201 R3 NATIVE PASS; COMBAT INSTALL STILL BLOCKED
 
 Native read-only validation on the user's EET now PASSes for the exact three coordinated candidates: BDDEFAI 1167 blocks, DPLAYER, and WTASIGHT; all decompile/recompile and byte-identical roundtrip checks succeeded. Exact user output records candidate SHA256 values in `BGXAI/CURRENT/00_CURRENT_STATUS.md`. `gameModified=false`, `installed=false`, `ordersSent=0`.

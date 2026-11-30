@@ -1709,18 +1709,75 @@
       "status": "OPEN",
       "discovered_at": "2026-11-30",
       "trigger": "Post-R3 source-semantic review of the coordinated three-BCS close-range candidate before any gameplay installation.",
-      "observed_failure": "No gameplay failure has been observed from this candidate because it is not installed. Static source review found that `mod_wtasight()` injects the close-range guard into WTASIGHT block4 whose response is action134 (AttackReevaluate) and block5 whose response is action3 (Attack), not only into new AttackOneRound action105 blocks. The candidate also changes BDDEFAI block5/action149 range 4→6 and removes its LOCALSBGX38_GUARD trigger, and injects guards into four BDDEFAI action105 blocks. The preview validates action opcode counts and expected changed block numbers but does not fully prove that each inserted range object's target is identical to the original action target or that blocking 134/3 cannot suppress an in-flight attack/reevaluation.",
-      "cause": "The source preview's stated goal is to prevent newly issued close-range ranged attacks, but its transformation scope includes non-105 actions and relies on caller-supplied nearest/last-seen/last-attacker object mappings without a full per-block semantic target assertion. Native R3 proves WeiDU decompile/recompile and byte-exact candidate roundtrip, not action semantics, runtime script priority, or safe attack-round behavior.",
+      "observed_failure": "No gameplay failure has been observed from this candidate because it is not installed. Static source review found that `mod_wtasight()` injects the close-range guard into WTASIGHT block4 whose response is action134 (AttackReevaluate) and block5 whose response is action3 (Attack), not only into new AttackOneRound action105 blocks. The candidate also changes BDDEFAI block5/action149 range 4→6 and removes its LOCALSBGX38_GUARD trigger, and injects guards into four BDDEFAI action105 blocks. The preview validates action opcode counts and expected changed block numbers but does not fully prove that each inserted range object's target is identical to the original action target or that blocking 134/3 cannot suppress an in-flight attack/reevaluation. Additional source review partially narrows action origin: EEex maps raw3→CLASS, raw5→GENERAL, raw6→DEFAULT; the R37 sequence is action105/raw3, action92/raw3, action134/raw5, action105/raw6. Historical saved-CRE assignments suggest BDDEFAI/WTASIGHT/DPLAYER respectively, but same-session script resrefs and exact response block remain unverified.",
+      "cause": "The source preview's stated goal is to prevent newly issued close-range ranged attacks, but its transformation scope includes non-105 actions and relies on caller-supplied nearest/last-seen/last-attacker object mappings without a full per-block semantic target assertion. Native R3 proves WeiDU decompile/recompile and byte-exact candidate roundtrip, not action semantics, runtime script priority, or safe attack-round behavior. The raw script-number mapping is now source-backed, but the exact BCS resref and response block are not; `actionSourceRaw` remained unavailable and the R37 log did not capture current response-set/response indices.",
       "do_not_repeat": "Do not install the current three-BCS candidate solely because module201 R3 returned native PASS. Do not infer action92 ownership from `currentScriptNumberRaw=3`, modify or clear active queues, weaken EPS/manual protections, re-run module201/R37, or create another updater/listener/module202. Do not classify this as a live failure; no candidate gameplay execution has occurred.",
-      "safe_action": "Keep the current installed V5D #171 and the successful read-only R3 result. Perform source-level audit of the exact affected BCS blocks and their target objects, especially WTASIGHT 134/3 and BDDEFAI 149/F-guard behavior; prove same-target binding and whether the guard suppresses only future attack dispatch. Reuse existing R29/V6, R37 and V3/V4/NONINTERRUPT; keep all work source-only until action origin, EPS/manual ownership and attack-round safe boundary are proven.",
+      "safe_action": "Keep the R3 result read-only and do not rerun R37. Use EEex's documented raw→SCRLEV mapping to prioritize CLASS (raw3), GENERAL (raw5) and DEFAULT (raw6) source review. The 21-Nov saved-CRE snapshot suggests BDDEFAI/WTASIGHT/DPLAYER but is not same-session proof. Verify target equivalence for each guard and the BDDEFAI action149 F-gate semantics; preserve the current in-flight AttackOneRound and EPS/manual actions.",
       "closure_condition": "Exact per-block trigger/response and target mapping is established for every modified block; regression tests prove no suppression/cancellation of in-flight action105/134, no manual/EPS/Player1 override, no target mismatch, and only redundant new close-range ranged attack dispatch is vetoed. Independent native permission-to-act and safe-round evidence remains required before typed gameplay install.",
       "evidence": [
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/UPDATER_V2/BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py",
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py",
         "/BGXAI/CURRENT/00_CURRENT_STATUS.md",
-        "/BGXAI/CURRENT/WEAPON_NEXT_IMPLEMENTATION_GATE_20261126_RU.md"
+        "/BGXAI/CURRENT/WEAPON_NEXT_IMPLEMENTATION_GATE_20261126_RU.md",
+        "https://github.com/Bubb13/EEex/blob/a6d21abe44e20509f5d0259ccc6c7e7f9d12b285/EEex/copy/EEex_scripts/EEex_Debug.lua",
+        "https://github.com/Bubb13/EEex/blob/a6d21abe44e20509f5d0259ccc6c7e7f9d12b285/EEex/copy/EEex_scripts/EEex_AIBase.lua"
       ],
-      "enforcement": "Existing source-only preview, exact module201 R3 native readonly roundtrip, and the project's no-interrupt/action-origin/round-boundary gate. No game file writes, no installation, no action orders."
+      "enforcement": "Existing source-only preview, exact module201 R3 native readonly roundtrip, and the project's no-interrupt/action-origin/round-boundary gate. No game file writes, no installation, no action orders.",
+      "script_level_mapping": {
+        "raw3": {
+          "scrlev": 4,
+          "level": "CLASS",
+          "likelyResref": "BDDEFAI",
+          "sameSessionResrefVerified": false
+        },
+        "raw5": {
+          "scrlev": 6,
+          "level": "GENERAL",
+          "likelyResref": "WTASIGHT",
+          "sameSessionResrefVerified": false
+        },
+        "raw6": {
+          "scrlev": 7,
+          "level": "DEFAULT",
+          "likelyResref": "DPLAYER",
+          "sameSessionResrefVerified": false
+        },
+        "historicalSavedCre": {
+          "override": "KHALID",
+          "class": "BDDEFAI",
+          "general": "WTASIGHT",
+          "default": "DPLAYER",
+          "runtime_state_verified": false
+        },
+        "r37Sequence": [
+          {
+            "seq": 7,
+            "action": 105,
+            "raw": 3,
+            "selectedWeapon": 12
+          },
+          {
+            "seq": 8,
+            "action": 92,
+            "raw": 3,
+            "selectedWeapon": 12
+          },
+          {
+            "seq": 9,
+            "action": 134,
+            "raw": 5,
+            "selectedWeapon": 35
+          },
+          {
+            "seq": 10,
+            "action": 105,
+            "raw": 6,
+            "selectedWeapon": 35
+          }
+        ],
+        "actionSourcePointerAvailable": false,
+        "responseSetAndResponseNumberCaptured": false
+      }
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
