@@ -1901,6 +1901,33 @@
         ],
         "ciScope": "SOURCE_ONLY_V3_V4_REGRESSIONS_NO_NATIVE_EET_NO_GAME_ACTIONS"
       }
+    },
+    {
+      "error_id": "BGXAI_V4_TRIGGER_ACTION_LUA_WRAPPER_IDENTITY_SOURCE_ONLY_20261201",
+      "project": "BGXAI",
+      "type": "KNOWN_RISK",
+      "status": "MITIGATED_SOURCE_ONLY",
+      "discovered_at": "2026-12-01",
+      "trigger": "Future uninstalled universal V4 LuaTrigger/LuaAction source bridge compares Lua wrapper object identity across distinct EEex callbacks.",
+      "observed_failure": "Source review: PENDING[id].sprite was compared by Lua object equality to EEex_LuaAction_Object; different wrappers for the same native actor would falsely HOLD. No current user's game failure from this bridge because V4 combat bridge is not installed.",
+      "cause": "Lua wrapper reference identity is not guaranteed to be stable between trigger and action callback; an actor id alone is also not sufficient authorization without independent final native actor/round/manual-EPS proof.",
+      "do_not_repeat": "Do not add a new EEex listener, importer, armer, updater or module202, and do not weaken V5D idle/protected modal gates. Do not mistake mock-provided attestation fields for runtime EEex-native verification or install V4 as a second owner.",
+      "safe_action": "Reuse exact existing V4 bridge as SOURCE ONLY. Native action now uses actor ID and session epoch instead of wrapper identity, and requires structured finalRecheck attesting native identity, unchanged target/equipment and safe manual/EPS/round boundary. Future single V5D owner can dispatch only after independently implemented native proof ports and separate guarded authorization.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/f6954c7eb62b71245cee4f4beab74f8a4ad43114",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/637ffb88e5948b6849a4961df999b195f19cc20b",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46490131030",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46490131604"
+      ],
+      "closure_condition": "173/173 V4 synthetic tests PASS on Lua5.3/5.4/LuaJIT; V3 source CI PASS. Runtime source-port proofs remain missing; DEPLOY/LIVE NO.",
+      "scope": {
+        "code": "SOURCE_ONLY_FIXED",
+        "test": "CI_PASS_173_EACH_3_LUA_RUNTIMES",
+        "deploy": "NO",
+        "live": "NO",
+        "originalUpdaterChanged": false,
+        "installedV5DChanged": false
+      }
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
