@@ -1,21 +1,26 @@
-// BGXAI close-range new-AttackOneRound suppression source-only proposal.
-// PROVEN INPUT: User 30 Nov DPLAYER.BCS SHA256
-// 8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3
-// Existing native DPLAYER has V6 guard in both blocks, but ONLY when
-// BGX38_GUARD == 1: !Global("BGX38_GUARD","LOCALS",1) inside OR(5).
-// SINGLE LOGICAL DELTA from historical BGXRANGED_V6_DPLAYER_CLOSE_GUARD_SOURCE_ONLY.baf:
-// Replace TWO occurrences of F-dependent veto with
-// InPartySlot(Myself,0) so Player1 is excluded, NPC pure fighters
-// are protected at <=6 regardless F-guard state; otherwise identical.
+// BGXAI 30 Nov 2026 - SOURCE ONLY / NOT INSTALLED / NEVER AUTO-APPLY.
+// Input: user's current DPLAYER.BCS 2023 bytes, SHA256
+// 8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3.
+// The two original V6 anti-duplicate 105 blocks are confirmed in native file.
+// Their near-range veto is effective only if BGX38_GUARD LOCALS = 1.
+// This source-preserving split shows a minimal POSSIBLE F-independent fix for
+// future new ranged orders to close enemies for PARTY PURE FIGHTERS except
+// Player1. It does not switch a weapon, interrupt an already executing round,
+// promise no extra in-flight projectiles, or diagnose other class/EPS scripts.
 //
-// SOURCE ONLY. NOT INSTALLED. NO automatic or manual gameplay mutation.
-// Does NOT cancel AttackOneRound already started; no promise of zero
-// projectiles fired from existing round or by unrelated EPS/class scripts.
-// Does NOT equip or switch weapons. Does NOT force melee attack.
-// Do NOT modify DPLAYER2/3, WTASIGHT, BDDEFAI, EPS, or saves.
-// Native compile, exact noncombat block preservation, and action-origin
-// evidence required BEFORE any guarded live installer is authorized.
+// For EACH of the original two V6 blocks, split adjacent hero / nonhero:
+//  hero: require InPartySlot(Myself,0), preserve original OR(5) with F gate;
+//  nonhero: require !InPartySlot(Myself,0), original OR(4) without F veto.
+// No new actor attacks or target changes. Original source 2 -> candidate 4
+// script blocks; exact semantics/priority and native compile must be verified.
+// Native currently-installed class/BDDEFAI and DPLAYER content MUST remain
+// untouched until independent action-queue evidence, exact native BCS diff,
+// manual/EPS/Player1 controls, and guarded installation are all verified.
+// All actions in this artifact are from existing native V6; no new opcodes.
+// DO NOT INSTALL with old V6/V7/R29 installers, no implicit rollback.
+
 IF
+  InPartySlot(Myself,0)
   InWeaponRange(NearestEnemyOf(Myself))
   ActionListEmpty()
   !InParty(NearestEnemyOf(Myself))
@@ -23,7 +28,7 @@ IF
   OR(5)
     !InParty(Myself)
     !Class(Myself,FIGHTER)
-    InPartySlot(Myself,0)
+    !Global("BGX38_GUARD","LOCALS",1)
     !IsWeaponRanged(Myself)
     !Range(NearestEnemyOf(Myself),6)
 THEN
@@ -32,13 +37,45 @@ THEN
 END
 
 IF
+  !InPartySlot(Myself,0)
+  InWeaponRange(NearestEnemyOf(Myself))
+  ActionListEmpty()
+  !InParty(NearestEnemyOf(Myself))
+  !Allegiance(NearestEnemyOf(Myself),GOODCUTOFF)
+  OR(4)
+    !InParty(Myself)
+    !Class(Myself,FIGHTER)
+    !IsWeaponRanged(Myself)
+    !Range(NearestEnemyOf(Myself),6)
+THEN
+  RESPONSE #100
+    AttackOneRound(NearestEnemyOf(Myself))
+END
+
+IF
+  InPartySlot(Myself,0)
   AttackedBy([ANYONE],DEFAULT)
   !InParty(LastAttackerOf(Myself))
   !Allegiance(LastAttackerOf(Myself),GOODCUTOFF)
   OR(5)
     !InParty(Myself)
     !Class(Myself,FIGHTER)
-    InPartySlot(Myself,0)
+    !Global("BGX38_GUARD","LOCALS",1)
+    !IsWeaponRanged(Myself)
+    !Range(LastAttackerOf(Myself),6)
+THEN
+  RESPONSE #100
+    AttackOneRound(LastAttackerOf(Myself))
+END
+
+IF
+  !InPartySlot(Myself,0)
+  AttackedBy([ANYONE],DEFAULT)
+  !InParty(LastAttackerOf(Myself))
+  !Allegiance(LastAttackerOf(Myself),GOODCUTOFF)
+  OR(4)
+    !InParty(Myself)
+    !Class(Myself,FIGHTER)
     !IsWeaponRanged(Myself)
     !Range(LastAttackerOf(Myself),6)
 THEN
