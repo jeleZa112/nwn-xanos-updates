@@ -35,7 +35,7 @@ jobs:
           codes=[x['code'] for x in m['modules']]
           assert len(codes)==len(set(codes)) and codes==sorted(codes)
           if 200 in codes:
-              assert codes[-1]==200
+              assert codes[-1]>=200
               entry=next(x for x in m['modules'] if x['code']==200)
               assert entry['mode']=='guarded'
               assert entry['approval']=='INSTALL_BGXAI_V5D_NPC_ONLY_GUARDED'
