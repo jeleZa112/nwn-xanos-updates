@@ -1,4 +1,12 @@
 # CRITICAL CORRECTION — 26.11.2026 V3
+
+## 30.11.2026 — MODULE201 R3 NATIVE PASS; COMBAT INSTALL STILL BLOCKED
+
+Native read-only validation on the user's EET now PASSes for the exact three coordinated candidates: BDDEFAI 1167 blocks, DPLAYER, and WTASIGHT; all decompile/recompile and byte-identical roundtrip checks succeeded. Exact user output records candidate SHA256 values in `BGXAI/CURRENT/00_CURRENT_STATUS.md`. `gameModified=false`, `installed=false`, `ordersSent=0`.
+
+Do not repeat module201/R37 capture or treat native compile PASS as gameplay proof. `actionOriginVerified=false` and `attackRoundSafeBoundaryVerified=false` remain hard holds. The existing preview also inserts guards into WTASIGHT action134/3 blocks, not just action105; audit exact target/action semantics and the F-guard removal in BDDEFAI action149 before considering installation. Continue with the existing source and BCS audit; no new listener/updater/module202.
+
+---
 Previous source-only Inventory Prep V1/V2 used **WRONG** `15..34` as backpack. In BG(2)EE 15..17 are QUICK ITEM, 18..33 are **16 backpack** slots, 34 is magical weapon. **Do not use V1/V2 for any executor or install.** Corrected CODE + Lua5.3 offline tests are at `BGXAI/BUILD/WEAPON_INVENTORY_CORRECTED_V3_20261126/`; V3 still source-only, NOT connected to R37, NO active equipment move. Source: BG(2)EE CRE v1 Item Slots https://gibberlings3.github.io/iesdp/file_formats/ie_formats/cre_v1.htm . IMPORTANT: the public `ITMSLOTS.2DA` page is **PSTEE ONLY** (44..47 slots NOT BG(2)EE). `BGXAI_BACKPACK16_R37_RO_V3.lua` requires action/selection/queue/script double check before/after reading 18..33, but cannot prove safe current attack boundary or manual/EPS source. V2 CI denylist regex had an unmatched parenthesis; repaired with selftest, see .github/workflows. V3 local LuaTeX 5.3 after fix: 13/13 mock PASS; GH Actions still pending independent verification. Old entries below are historical, not active implementation authority.
 
 ---

@@ -1,3 +1,19 @@
+## 30.11.2026 — USER MODULE201 R3 NATIVE READONLY PASS; NEXT IS SOURCE SEMANTICS, NOT ANOTHER TEST
+
+User's original one-file updater verified Hub `079ab8fbee0e` by SHA256, rejected its old cached index with expected `HOLD_UPDATER_V2_MODULE201_STALE_PIN_REFUSED`, then loaded the exact branch-raw index and `201 NATIVE_OUTDIR_R3 SHA=52fcb4345e9b`. The user selected 201 once. Result: `BGXAI_201_NATIVE_READONLY_PASS`, `nativeWeiDUValidated=true`, `gameModified=false`, `installed=false`, `ordersSent=0`, `module200WeiDU171Verified=true`, `originalUpdaterUnchanged=true`.
+
+All three exact current user BCS candidates passed native WeiDU decompile + recompile and byte-identical roundtrip:
+- BDDEFAI original `2e2d9b44...`, candidate `bf773a04...`, 1167 blocks.
+- DPLAYER original `8cee1874...`, candidate `5be2d3d9...`.
+- WTASIGHT original `ec50ad2e...`, candidate `bff4b6e5...`.
+
+This closes the module201 R2 `--out` adapter failure and proves the exact R3 candidate binaries roundtrip on the user's EET. It does **not** prove gameplay: `gameplayVerified=false`, `actionOriginVerified=false`, `attackRoundSafeBoundaryVerified=false`, `nextCombatInstallationAuthorized=false`.
+
+**New source-level caution before any install:** the current coherent preview does not only guard action105 blocks. Its WTASIGHT transform inserts the guard into action134 (`AttackReevaluate`) and action3 (`Attack`) blocks; BDDEFAI also changes block5/action149 range 4→6/removes the local F guard and injects into four action105 blocks. The preview checks action opcode counts but not complete same-target equivalence for every inserted range guard. Treat this as a semantic audit gate, not an observed failure. Do not install the candidate until each target and action's role is verified and no in-flight attack/reevaluation is suppressed.
+
+**Next actual work:** audit existing BDDEFAI/WTASIGHT/DPLAYER target/action semantics and map action92 ownership without guessing from `currentScriptNumberRaw`; reuse R29/V6, R37, V3/V4/NONINTERRUPT and the existing preview. No user retest, no repeat201, no R37 capture, no new updater/module202/listener, no game writes. If raw private BCS bytes cannot be recovered from existing Library, mark HISTORY_INCOMPLETE and request only the exact missing file once, not old logs.
+
+---
 > **НАВИГАЦИЯ ДЛЯ НОВОГО ЧАТА (29.11.2026):** сперва читать [краткую точку входа со ВСЕМИ направлениями и ограничениями полноты](00_CURRENT_STATUS.md), затем этот подробный append-only журнал и оригинальные доказательства. Этот файл содержит исторические отменённые NEXT/установки; утверждение «единственная каноническая короткая точка» в старых разделах ниже **устарело**. Не повторять действия по старым нижним разделам.
 
 ## 29.11.2026 — UNIVERSAL PENDING-ACTION BOUNDARY SOURCE CI PASS
