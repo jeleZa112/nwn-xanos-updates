@@ -1,0 +1,55 @@
+name: BGXAI V5D companion gear only no Player1 SOURCE gate
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5D_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_V5D_NPC_ONLY_LUAACTION_SOURCE_ONLY.baf'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5d_npc_only.lua'
+      - '.github/workflows/bgxai-v5d-npc-only-source-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  npc-only-three-lua-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify minimal V5C delta, native slot0 check, no game mutation
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.3 lua5.4 luajit
+          f='BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5D_SOURCE_ONLY.lua'
+          lua5.3 -e "assert(loadfile('$f'))"
+          lua5.4 -e "assert(loadfile('$f'))"
+          luajit -b "$f" /tmp/bgxai_v5d_npc_only.luac
+          for lua in lua5.3 lua5.4 luajit; do
+            "$lua" 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5d_npc_only.lua'
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          d=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/')
+          old=(d/'M_BGXAW_V5C_SOURCE_ONLY.lua').read_text()
+          new=(d/'M_BGXAW_V5D_SOURCE_ONLY.lua').read_text()
+          canonical=new.replace('BGXAI V5D','BGXAI V5C').replace('BGXAI_V5D','BGXAI_V5C')
+          canonical=canonical.replace("V5D_NPC_ONLY_SAFE_IDLE_NO_COMBAT_SWITCH","V5C_SOURCE_ONLY_REARM_AND_SHIELD_BOW_NO_COMBAT_SWITCH")
+          marker=""" -- Player1 owns all weapons/equipment manually; never queue BGXAI gear on slot 0.
+ -- Native actor-local BCS condition: BGEE InPartySlot(Player1,0).
+ -- Must apply at both TRIGGER and ACTION phase through prove() / isolated().
+ return native('!InPartySlot(Myself,0)',actor) and
+  native('CombatCounter(0)',actor) and"""
+          assert marker in canonical
+          canonical=canonical.replace(marker, " return native('CombatCounter(0)',actor) and")
+          assert canonical==old,'V5D diff outside protagonist exclusion; do not publish'
+          raw=(d/'BGXAI_V4_UNIVERSAL_LUAACTION_SOURCE_ONLY.baf').read_text()
+          baf=(d/'BGXAI_V5D_NPC_ONLY_LUAACTION_SOURCE_ONLY.baf').read_text()
+          assert '!InPartySlot(Myself,0)' in baf
+          assert baf.count('!InPartySlot(Myself,0)')==1
+          for bad in ('ClearActions(', 'FillSlot(', 'ActionOverride('):
+            assert bad not in new and bad not in baf
+          print('BGXAI_V5D_PLAYER1_EXCLUDED_SOURCE_ONLY_PASS')
+          print('V5D NOT INSTALLED: NO GAME MODIFICATION; Imoen cause UNVERIFIED')
+          PY
