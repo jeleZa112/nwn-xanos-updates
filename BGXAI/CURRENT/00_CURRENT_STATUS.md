@@ -1,5 +1,13 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 30.11.2026 — ИМОЭН ИЩЕТ ЛОВУШКИ: ЕЁ ПРОПУСК ЭКИПИРОВКИ ОЖИДАЕМЫЙ
+
+**НОВОЕ ПРЯМОЕ ПОДТВЕРЖДЕНИЕ ПОЛЬЗОВАТЕЛЯ:** «она действительно ищет ловушки» про Имоэн в том же игровом тесте V5C #170, когда Имоэн не стала экипировать оружие. В уже установленном V5C коде `M_BGXAW_V5C_SOURCE_ONLY.lua` функция `isolated(actor)` требует `native('ModalState(NONE)',actor)` (строка 123) до `inventory()`, `nextCandidate()` и отправки команды `XEquipItem`. При активном режиме поиска ловушек вместо NONE это условие не должно выполняться: **неэкипировка во время поиска ловушек является ожидаемой защитой от прерывания**, а не подтверждённым отказом универсальной маршрутизации спутника. Это причинное соответствие текущему коду и реальному занятию Имоэн, но точный native gate из этой сессии ещё не подтверждён логом. **Статус: IMOEN_TRAP_SEARCH_EXPECTED_HOLD; NO IMOEN BUG PROVEN.**
+
+**НЕ ЛОМАТЬ ЭТОТ GATE**: не снимать `ModalState(NONE)` для Имоэн или других воров, не отдавать приказ экипировки поверх поиска ловушек, не делать исключений по имени/классу. После завершения поиска и возврата к безопасному покою скрипт может подготовить допустимый предмет, если он есть в рюкзаке, если нет ручного приказа, других блокировок и спора равных предметов. Это не гарантирует предмет без проверки. **НЕ ТРЕБОВАТЬ НОВЫЙ ТЕСТ ИМОЭН ИЛИ ЛОГ** только из-за этого наблюдения.
+
+**ТЕКУЩИЙ DEPLOY**: подтверждён V5C #170, V5D module200 только опубликован и прошёл source/package CI; от пользователя ещё НЕТ доказательства установки #171, не помечать INSTALLED. Цель V5D: исключить Player1 slot0 из автоматической экипировки при сохранении прежнего `ModalState(NONE)` для всех спутников, класса BDDEFAI, DPLAYER и исторической V6, не затрагивая поиск ловушек. Не повторять проверенный случай Халида меч→лук. Сохранить единый оригинальный BGXAI_UPDATE.cmd.
+
 ## 30.11.2026 — V5D MODULE200 GUARDED SOURCE/PACKAGE PASS; USER INSTALL NOT DONE
 
 **STATE (EXACT):** User's LIVE installed EET remains **V5C WeiDU170** from confirmed console report. Khalid visual LIVE sword→bow equipped; Player1 also auto-equipped (user explicitly forbids), Imoen observed not auto-equipping (cause UNKNOWN; current session log absent). The earlier version **V5D SOURCE-ONLY** strictly introduced native actor-local `native('!InPartySlot(Myself,0)',actor)` in `isolated(actor)`, which BOTH `prove(TRIGGER)` and `prove(ACTION)` check; rearm also uses `isolated()`; exact copy otherwise. Source tests 33 PASS Lua5.3/5.4/LuaJIT, GitHub Actions [46354397279](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46354397279). Native game NOT yet patched to V5D.
