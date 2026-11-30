@@ -1,5 +1,25 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 30.11.2026 — V5C 199 INSTALLED EXACT USER NATIVE OUTPUT WeiDU 170; GAMEPLAY PENDING
+
+**AUTHORITATIVE DIRECT USER CONSOLE OUTPUT** of ORIGINAL `C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd` (SHA-pinned loader `f187d1fc2f14`) shows branch-raw index modules through **199** and exact typed guarded installation:
+`199` → `INSTALL_BGXAI_V5C_CLASS_ROUTE_GUARDED` → inner `2` → `INSTALL_BGXAI_V5C_NATIVE_LAST170` → JSON:
+`schema:BGXAI_V5C_CLASS_ROUTE_LAST170_GUARDED_V1`,
+**`status:V5C_CLASS_ROUTE_INSTALLED_AWAITING_GAMEPLAY`**,
+`installed:true`, `userApproved:true`, `gameModified:true`,
+**`baseWeiDUCount:169`**, **`newWeiDUComponent:170`**,
+`previousComponentPreserved:true`, `originalR49Preserved:true`, `DPLAYERUnchanged:true`,
+**`classRoutingAppended:true`**, `ordersSentAtInstall:0`, **`gameplayEquippedVerified:false`**,
+`noAutoRetry:true`, `noAutoRollback:true`.
+Actual Lua at `override/M_BGXAW.lua` pinned sha256 `74954857a9ea1077ed64af438094d9b7111bb2448dfe0da4f87ebdde595b495d`.
+Actual `override/BDDEFAI.BCS` reported new sha256 **`2e2d9b44f8ef023a6fa8c5989c78b3682b35b6c9eccd9df0da5d9f022a41527b`**; baseline was `421ca9a8e47559be535713fea9404976eb9243033701892af4748d449961d241` (class BCS changed), `DPLAYER.BCS` preserved sha256 `8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3`. Exact guarded backup **`C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5C_v1_stn6k`**, baseline snapshot includes chitin.key, WeiDU.log, BGXV5B/PROOF.json, M_BGXAW.lua, DPLAYER.BCS, BDDEFAI.BCS, R27 observer and R46 witness. No native queue at install. No repeat installation or rollback on HOLD/STOP.
+
+**PROOF TIERS:** V5C **CODE PASS/TEST PASS/PACKAGE PASS/DEPLOY PASS; LIVE GAMEPLAY PENDING**. Native WeiDU success plus class-resource SHA proves compilation and resource mutation, **not** that Player1/Imoen are reached by trigger, combat bow selected, safe manual rearm, ammo quantity preserved, or any actual in-game V5C equip. Do not conflate earlier **V5B** physical transfers with V5C live verification.
+
+**NEXT ONE BUNDLED GAME SESSION** (without reinstall/undo, AI enabled and game unpaused): 1) load the existing test save and let all members stand idle, with no nearby enemies or active manual actions; inspect whether main protagonist + Imoen now auto-equip qualifying backpack items, and whether Khalid can stage a bow with matching arrows in quiver and sword+shield in other quickslot without invalid item loss; 2) after a physical V5C transfer is observed, manually return one **unique** successfully auto-equipped ordinary item to backpack leaving its prior target empty; idle in peace, check whether exactly same item re-equips, max two re-arms per kind. Do not assume item eligibility for actor; AI does not pick combat weapon vs target in this version. 3) collect **ONE existing current-session** `BGXAI_V4R*.log` containing `[BGXAI V5C]`/native385 and full party actor identifiers, plus short subjective visual outcome. If HOLD/STOP, no repeated input/reinstall/rollback. Live status only after new game proof; never mark `gameplayEquippedVerified:true` solely from installation console.
+
+**HANDOFF/CROSS-CHAT:** Continue from this exact WeiDU170 live-install state, do not repeat modules197/198/199 status/preflight/tests or ask to reinstall, do not regress to V5B #169. Preserve one CMD updater. Distinguish newly compiled shared class script from proven runtime invocation.
+
 ## 29.11.2026 — V5C MODULE199 GUARDED ONEFILE RELEASE; LIVE INSTALL PENDING
 
 **CODE/TEST PASS, DEPLOY NOT DONE:** In continuation from user real `BGXAI_V4R(7).log`, Khalid `SW1H04` source24→weapon35 L545, `AROW01` source26→quiver11 L597 (20 arrows), `SHLD03A` source28→offhand9 L949 and actor139397198 `STAF01` L385 all have real native `PHYSICAL_EQUIP_VERIFIED`. Only two actor IDs got V5B `ACTOR_SEEN`; protagonist and Imoen never did; no live proof of bow physical quickslot or combat switch. `V5B` #169 installed remains unchanged. **Don't call arrows/shield a failed stage or repeat previous gameplay test.**
