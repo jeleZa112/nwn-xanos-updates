@@ -93,4 +93,70 @@ class Module201(unittest.TestCase):
    m.source_module()
    run.assert_not_called()
 
+ def test_weidu_explicit_locale_and_short_temp_names(self):
+  with tempfile.TemporaryDirectory() as d:
+   base=Path(d)
+   ran=[]
+   def fake_run(argv,**kw):
+    ran.append((argv,kw))
+    (base/'VERIFY.BAF').write_text('IF\n True()\nTHEN\n RESPONSE #100\n NoAction()\nEND\n')
+    return types.SimpleNamespace(returncode=0,stdout='OK',stderr='')
+   with mock.patch.object(m.subprocess,'run',side_effect=fake_run):
+    m.weidu_io(base/'weidu.exe',base,base,base/'VERIFY.BCS',base/'VERIFY.BAF','DECOMPILE')
+   self.assertEqual(len(ran),1)
+   argv,kwargs=ran[0]
+   self.assertIn('--noautoupdate',argv)
+   self.assertIn('--no-exit-pause',argv)
+   self.assertEqual(argv[argv.index('--use-lang')+1],'ru_ru')
+   self.assertEqual(argv[argv.index('--out')+1],str(base/'VERIFY.BAF'))
+   self.assertTrue(kwargs['cwd']==base)
+ def test_weidu_invalid_too_long_stem_blocked_without_run(self):
+  with tempfile.TemporaryDirectory() as d:
+   base=Path(d)
+   with mock.patch.object(m.subprocess,'run',side_effect=AssertionError('must not run')) as native:
+    with self.assertRaisesRegex(m.Hold,'HOLD_201_INVALID_TEMP_SCRIPT_NAMES'):
+     m.weidu_io(base/'weidu.exe',base,base,base/'candidate_BDDEFAI.BCS',base/'BDDEFAI.BAF','DECOMPILE')
+    native.assert_not_called()
+ def test_missing_output_exposes_bounded_native_diagnostic(self):
+  with tempfile.TemporaryDirectory() as d:
+   base=Path(d)
+   (base/'VERIFY.BCS').write_bytes(b'SC\nCR\n')
+   with mock.patch.object(m.subprocess,'run',return_value=types.SimpleNamespace(
+      returncode=0,stdout='Could not decompile requested script',stderr='')):
+    with self.assertRaises(m.Hold) as result:
+     m.weidu_io(base/'weidu.exe',base,base,base/'VERIFY.BCS',base/'VERIFY.BAF','DECOMPILE')
+   hold=result.exception
+   self.assertEqual(str(hold),'HOLD_201_NATIVE_DECOMPILE_OUTPUT_ABSENT')
+   self.assertEqual(hold.diagnostic['expectedOutputName'],'VERIFY.BAF')
+   self.assertIn('Could not decompile',hold.diagnostic['weiduOutputTail'])
+   self.assertEqual(hold.diagnostic['tempScriptFiles'],['VERIFY.BCS'])
+ def test_real_three_scripts_preview_against_new_temp_layout(self):
+  if not all((ROOT/name).exists() for name in m.EXPECTED_CANDIDATES):
+   self.skipTest('Private native BCS unavailable in GitHub CI')
+  source=m.source_module()
+  seen=[]
+  def fake_io(exe,game,folder,s,t,stage):
+   self.assertLessEqual(len(s.stem),8)
+   self.assertLessEqual(len(t.stem),8)
+   self.assertTrue(folder.name in ('BDDEFAI','DPLAYER','WTASIGHT'))
+   self.assertTrue(folder==s.parent==t.parent)
+   seen.append((folder.name,stage))
+   if stage=='DECOMPILE':
+    self.cache=s.read_bytes()
+    t.write_text('IF\n True()\nTHEN\n RESPONSE #100\n NoAction()\nEND\n')
+   else:t.write_bytes(self.cache)
+  with tempfile.TemporaryDirectory() as d:
+   game=Path(d);(game/'override').mkdir()
+   blobs={name:(ROOT/name).read_bytes() for name in m.EXPECTED_CANDIDATES}
+   snap={}
+   for name,b in blobs.items():
+    (game/'override'/name).write_bytes(b)
+    snap['override/'+name]=sha(b)
+   exe=game/'weidu.exe';exe.write_bytes(b'fake_weidu_executable')
+   with mock.patch.object(m,'WEIDU_SHA',sha(exe.read_bytes())),mock.patch.object(m,'weidu_io',side_effect=fake_io):
+    m.native_preview(game,source,blobs,exe,snap)
+   for name,b in blobs.items():self.assertEqual((game/'override'/name).read_bytes(),b)
+  self.assertEqual(len(seen),6)
+  self.assertEqual(set(n for n,_ in seen),set(n.rsplit('.',1)[0] for n in m.EXPECTED_CANDIDATES))
+
 if __name__=='__main__':unittest.main(verbosity=2)
