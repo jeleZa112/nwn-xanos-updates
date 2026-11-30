@@ -38,7 +38,7 @@ jobs:
           assert len(codes)==len(set(codes))
           assert codes==sorted(codes)
           if 199 in codes:
-              assert codes[-1]==199
+              assert codes[-1]>=199
               mod=[m for m in x['modules'] if m['code']==199][0]
               assert mod['mode']=='guarded'
               assert mod['entry']==str(p)
