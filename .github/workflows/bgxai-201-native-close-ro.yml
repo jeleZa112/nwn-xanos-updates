@@ -39,7 +39,7 @@ jobs:
           codes=[x['code'] for x in manifest['modules']]
           assert codes==sorted(codes) and len(codes)==len(set(codes))
           if 201 in codes:
-            assert codes[-1]==201
+            assert codes[-1]>=201  # newer SHA-pinned module202 may follow unchanged 201
             m=next(x for x in manifest['modules'] if x['code']==201)
             assert m['language']=='python' and m['mode']=='readonly'
             assert m['entry']=='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py'
