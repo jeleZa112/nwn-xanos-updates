@@ -132,7 +132,7 @@ run('Imoen safe idle with trap mode off passes both existing gates',function()
  local a=contextActor(0,0,0,0);a.partySlot=4
  assert(ctx(a,'TRIGGER')==12345)
  local yes,calls=probe(nil,a)
- assert(yes and calls[#calls]=='ModalState(NONE)')
+ assert(yes,'isolated false; calls='..table.concat(calls,' | ')); assert(calls[#calls]=='ModalState(NONE)','last call='..tostring(calls[#calls]))
 end)
 
 print('BGXAI_V5D_NPC_ONLY_SOURCE_PASS cases='..count)
