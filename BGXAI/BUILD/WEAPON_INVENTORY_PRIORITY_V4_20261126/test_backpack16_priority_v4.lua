@@ -2036,4 +2036,141 @@ test('native_action472_refuses_to_replace_foreign_bcs_globals',function()
  assert(#queued==0)
 end)
 
+
+-- V5D composite PREVIEW: identical V5D source and both existing BCS
+-- globals remain untouched. Source-only routing, not runtime integration.
+local function v5d_owner_fixture()
+ return {schema='BGXAI_V5D_ACTOR_FIRST_RANKED_MULTIACTOR_EMPTY_SLOT_V1',
+  active=true,scope='ACTOR_FIRST_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_ONLY',
+  manualOverridePreserved='strict_idle_only',
+  manualEpsAndCombatInstructionsNeverCleared=true,
+  targetSpecificDPRRankingInstalled=false,
+  version='V5D_NPC_ONLY_SAFE_IDLE_NO_COMBAT_SWITCH'}
+end
+local function composite_fixture(operation)
+ local b=dofile(BPATH)
+ local d,f,r,s,p=fresh_model_decision(operation or 'ready')
+ local actor={actorId=s.actorId,partySlot=r.partyIndex,phase='COMBAT'}
+ return b,v5d_owner_fixture(),actor,d,f,r,s,p
+end
+local function composite_contract(x)
+ assert(x.readOnly==true and x.sourceOnly==true and
+  x.installed==false and x.gameModified==false and x.ordersSent==0 and
+  x.compositeSourceOnly==true and x.compositeInstalled==false and
+  x.originalV5DGlobalOwnerPreserved==true and
+  x.existingV5DIdleUnmodified==true and
+  x.combatDispatchEnabled==false and
+  x.originalGameActionsQueued==0 and
+  x.nativeManualEpsRoundOriginVerified==false and
+  x.nativeAlternateEffectsAndStatsVerified==false and
+  x.nativeFinalRecheckVerified==false and
+  x.globalBindingsWritten==0 and
+  x.previewIsNotNativePermission==true)
+end
+test('composite_single_owner_preserves_peaceful_v5d_and_player1',function()
+ local b,v,a,d,f,r,s,p=composite_fixture('ready')
+ local oldGate,oldRun=rawget(_G,'BGXAI_V4ActionGate'),
+  rawget(_G,'BGXAI_V4ActionRun')
+ a.phase='PEACEFUL_IDLE'
+ local idle=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(idle.status=='PRESERVE_V5D_IDLE_OWNER_NO_DISPATCH')
+ assert(idle.nativeIdleGateNotCalled==true)
+ composite_contract(idle)
+ a.partySlot=0
+ local hero=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(hero.status=='PRESERVE_PLAYER1_MANUAL_NO_DISPATCH')
+ composite_contract(hero)
+ assert(rawget(_G,'BGXAI_V4ActionGate')==oldGate and
+        rawget(_G,'BGXAI_V4ActionRun')==oldRun)
+end)
+test('composite_fighter_thief_mage_uses_one_universal_source_route',function()
+ for _,op in ipairs({'ready','backpack'}) do
+  for _,partySlot in ipairs({1,2,3,4,5}) do
+   local b,v,a,d,f,r,s,p=composite_fixture(op)
+   a.partySlot=partySlot;r.partyIndex=partySlot
+   local x=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+   assert(x.status=='COMBAT_UNIVERSAL_V4_PREVIEW_NO_DISPATCH',
+          op..' slot='..partySlot..' status='..tostring(x.status))
+   assert(x.actorTargetSourceOnlyRanked and x.nativePermissionAbsent)
+   assert(x.expectedActorId==s.actorId and
+          x.expectedTargetActorId==s.targetActorId)
+   assert(x.proposedEngineAction==(op=='ready'
+         and 'SelectWeaponAbility' or 'XEquipItem'))
+   assert(type(x.responseStringPreview)=='string')
+   composite_contract(x)
+  end
+ end
+end)
+test('composite_active_attack_switch_reevaluate_always_defers',function()
+ for _,action in ipairs({105,92,134}) do
+  local b,v,a,d,f,r,s,p=composite_fixture()
+  r.actionRaw=action
+  local x=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+  assert(x.status=='DEFER_COMPOSITE_V4_BOUNDARY_NO_DISPATCH')
+  assert(x.modelBoundaryStatus=='DEFER_BOUNDARY_ACTIVE_ENGINE_ACTION')
+  assert(x.responseStringPreview==nil)
+  composite_contract(x)
+ end
+end)
+test('composite_nonempty_eps_queue_defers_even_when_no_active_action',function()
+ local b,v,a,d,f,r,s,p=composite_fixture()
+ r.queuedActionsRaw=3
+ local x=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(x.status=='DEFER_COMPOSITE_V4_BOUNDARY_NO_DISPATCH')
+ assert(x.modelBoundaryStatus=='DEFER_BOUNDARY_NONEMPTY_ENGINE_QUEUE')
+ composite_contract(x)
+end)
+test('composite_invalid_ownership_or_actor_or_target_cannot_route',function()
+ local b,v,a,d,f,r,s,p=composite_fixture()
+ v.active=false
+ local x=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(x.status=='HOLD_COMPOSITE_V5D_OWNER_STATUS_UNVERIFIED')
+ composite_contract(x)
+ v.active=true;a.actorId=a.actorId+1
+ local y=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(y.status=='HOLD_COMPOSITE_ACTOR_TARGET_CONTEXT_DRIFT')
+ composite_contract(y)
+ a.actorId=s.actorId;s.targetActorId=s.actorId
+ local z=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(z.status=='HOLD_COMPOSITE_ACTOR_TARGET_CONTEXT_DRIFT')
+ composite_contract(z)
+end)
+test('composite_changed_weapon_cannot_reuse_stale_plan',function()
+ local b,v,a,d,f,r,s,p=composite_fixture('ready')
+ f.pendingWeaponChange.weaponIdOrResref='AXE01'
+ local x=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(x.status=='DEFER_COMPOSITE_V4_BOUNDARY_NO_DISPATCH')
+ assert(x.modelBoundaryStatus=='KEEP_CURRENT_REPLAN_CHANGED_PREFERRED_WEAPON')
+ assert(x.responseStringPreview==nil)
+ composite_contract(x)
+end)
+test('composite_forged_engine_proof_never_authorizes_queue',function()
+ local b,v,a,d,f,r,s,p=composite_fixture()
+ p.nativeAlternateAprThac0Verified=false
+ local x=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+ assert(x.status=='DEFER_COMPOSITE_V4_BOUNDARY_NO_DISPATCH')
+ assert(x.modelBoundaryStatus=='HOLD_BOUNDARY_ALTERNATIVE_EFFECTIVE_STATS_UNPROVEN')
+ composite_contract(x)
+ local y=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,
+  {schema=M.schema})
+ assert(y.status=='HOLD_COMPOSITE_EXISTING_V4_PLANNER_MISSING')
+ composite_contract(y)
+end)
+test('composite_source_does_not_write_or_bind_v5d_globals',function()
+ local bridge=assert(io.open(BPATH,'rb'))
+ local content=bridge:read('*a');bridge:close()
+ assert(content:find('previewExistingV5DSingleOwner',1,true))
+ assert(content:find('HOLD_FOREIGN_OR_DUPLICATE_BCS_GLOBAL',1,true))
+ local b,v,a,d,f,r,s,p=composite_fixture()
+ local globalGate,globalRun=rawget(_G,'BGXAI_V4ActionGate'),
+  rawget(_G,'BGXAI_V4ActionRun')
+ for i=1,3 do
+  local x=b.previewExistingV5DSingleOwner(v,a,d,f,r,s,p,nil,M)
+  composite_contract(x)
+ end
+ assert(rawget(_G,'BGXAI_V4ActionGate')==globalGate and
+        rawget(_G,'BGXAI_V4ActionRun')==globalRun)
+ assert(b.queueCalls==0 and b.ordersAttempted==0)
+end)
+
 print("BGXAI BACKPACK16 PRIORITY V4 "..n.." synthetic tests PASS")

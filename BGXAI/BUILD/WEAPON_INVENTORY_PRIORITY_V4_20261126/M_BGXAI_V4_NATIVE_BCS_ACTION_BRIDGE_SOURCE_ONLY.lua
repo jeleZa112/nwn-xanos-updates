@@ -219,6 +219,114 @@ function M.unbindBCSGlobals()
   bcsGlobalsBoundToThisModule=false})
 end
 
+
+-- COMPOSITE SINGLE-OWNER SOURCE REVIEW: V5D #171 remains the ONLY owner
+-- of BGXAI_V4ActionGate/Run. This is NOT a runtime hook or a global wrapper.
+-- It does not invoke V5D's idle gate/run, nativeTrigger/nativeAction,
+-- EEex action queue, or any game method. It only joins the EXISTING V4
+-- actor-target replan and queued-response PREVIEW after user tests proved
+-- that installing a second owner would collide with V5D.
+local function compositeReport(status,detail)
+ local out=report(status,{
+   compositeSourceOnly=true,compositeInstalled=false,
+   originalV5DGlobalOwnerPreserved=true,
+   existingV5DIdleUnmodified=true,
+   combatDispatchEnabled=false,
+   originalGameActionsQueued=0,
+   nativeManualEpsRoundOriginVerified=false,
+   nativeAlternateEffectsAndStatsVerified=false,
+   nativeFinalRecheckVerified=false,
+   globalBindingsWritten=0,
+   previewIsNotNativePermission=true,
+ })
+ if type(detail)=='table' then
+  for k,v in pairs(detail) do out[k]=v end
+ end
+ return out
+end
+
+-- The "phase" below is a source-test hint, NOT proof of CombatCounter,
+-- modal state, action origin, or a round boundary. No branch authorizes
+-- queueing. Future real wiring MUST remain in the SINGLE V5D gate/run owner,
+-- with native proofs before allowing even the combat branch.
+function M.previewExistingV5DSingleOwner(v5d,actor,original,fresh,r37,
+                                        scene,proof,previous,planner)
+ if type(v5d)~='table' or
+    v5d.schema~='BGXAI_V5D_ACTOR_FIRST_RANKED_MULTIACTOR_EMPTY_SLOT_V1' or
+    v5d.version~='V5D_NPC_ONLY_SAFE_IDLE_NO_COMBAT_SWITCH' or
+    v5d.scope~='ACTOR_FIRST_SAFE_IDLE_MELEE_AMMO_LAUNCHER_SHIELD_ONLY' or
+    v5d.active~=true or
+    v5d.manualOverridePreserved~='strict_idle_only' or
+    v5d.manualEpsAndCombatInstructionsNeverCleared~=true or
+    v5d.targetSpecificDPRRankingInstalled~=false then
+  return compositeReport('HOLD_COMPOSITE_V5D_OWNER_STATUS_UNVERIFIED')
+ end
+ if type(actor)~='table' or
+    not integer(actor.actorId,1,2147483647) or
+    not integer(actor.partySlot,0,5) then
+  return compositeReport('HOLD_COMPOSITE_ACTOR_ID_OR_PARTY_SLOT')
+ end
+ if actor.partySlot==0 then
+  return compositeReport('PRESERVE_PLAYER1_MANUAL_NO_DISPATCH',{
+   expectedActorId=actor.actorId,routeHint='MANUAL_PLAYER1',
+   modelOnly=true})
+ end
+ if actor.phase=='PEACEFUL_IDLE' then
+  return compositeReport('PRESERVE_V5D_IDLE_OWNER_NO_DISPATCH',{
+   expectedActorId=actor.actorId,routeHint='EXISTING_V5D_IDLE',
+   nativeIdleGateNotCalled=true,modelOnly=true})
+ end
+ if actor.phase~='COMBAT' then
+  return compositeReport('HOLD_COMPOSITE_PHASE_NOT_ATTESTED')
+ end
+ if type(r37)~='table' or r37.actor~=actor.actorId or
+    r37.partyIndex~=actor.partySlot or
+    type(scene)~='table' or scene.actorId~=actor.actorId or
+    not integer(scene.targetActorId,1,2147483647) or
+    scene.targetActorId==actor.actorId then
+  return compositeReport('HOLD_COMPOSITE_ACTOR_TARGET_CONTEXT_DRIFT')
+ end
+ if type(planner)~='table' or
+    planner.schema~='BGXAI_BACKPACK16_PRIORITY_ADVISORY_V4' or
+    type(planner.reviewReplannedPending)~='function' or
+    type(planner.composeUniversalQueuedActionCandidate)~='function' then
+  return compositeReport('HOLD_COMPOSITE_EXISTING_V4_PLANNER_MISSING')
+ end
+ -- Same existing universal V4 scorer / real replan contract; nothing
+ -- actor-specific, class-specific, or based on a name/portrait.
+ local ok,review=pcall(planner.reviewReplannedPending,
+                      original,fresh,r37,scene,proof,previous)
+ if not ok or type(review)~='table' or
+    review.sourceOnly~=true or review.readOnly~=true or
+    review.executable~=false or review.dispatchAuthorized~=false or
+    review.ordersSent~=0 then
+  return compositeReport('HOLD_COMPOSITE_V4_REPLAN_FAILED_CLOSED')
+ end
+ if review.status~='STAGED_STRICT_NATIVE_R39_RECHECK_REQUIRED_NO_DISPATCH' then
+  return compositeReport('DEFER_COMPOSITE_V4_BOUNDARY_NO_DISPATCH',{
+   modelBoundaryStatus=review.status,expectedActorId=actor.actorId,
+   expectedTargetActorId=scene.targetActorId,routeHint='COMBAT_REVIEW_ONLY'})
+ end
+ local ok2,preview=pcall(planner.composeUniversalQueuedActionCandidate,review)
+ if not ok2 or not previewValid(preview,actor.actorId) or
+    preview.expectedTargetActorId~=scene.targetActorId or
+    preview.nativeActorAndRoundOriginProven~=false or
+    preview.nativeApiAvailableInUserEETVerified~=false or
+    preview.actualGameActionsQueued~=0 or
+    preview.nativeParserExecuted~=false then
+  return compositeReport('HOLD_COMPOSITE_WHITELISTED_V4_PREVIEW_INVALID')
+ end
+ return compositeReport('COMBAT_UNIVERSAL_V4_PREVIEW_NO_DISPATCH',{
+   expectedActorId=actor.actorId,
+   expectedTargetActorId=scene.targetActorId,
+   routeHint='COMBAT_REVIEW_ONLY',
+   modelBoundaryStatus=review.status,
+   proposedEngineAction=preview.engineActionName,
+   responseStringPreview=preview.responseStringPreview,
+   actorTargetSourceOnlyRanked=true,
+   nativePermissionAbsent=true})
+end
+
 function M.status()
  return report('UNINSTALLED_NATIVE_ACTION_BRIDGE_SOURCE_ONLY',{
   pendingCount=0,ordersAttempted=M.ordersAttempted,

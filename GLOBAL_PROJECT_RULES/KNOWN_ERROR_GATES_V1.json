@@ -1825,10 +1825,10 @@
       "status": "OPEN",
       "discovered_at": "2026-11-30",
       "trigger": "Attempting to add the existing source-only universal V4 BCS action bridge alongside installed V5D #171.",
-      "observed_failure": "No live failure has occurred because the V4 bridge is not installed. V5D binds `BGXAI_V4ActionGate` and `BGXAI_V4ActionRun` for its DPLAYER LuaAction472 peaceful-idle path. The separate `M_BGXAI_V4_NATIVE_BCS_ACTION_BRIDGE_SOURCE_ONLY.lua` uses the same names and `bindBCSGlobals()` returns `HOLD_FOREIGN_OR_DUPLICATE_BCS_GLOBAL` if either exists. Its native proof ports `approveNativeRoundAndManualEPS`, `approveNativeAlternateEffectStats`, `finalRecheck`, and `queueNativeResponse` are not implemented by the existing planner.",
+      "observed_failure": "No live failure has occurred because the V4 bridge is not installed. V5D binds `BGXAI_V4ActionGate` and `BGXAI_V4ActionRun` for its DPLAYER LuaAction472 peaceful-idle path. The separate `M_BGXAI_V4_NATIVE_BCS_ACTION_BRIDGE_SOURCE_ONLY.lua` uses the same names and `bindBCSGlobals()` returns `HOLD_FOREIGN_OR_DUPLICATE_BCS_GLOBAL` if either exists. Its native proof ports `approveNativeRoundAndManualEPS`, `approveNativeAlternateEffectStats`, `finalRecheck`, and `queueNativeResponse` are not implemented by the existing planner. On 30.11 a pure source-only `M.previewExistingV5DSingleOwner` method was added to the pre-existing UNINSTALLED V4 bridge. It accepts the existing V5D status contract and feeds combat SOURCE review through the existing V4 `reviewReplannedPending` / `composeUniversalQueuedActionCandidate` functions; it does not bind globals or run a game action. Eight source regressions were added, pending CI confirmation. The installed V5D and its #171 global owner are unchanged.",
       "cause": "V5D #171 is the current installed owner of the existing LuaAction472 gate/run globals and intentionally restricts them to peaceful idle. The separate V4 bridge is a source-only future design with duplicate names and missing engine-grounded proof ports; installing it independently would HOLD or risk overwriting the idle owner.",
       "do_not_repeat": "Do not install the V4 bridge as a second Lua module, overwrite `BGXAI_V4ActionGate/Run`, weaken V5D's CombatCounter(0)/hostile/modal/EPS protections, add another listener/updater, or create module202 merely to bypass the conflict. Do not dispatch combat weapon changes while any native proof port is absent.",
-      "safe_action": "Keep V5D #171 and its DPLAYER LuaAction472 path unchanged. Design a single composite owner within the existing global owner: preserve V5D peaceful-idle staging, add a separate combat review branch that calls the existing universal V3/V4 actor-target planner but remains read-only/disabled until native manual/EPS/round and alternate-stat/target ports are independently proven. Reuse the existing updater only when a future guarded install is genuinely authorized.",
+      "safe_action": "Reuse this new SOURCE-only one-owner route preview in future design. Preserve installed V5D #171 and its peaceful-idle globals and never install the V4 bridge as a second owner. Next implement evidence-backed native manual/EPS/round/alternative-stat/final-recheck ports in the ONE existing action owner, after independent verification; until then no combat dispatch, installation, or user retest.",
       "closure_condition": "A source-tested single composite owner safely routes idle versus combat through the existing gate/run names without duplicate globals/listeners; V5D idle behavior regressions pass; combat remains no-dispatch until all native proof ports and final recheck are implemented and independently verified.",
       "evidence": [
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5D_SOURCE_ONLY.lua",
@@ -1836,9 +1836,20 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_V5D_NPC_ONLY_LUAACTION_SOURCE_ONLY.baf",
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_backpack16_priority_v4.lua",
         "/BGXAI/CURRENT/00_CURRENT_STATUS.md",
-        "/BGXAI/CURRENT/WEAPON_NEXT_IMPLEMENTATION_GATE_20261126_RU.md"
+        "/BGXAI/CURRENT/WEAPON_NEXT_IMPLEMENTATION_GATE_20261126_RU.md",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/.github/workflows/bgxai-backpack16-priority-v4-source-ci.yml"
       ],
-      "enforcement": "Existing V5D global owner, existing V4 bridge duplicate-global guard, V4 boundary tests for actions105/92/134 and V5D idle-only isolation tests. No game writes or action orders."
+      "enforcement": "Existing V5D global owner, existing V4 bridge duplicate-global guard, V4 boundary tests for actions105/92/134 and V5D idle-only isolation tests. No game writes or action orders.",
+      "sourcePreview": {
+        "function": "M.previewExistingV5DSingleOwner",
+        "newFilesCreated": 0,
+        "installedGameChanged": false,
+        "existingUpdaterChanged": false,
+        "v5dPinnedSourceChanged": false,
+        "nativePermissionImplemented": false,
+        "sourceTestsAdded": 8,
+        "ci": "PENDING"
+      }
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
