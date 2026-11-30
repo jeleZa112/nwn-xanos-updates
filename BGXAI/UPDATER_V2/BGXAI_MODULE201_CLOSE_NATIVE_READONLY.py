@@ -39,7 +39,11 @@ EXPECTED_CANDIDATES={
  'BDDEFAI.BCS':(2387211,'bf773a0480d874ee81d568bc00d9fc1eddda805836edfa059bff538af90c3e29',1167),
  'WTASIGHT.BCS':(2576,'bff4b6e5a449f30eb28b9e6b8e84a6afbaa9cd9606ad3065baccb4d897580e66',6)
 }
-class Hold(ValueError):pass
+class Hold(ValueError):
+ def __init__(self, reason, diagnostic=None):
+  super().__init__(reason)
+  self.diagnostic=diagnostic
+
 
 def digest(b):return hashlib.sha256(b).hexdigest()
 
@@ -93,14 +97,38 @@ def source_module():
  return mod
 
 def weidu_io(exe,game,folder,source,target,stage):
- proc=subprocess.run([str(exe),'--game',str(game),'--out',str(target),str(source)],
-                     cwd=folder,stdin=subprocess.DEVNULL,capture_output=True,
-                     text=True,errors='replace',timeout=300,check=False)
+ # The first revision passed non-8-character script names and relied on the
+ # WeiDU auto-selected locale, while discarding stdout on exit=0/no output.
+ # EE script resrefs use <=8 chars; exact safe temp stems and explicit ru_ru
+ # must be checked here as well as in the real candidate builder.
+ if (len(source.stem)>8 or len(target.stem)>8 or
+     source.parent!=folder or target.parent!=folder or
+     source.suffix.lower() not in ('.bcs','.baf') or
+     target.suffix.lower() not in ('.bcs','.baf') or
+     source.suffix.lower()==target.suffix.lower()):
+  raise Hold('HOLD_201_INVALID_TEMP_SCRIPT_NAMES')
+ cmd=[str(exe),'--noautoupdate','--no-exit-pause',
+      '--game',str(game),'--use-lang','ru_ru',
+      '--out',str(target),str(source)]
+ proc=subprocess.run(cmd,cwd=folder,stdin=subprocess.DEVNULL,
+                     capture_output=True,text=True,errors='replace',
+                     timeout=300,check=False)
  output=(proc.stdout or '')+'\n'+(proc.stderr or '')
- if proc.returncode!=0 or re.search(r'(?im)^\s*(ERROR:|FATAL ERROR:)',output):
-  raise Hold('HOLD_201_NATIVE_WEIDU_'+stage+'_FAIL')
- if target.is_symlink() or not target.is_file():
-  raise Hold('HOLD_201_NATIVE_'+stage+'_OUTPUT_ABSENT')
+ bad_return=proc.returncode!=0
+ bad_log=bool(re.search(r'(?im)^\s*(ERROR:|FATAL ERROR:)',output))
+ missing=target.is_symlink() or not target.is_file()
+ if bad_return or bad_log or missing:
+  # Distinguish invocation/locale errors from an output-path mismatch.
+  # Do not silently accept an auto-generated alternate filename or copy it.
+  files=sorted(x.name for x in folder.iterdir()
+               if x.is_file() and x.suffix.lower() in ('.bcs','.baf'))
+  diagnosis={'phase':stage,'exitCode':proc.returncode,
+             'inputName':source.name,'expectedOutputName':target.name,
+             'tempScriptFiles':files[:12],
+             'weiduOutputTail':output[-1100:]}
+  reason=('HOLD_201_NATIVE_WEIDU_'+stage+'_FAIL' if bad_return or bad_log
+          else 'HOLD_201_NATIVE_'+stage+'_OUTPUT_ABSENT')
+  raise Hold(reason,diagnosis)
 
 def native_preview(game,preview,blobs,exe,snapshot):
  # Temp data are outside game tree, all bytes erased on exit.
@@ -116,14 +144,18 @@ def native_preview(game,preview,blobs,exe,snapshot):
    size,sha,nblocks=EXPECTED_CANDIDATES[name]
    if len(candidate)!=size or digest(candidate)!=sha:
     raise Hold('HOLD_201_CANDIDATE_PIN_DRIFT_'+Path(name).stem)
-   raw_native=temp/('candidate_'+name)
+   # One isolated 8-character resource stem per WeiDU roundtrip. The original
+   # failed with candidate_BDDEFAI.BCS / BDDEFAI.BCS.candidate.baf.
+   work=temp/Path(name).stem
+   work.mkdir()
+   raw_native=work/'VERIFY.BCS'
    raw_native.write_bytes(candidate)
-   baf=temp/(name+'.candidate.baf')
-   compiled=temp/(name+'.recompiled.bcs')
-   weidu_io(compiler,game,temp,raw_native,baf,'DECOMPILE')
+   baf=work/'VERIFY.BAF'
+   compiled=work/'RESULT.BCS'
+   weidu_io(compiler,game,work,raw_native,baf,'DECOMPILE')
    if not b'IF\r' in raw(baf) and not b'IF\n' in raw(baf):
     raise Hold('HOLD_201_DECOMPILED_BAF_MISSING_IF')
-   weidu_io(compiler,game,temp,baf,compiled,'RECOMPILE')
+   weidu_io(compiler,game,work,baf,compiled,'RECOMPILE')
    compiled_bytes=raw(compiled)
    if compiled_bytes!=candidate:
     raise Hold('HOLD_201_NATIVE_RECOMPILE_NOT_BYTE_IDENTICAL_'+Path(name).stem)
@@ -173,6 +205,8 @@ def main():
   outcome={'schema':SCHEMA,'status':'BGXAI_201_READONLY_HOLD',
            'reason':why,'gameModifiedUnknown':True,'nativeWeiDUValidated':False,
            'installed':False,'ordersSent':0,'noAutoRetry':True,'noAutoRollback':True}
+  if isinstance(exc,Hold) and isinstance(exc.diagnostic,dict):
+   outcome['nativeDiagnostics']=exc.diagnostic
   code=3
  print(json.dumps(outcome,ensure_ascii=False,indent=2))
  return code
