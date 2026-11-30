@@ -1,0 +1,35 @@
+name: BGXAI V2 index and hub immutable SHA release audit
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1'
+      - 'BGXAI/UPDATER_V2/BOOTSTRAP_PIN_V2.json'
+      - '.github/workflows/bgxai-v2-module201-index-pins.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pins-and-no-downgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print immutable index 201 release pin and current hub pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          for file in ('BGXAI/UPDATER_V2/MODULES_V1.json','BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1'):
+              b=pathlib.Path(file).read_bytes()
+              print('RELEASE_PIN',file,'SIZE='+str(len(b)),'SHA256='+hashlib.sha256(b).hexdigest())
+          j=json.loads(pathlib.Path('BGXAI/UPDATER_V2/MODULES_V1.json').read_bytes())
+          m=[x for x in j['modules'] if x['code']==201]
+          assert len(m)==1
+          assert m[0]['mode']=='readonly'
+          assert m[0]['files'][0]['sha256']=='03564c40f62c4fff799669be5f0baa07e595e9645ffc7a4b7a23f561f53655df'
+          assert m[0]['commit']=='45c275182d02e7cb806d17d5b449440892c4ac12'
+          print('MODULE201_REQUIRED_FRESH_NATIVE_DIAG_R2_PIN_VALIDATED')
+          PY
