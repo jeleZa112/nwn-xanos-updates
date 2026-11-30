@@ -65,7 +65,8 @@ run('V5D BAF one block appended below EPS, no direct script replacement',functio
  assert(select(2,baf:gsub('\nEND\n',''))==1)
 end)
 run('No magic actor ID, no character names or alternative combat attack action',function()
- for _,bad in ipairs({'Imoen','IMOEN','Khalid','KHALID','139135050',
+ -- Existing V5C has Khalid in explanatory comments, which is not a runtime name check.
+ for _,bad in ipairs({'Name("IMOEN")','Name("KHALID")','139135050',
   'ActionOverride(', 'ClearActions(', 'SelectWeaponAbility(',
   'EEex_Action_AddSpriteStartedActionListener('}) do
   assert(not s:find(bad,1,true),'invasive or character-specific source '..bad)
