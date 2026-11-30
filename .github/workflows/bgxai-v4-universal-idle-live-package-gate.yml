@@ -174,7 +174,7 @@ jobs:
                        b"Download-Bounded ([string]$source.Url) 131072" in hub)
           if not bound_fetch or b"$bytes.Length -le 131072" not in hub:
            raise SystemExit("HOLD onefile original hub manifest capacity outdated")
-          if (b"$IndexFallbackSha='a47485a3e760f47e28a7e71e075cbc57c99f6707309084b8adf7887616b4e9e5'" not in hub or
+          if (b"$IndexFallbackSha='3eac1e898a0cd03063a2c6315feb19df62291ad90741edd04f8c3526331d7ec5'" not in hub or
               b"$IndexFallbackSize=39734" not in hub or
               b"HOLD_UPDATER_V2_PINNED_FALLBACK_MANIFEST_HASH_MISMATCH" not in hub):
            raise SystemExit("HOLD immutable rescue manifest not pinned or verified")
@@ -400,14 +400,14 @@ jobs:
           # The revised SHA-pinned fallback index MUST remain the exact
           # 39,734-byte immutable 201-module manifest; online branch may now have 197+.
           # Test the immutable one, while Python checks the current or newer compatible index.
-          git fetch --depth=1 origin 2d83012a1ee37b2bf97d7ef6b3a9e61450a61bbd
+          git fetch --depth=1 origin d3314f458758e9d98f34a3f0ed3da187113fc50c
           if($LASTEXITCODE -ne 0){throw 'FROZEN201_GIT_FETCH_FAILED'}
           $old='BGXAI/UPDATER_V2/MODULES_FROZEN201_CI.tmp.json'
-          cmd.exe /d /c "git show 2d83012a1ee37b2bf97d7ef6b3a9e61450a61bbd:BGXAI/UPDATER_V2/MODULES_V1.json > $old"
+          cmd.exe /d /c "git show d3314f458758e9d98f34a3f0ed3da187113fc50c:BGXAI/UPDATER_V2/MODULES_V1.json > $old"
           if($LASTEXITCODE -ne 0){throw 'FROZEN201_RAW_CAT_FAILED'}
           $data=[IO.File]::ReadAllBytes((Resolve-Path $old).Path)
           $actualHash=(Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash.ToLowerInvariant()
-          if($data.Length -ne 39734 -or $actualHash -cne 'a47485a3e760f47e28a7e71e075cbc57c99f6707309084b8adf7887616b4e9e5'){
+          if($data.Length -ne 39734 -or $actualHash -cne '3eac1e898a0cd03063a2c6315feb19df62291ad90741edd04f8c3526331d7ec5'){
             throw 'FROZEN201_IMMUTABLE_FALLBACK_SHA_DRIFT'
           }
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1' -SelfTest -IndexFixturePath $old
