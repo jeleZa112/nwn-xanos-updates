@@ -80,7 +80,7 @@
     "Automated test cannot hear correct stress, evaluate acting, verify local user installation or rewrite live update scripts.",
     "The guard is source-only; execution by a future updater must be wired and tested separately. No game/deployed scripts are modified by this release."
   ],
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "scope": "all_user_projects_with_or_without_updaters",
   "procedure": {
     "single_source_of_truth": "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json",
@@ -1514,6 +1514,49 @@
       "safe_action": "DO NOT reinstall/rollback module198 or repeat status/preflight; installation is confirmed WeiDU169. One combined native gameplay observation via InfinityLoader in peaceful idle (AI enabled, inventory closed, unpaused): Imoen usable short sword/shortbow+matching arrow quiver as actually present; Khalid with verified compatible arrows and bow; shield only if every weapon quickslot contains compatible onehand melee (NOT bow/staff). Record per-actor HOLD/ACTOR_SEEN/IDLE_PREPARE and PHYSICAL_EQUIP_VERIFIED if available in one log. Do not expect bow switch on enemy sight: V5B only idle preparation, target-dependent combat switching unimplemented until live APR/manual EPS safe-boundary proof.",
       "closure_condition": "Actual game native physical staged quiver+launcher and offhand shield safely for appropriate generic actors, Imoen success or actor-specific HOLD explained, no deletion or extra attacks; only then target-aware combat switch with independently validated safe engine boundary.",
       "game_modified": true
+    },
+    {
+      "error_id": "BGXAI_V2_MODULE201_STALE_MANIFEST_ACCEPTANCE_20261130",
+      "project": "BGXAI",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_SOURCE_ONLY",
+      "discovered_at": "2026-11-30",
+      "trigger": "The original onefile V2 hub dispatches module201 from a branch/CDN/offline manifest that is structurally valid but pins an older immutable module201 revision.",
+      "observed_failure": "The user received the same old module201 HOLD output after a newer diagnostic source had been published; the output lacked the nativeDiagnostics field that the newer pinned source necessarily emits. Source review found that the permanent hub validated manifest structure and module number but did not require the exact current module201 commit, size and SHA. The exact stale host supplying the manifest was not established.",
+      "cause": "The module index freshness gate did not pin the required module201 revision, and the immutable fallback index was older. A valid SHA-pinned old asset could therefore be selected by a stale but structurally valid index.",
+      "do_not_repeat": "Do not run module201 unless the original CMD displays the exact current R3 banner. Do not purge caches, create another CMD/updater, run an older module201 pin, repeat the old native test, or infer which network mirror supplied the stale index. On a missing banner, exit without selecting 201; on HOLD, do not retry or rollback.",
+      "safe_action": "Keep the same original BGXAI_UPDATE.cmd. The permanent V2 hub now requires the exact module201 source revision and SHA, rejects stale module201 pins and offline downgrades, and carries a pinned fallback manifest through 201 R3. Before the single next read-only run, verify `201 NATIVE_OUTDIR_R3 SHA=52fcb4345e9b`; otherwise exit and provide the leading console lines.",
+      "closure_condition": "The user's original CMD displays the exact R3 banner and the single module201 run executes the exact R3 SHA. This closes stale dispatch only; native compilation and gameplay remain separate gates.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/55fa7472ab130285942937422e7d0bed5489048f",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46362039463",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/079ab8fbee0eb01553dc3ebb4e21dc2e1272d843",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46363736283",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
+      "enforcement": "Existing V2 hub exact module201 revision/size/SHA assertion, immutable pinned fallback, anti-downgrade cache check, Windows PowerShell 5.1 manifest CI; user-local R3 banner is still required."
+    },
+    {
+      "error_id": "BGXAI_MODULE201_WEIDU_OUTDIR_FILE_ARGUMENT_20261130",
+      "project": "BGXAI",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_SOURCE_ONLY",
+      "discovered_at": "2026-11-30",
+      "trigger": "Running module201 R2 read-only native WeiDU roundtrip with --out pointed at the expected output filename rather than an output directory.",
+      "observed_failure": "The user's exact R2 console showed DECOMPILE succeeded, then RECOMPILE returned exitCode 0 but the expected RESULT.BCS was absent; the temporary directory contained VERIFY.BAF and no RESULT.BCS. Module201 returned HOLD_201_NATIVE_RECOMPILE_OUTPUT_ABSENT. No install or game orders were performed.",
+      "cause": "The module201 adapter passed a target-file path to WeiDU --out, whose documented semantics require an output directory. The source regression had mocked the wrong file-output behavior, so it did not catch this adapter contract error.",
+      "do_not_repeat": "Do not run the R2 module201 SHA, treat exitCode 0 as proof that the expected BCS exists, install the source-only candidate, run module200 again, create module202 or another updater, or retry a HOLD. Do not infer that the candidate BCS syntax or V5D installation is faulty from this adapter error.",
+      "safe_action": "Reuse the same read-only menu201, now pinned to R3 SHA 52fcb4345e9b563e59387d9d609a4854feb4fd4b0c230dcff4a2112439224299. R3 uses separate empty TEMP input/output directories, matching <=8-character source/target stems, verifies each expected file, checks the decompiled BAF and requires byte-identical native BCS roundtrip. Run it once only after the original CMD shows `201 NATIVE_OUTDIR_R3 SHA=52fcb4345e9b`; if absent, exit; if HOLD, preserve diagnostics and do not retry or rollback.",
+      "closure_condition": "One user-native module201 R3 run returns BGXAI_201_NATIVE_READONLY_PASS for all three exact BCS candidates and confirms the watched installed game resources remained unchanged. This is native source validation only, not combat deployment or gameplay success.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/b6214bc7d2bfd586716bbf347633782dc177fa55",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46363619512",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/b6bc918e042e51d57cb374191314427f2ec3846d",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46363736283",
+        "https://weidu.org/WeiDU/README-WeiDU.html",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
+      "enforcement": "Existing onefile module201 is readonly; exact SHA-pinned R3 source; distinct TEMP input/output directories; expected-output existence and byte-identical roundtrip assertions; 28 local tests and Windows PowerShell 5.1 CI. No game install or orders."
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
