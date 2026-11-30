@@ -1,5 +1,23 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 30.11.2026 — CROSS-CHAT RECOVERY / V2 SOURCE GATES RESTORED
+
+**Prior-work recovery performed before any new combat implementation:** reviewed this current point, the resume handoff, GLOBAL_CROSS_CHAT_RESUME and PRIOR_WORK_GATE, the R29/V6 lineage, prior V2 live failures, corrected backpack V3, the existing V3/V4 actor-target planner, V4 pending-action boundary, R37/R39 bridge, V5A–V5D and the exact 201 R3 source/manifest/hub. The 1.9.3 gameplay observations and the 201 R2 console are reconciled below; older stages are not being restarted.
+
+**Existing source/CI hygiene repaired (no gameplay changes):**
+- GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json: records 29–39 were normalized to the controlled error enums and required schema; original detailed type/status/evidence retained in auxiliary fields. The prior enum-drift gate is closed only after the canonical resume workflow passed known_error_guard.py --self-test on commit 666ef7d ([run 46441574645](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46441574645)).
+- BGXAI_HUB_V2_STAGED.ps1 is now byte-identical to the active immutable-pinned 18,472-byte BGXAI_HUB_V2.ps1; the existing README size is corrected.
+- The old R42 Windows PowerShell 5.1 regression was stale in two places: staged hub copy and a hard-coded 8-module manifest count. Its existing workflow now checks the current 22 modules 180–201, including guarded module200 V5D and exact readonly module201 R3. Ubuntu and Windows R42 jobs, source tests and resume-consistency all PASS on [commit 029844c](https://github.com/jeleZa112/nwn-xanos-updates/commit/029844c04a4e20090a3c0060769b76768f9fa59b): [R42 workflow 46442653547](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46442653547), [source tests 46442653449](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46442653449), [resume/error gate 46442653321](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46442653321).
+
+**Current game/deployment facts (do not conflate proof tiers):**
+- V5D / module200 is verified as WeiDU #171 by the later read-only module201 R2 precheck: WeiDU.log, BGXV5D/PROOF.json, installed Lua SHA and watched BCS hashes matched. Module201 R2 itself then HOLDed in its TEMP recompile adapter; it did not install or modify game resources.
+- User's latest gameplay observation remains: Khalid stages sword then bow, but after enemy closes he fires about two more arrows before switching to sword. This is a LIVE close-range latency failure, not solved by V5D or module201. Imoen was actively searching for traps; her no-equip during that task is an expected modal hold, not proof of a broken actor route. Player1 manual-only policy is source-guarded in V5D; post-V5D live exemption has not yet been independently observed.
+- The coordinated DPLAYER/BDDEFAI/WTASIGHT candidate is SOURCE ONLY. Module201 R3 is a read-only native WeiDU roundtrip validator for those exact three candidate BCS files, not a combat installer.
+
+**Next step remains exactly one user-side read-only action:** close BGEE/InfinityLoader, run the original BGXAI_UPDATE.cmd, verify the banner 201 NATIVE_OUTDIR_R3 SHA=52fcb4345e9b, and select 201 once only if the banner is exact. If missing, exit without choosing 201; if HOLD, no retry or rollback. On native PASS, resume with action-origin / queued-round safe-boundary proof and integration of the existing actor-first V3/V4 decision path; do not build a gameplay installer until alternative effective stats, target, manual/EPS ownership and safe action boundary are natively proven.
+
+**No changes to the user's CMD, EET, WeiDU.log, BCS, saves, EPS or active combat orders. No new updater, module202 or second listener.**
+
 ## 30.11.2026 — USER 201 R2 NATIVE RECOMPILE HOLD: --OUT FILE VS DIRECTORY; SAME 201 R3 PUBLISHED AND CI PASS
 
 **LATEST AUTHORITATIVE USER CONSOLE** selected `201` after new anti-stale hub: banner `BGXAI 201 VERIFIED NATIVE_DIAGNOSTICS_R2; source SHA256 03564c40f62c...` confirmed exact R2 code and correct SHA. New `BGXAI_201_READONLY_HOLD` with `reason: HOLD_201_NATIVE_RECOMPILE_OUTPUT_ABSENT`, `nativeDiagnostics.phase: RECOMPILE`, `exitCode:0`, `inputName:"VERIFY.BAF"`, `expectedOutputName:"RESULT.BCS"`, `tempScriptFiles:["VERIFY.BCS","VERIFY.baf"]`, and output tail WeiDU version **25100**, game chitin 356 BIFF / 90625 resources, ru_RU TLK 360847 strings. **DECOMPILE stage succeeded** (verified decompiled BAF exists); reverse COMPILE expected RESULT.BCS was not found. No install, ordersSent=0, nativeWeiDUValidated=false. `gameModifiedUnknown:true` is conservative UNKNOWN, not proven game modification. Do NOT blame native script syntax or V5D/game at this point.
