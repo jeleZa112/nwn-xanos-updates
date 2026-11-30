@@ -80,7 +80,7 @@
     "Automated test cannot hear correct stress, evaluate acting, verify local user installation or rewrite live update scripts.",
     "The guard is source-only; execution by a future updater must be wired and tested separately. No game/deployed scripts are modified by this release."
   ],
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "scope": "all_user_projects_with_or_without_updaters",
   "procedure": {
     "single_source_of_truth": "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json",
@@ -1566,18 +1566,23 @@
       "type": "KNOWN_RISK",
       "status": "OPEN",
       "evidence": [
-        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md",
+        "https://forums.beamdog.com/uploads/FileUpload/05/81c68bc0f572253a76ca721cb81f6a.pdf",
+        "https://iesdp.bgforge.net/scripting/actions/bgeeactions",
+        "https://gibberlings3.github.io/iesdp/scripting/triggers/bgeetriggers.htm",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5D_SOURCE_ONLY.lua",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5d_npc_only.lua"
       ],
       "root_cause": "Bow and shield are NOT IMPLEMENTED by V5A safe idle melee-only native selector; bow was specifically excluded and ammunition not in Khalid's quiver in actual fight. Combat selection is disabled without proven manual/EPS-origin and safe action boundary. Imoen precise cause UNKNOWN without actor-attributed current script/eligible-item trace; do not claim universally broken or solely no arrow. Existing code logs global-deduped holds and DPLAYER gating not guaranteed executed by each companion.",
       "code_delta": "No gameplay code changed. Prior V3 scorer and V4 battle planner already calculate actor-first enemy-second advice, but explicitly SOURCE ONLY and dispatchAuthorized=false, no repeat implementation. Plan a single safe integrated release: per-actor failure telemetry with script provenance; prepare compatible bow+ammo/shield outside battle if verified safe; separately verify engine action boundary/target and alternate APR before first in-combat select.",
       "test_proof": "Latest live game V5A confirmed real native XEquipItem385 on two different actors and sword hit. No R27/proven callback from Imoen in new file, no alternate APR verified. Installed WeiDU#168 preserved.",
-      "safe_action": "Keep Imoen's trap-search task intact. Do not treat the earlier no-equip observation as proof of failure. If a later test is genuinely needed, attribute each actor and task state in one combined capture after trap searching has naturally ended; no separate repeat test now. Current project gate remains module201 R3, followed by source-level action-boundary work.",
-      "closure_condition": "A later actor-attributed observation outside active trap searching either proves safe equipment preparation or records the exact eligibility/task HOLD. No interruption of trap-search is permitted.",
+      "safe_action": "Preserve the existing V5D context and ModalState(NONE) guards. Do not issue XEquipItem while DETECTTRAPS is active: BGEE manual states any non-movement action ends Find Traps, and IESDP identifies XEquipItem as action385. Do not auto-restart Find Traps, which could override a user's decision and create a detection gap. If the user deliberately wants one-time gear staging, do it only in a quiet interval after manually turning Find Traps off and the actor's movement/action has ended; allow the existing V5D idle path to run, then manually reactivate Find Traps. If no equip occurs in true idle with mode off, keep cause UNKNOWN and use only an already-existing actor-attributed runtime log; no Khalid repeat, module200 reinstall, or module202.",
+      "closure_condition": "A single actor-attributed observation outside active trap search proves the first V5D gate and either a physical eligible item move or an exact HOLD/candidate reason. The subsequent user reactivates Find Traps manually; never interrupt or auto-restart the task. Do not close from source mocks alone.",
       "game_modified": false,
       "original_type": "LIVE_FUNCTIONAL_GAPS_NOT_INSTALL_FAILURE",
       "original_status": "KHALID_JAGAN_MELEE_LIVE_SUCCESS_IMOEN_FAIL_USER_OBSERVED_BOW_INACTIVE_BY_DESIGN",
       "trigger": "Imoen did not change equipment during the V5A test while her current task was trap searching; Khalid's compatible quiver slots were empty during the observed combat.",
-      "observed_failure": "The earlier V5A log showed no Imoen R27/V5A actor callback in that session and no Imoen equip, while Khalid's quiver slots 11–14 were empty. In the later 1.9.3 user test, the user explicitly clarified that Imoen was indeed searching for traps. Therefore the no-equip observation does not prove an item-eligibility defect and must not be fixed by interrupting her active task. Source review confirms V5D does not explicitly test trap-search state; the exact reason for Imoen's no-equip remains unproven.",
+      "observed_failure": "Imoen did not change equipment during the V5A/V5D-era observation while the user said she was searching for traps. The current-session log is unavailable, so her exact first failing gate is unverified. V5D source has two pre-inventory gates: context(actor,'TRIGGER') requires current action=0, queue=0, noInterrupt=0 and inActionExecution=0; only then isolated() checks ModalState(NONE), combat, hostile visibility and spell timer. Therefore movement action 23, queue/action state, modal trap search, BCS reachability or no legal item remain possible explanations. Older R27/V4R data for actor139135050, partyIndex4 showed action23, selectedWeapon10, empty quickweapon slots35-38, AROW01 x20 in quiver, six unnamed backpack items, STR9 and short-sword/short-bow pips1; this is historical and cannot prove current V5D item eligibility. Prior assistant statement that the exact modal gate was established is withdrawn.",
       "cause": "Imoen's exact equipment gate remains UNKNOWN. The user confirms trap-search was active, but V5D's source has no explicit trap-search predicate; it gates on current action/queue, CombatCounter, ModalState, visible hostile target, MO_SpellCast, panic and helplessness. The observation may therefore be a competing task or another actor gate, not a proven item-eligibility failure.",
       "do_not_repeat": "Do not reinstall V5A/V5B, repeat the old Khalid/Jagan staff test, request BGXAI_V4R(6).log or older reports again, force Imoen to abandon trap searching, or alter an in-progress combat/action queue.",
       "enforcement": "Actor-scoped task preservation and no mid-round queue mutation; no actor-specific workaround or forced gear change while trap-search is active.",
