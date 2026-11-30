@@ -1,0 +1,47 @@
+// BGXAI close-range new-AttackOneRound suppression source-only proposal.
+// PROVEN INPUT: User 30 Nov DPLAYER.BCS SHA256
+// 8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3
+// Existing native DPLAYER has V6 guard in both blocks, but ONLY when
+// BGX38_GUARD == 1: !Global("BGX38_GUARD","LOCALS",1) inside OR(5).
+// SINGLE LOGICAL DELTA from historical BGXRANGED_V6_DPLAYER_CLOSE_GUARD_SOURCE_ONLY.baf:
+// Replace TWO occurrences of F-dependent veto with
+// InPartySlot(Myself,0) so Player1 is excluded, NPC pure fighters
+// are protected at <=6 regardless F-guard state; otherwise identical.
+//
+// SOURCE ONLY. NOT INSTALLED. NO automatic or manual gameplay mutation.
+// Does NOT cancel AttackOneRound already started; no promise of zero
+// projectiles fired from existing round or by unrelated EPS/class scripts.
+// Does NOT equip or switch weapons. Does NOT force melee attack.
+// Do NOT modify DPLAYER2/3, WTASIGHT, BDDEFAI, EPS, or saves.
+// Native compile, exact noncombat block preservation, and action-origin
+// evidence required BEFORE any guarded live installer is authorized.
+IF
+  InWeaponRange(NearestEnemyOf(Myself))
+  ActionListEmpty()
+  !InParty(NearestEnemyOf(Myself))
+  !Allegiance(NearestEnemyOf(Myself),GOODCUTOFF)
+  OR(5)
+    !InParty(Myself)
+    !Class(Myself,FIGHTER)
+    InPartySlot(Myself,0)
+    !IsWeaponRanged(Myself)
+    !Range(NearestEnemyOf(Myself),6)
+THEN
+  RESPONSE #100
+    AttackOneRound(NearestEnemyOf(Myself))
+END
+
+IF
+  AttackedBy([ANYONE],DEFAULT)
+  !InParty(LastAttackerOf(Myself))
+  !Allegiance(LastAttackerOf(Myself),GOODCUTOFF)
+  OR(5)
+    !InParty(Myself)
+    !Class(Myself,FIGHTER)
+    InPartySlot(Myself,0)
+    !IsWeaponRanged(Myself)
+    !Range(LastAttackerOf(Myself),6)
+THEN
+  RESPONSE #100
+    AttackOneRound(LastAttackerOf(Myself))
+END
