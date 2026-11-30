@@ -1,5 +1,28 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 30.11.2026 — COORDINATED 3-BCS NATIVE READONLY PREVIEW TESTED 13/13, NO USER GAME MUTATION
+
+**User asked '+' to continue; action now finished in CURRENT chat**. Inputs were exact directly mounted user-uploaded bytes (not guessed/historical GitHub files):
+- `DPLAYER.BCS` 2023 B, SHA256 `8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3` (3 blocks)
+- `BDDEFAI.BCS` 2385890 B, SHA256 `2e2d9b44f8ef023a6fa8c5989c78b3682b35b6c9eccd9df0da5d9f022a41527b` (1167 blocks)
+- `WTASIGHT.BCS` 1878 B, SHA256 `ec50ad2e91a33aad4e4b6b1bc33ac87f0f02f4af49f9649b5cad6c36faeaa403` (6 blocks)
+
+**Reproducible source-only combined native preview BUILT locally in this chat, not installed.** Files were created as conversation artifacts under `/mnt/data/` (not present yet in repo branch; no false claim GitHub source deployment):
+- `BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py` 9113 B SHA256 `0e89877868995ad9d5ff3bdcaff1d21a26a54f079e2f0b4b12f235388e60c294`
+- `test_bgxai_close_range_coherent_ro.py` 7350 B SHA256 `b1004750bea59edbd4adfaea2e88a4a2994b12cc11e5e79c6624717066198020`
+- `BGXAI_CLOSE_RANGE_COORDINATED_README_RU.md` 4907 B SHA256 `929908db7f78898c0774f64a552f5fa8e1d801f671b20b92338ec185af9f02c7`
+- `BGXAI_CLOSE_RANGE_COORDINATED_RO_RESULT_20261130.json` 2106 B SHA256 `4acc2b9a96947b821d7fd0cb095a4e1a7b0278631623acf33c53ab8d69cb87dc`
+- **Combined archive `BGXAI_CLOSE_RANGE_COHERENT_SOURCE_ONLY_20261130.zip` 10225 B SHA256 `ee35a8db1ad6bf4288b022235851ba19f753880f166e90972558b60831cbcee3`** generated in this chat and linked to user. It contains only the above 4 project source/test/README/report files; no user's copyrighted game BCS, saves, games, executable, or updater. To carry source into future chat, user may reattach the archive or continue this conversation. Do not fabricate a GitHub source URL until this source is actually committed.
+
+**Reproducible local Python test:** `python -m unittest discover -s /mnt/data -p test_bgxai_close_range_coherent_ro.py -v` returned **Ran 13 tests, OK** on actual user-uploaded 3 BCS; 13/13 PASS. Source checks exact SHA/size/native text roundtrip, baseline drift HOLDS, original action opcode/response identity preserved, byte identical unaffected native blocks, Player1 original F/attack semantics, no added attacks, no executable new commands, no new update script, no ClearActions, no Stop, no native compiler invoked.
+
+**Native PREVIEW ONLY** from exact live user 3-BCS snapshot:
+- `DPLAYER.BCS` old3→candidate5 blocks, first two 105 split into hero unchanged under old F and companion near-ranged attacks independent of F, original block3 472 V4/V5D gear bridge byte-identical. Candidate **3542 B**, SHA256 preview `5be2d3d96febad8f3073dcdac371d3c511a9d9607ca7b820638b4c7f3bcfd6a0`. Reuse original V6 logic, don't install V6/V7.
+- `BDDEFAI.BCS` remains1167 blocks; modified native block IDs **5,7,1082,1095,1164,1166** only. Block5 generic melee (149) 4→6 and independent of F (still partymember, !slot0, pure fighter, idle, heal guard, currently ranged); block7 105 new ranged attack minimum safety spacing >4→>6; other four 105 branches add veto for new close bow attack on nonhero party pure fighter. **R29 exact-item block4 92 and all other 1161 blocks including last1170? actual last1167 472 are BYTE IDENTICAL.** Candidate 2387211 B SHA256 preview `bf773a0480d874ee81d568bc00d9fc1eddda805836edfa059bff538af90c3e29`. **Complex 1053–1058 134 with multi-action party overrides remain unchanged pending proof**; do not falsely call these six user-specific bow commands.
+- `WTASIGHT.BCS` unchanged 6 blocks, only action134 block4 and action3 block5 get companion pure-fighter currently-ranged close enemy veto, preserving nonparty/Player1/nonfighter/melee and existing action opcode. Candidate 2576 B SHA256 preview `bff4b6e5a449f30eb28b9e6b8e84a6afbaa9cd9606ad3065baccb4d897580e66`.
+- **ZERO game writes, orders sent 0, native WeiDU compile NOT performed**. Preview script never writes modified BCS to disk or bundles installable BCS. This is NOT the promised finished universal actor+enemy evaluation: existing weapon V3 passive ranker + NONINTERRUPT_PLAN_V1 must be integrated separately via audited EEex adapter. Inflight/one-round shots may still finish even with no new 105; `AttackReevaluate` may continue occupied; no guaranteed 0 extra arrows. Imoen searching traps remains expected idle hold. Player1 handoff NEVER forced; script third 472 stays.
+- **Safe next real work**: verify candidate via user's exact WeiDU native compiler with read-only compiler roundtrip and exact diff, verify actual action origin/current queue+APR before any installed cross-script patch, and reuse single original `BGXAI_UPDATE.cmd`. Do NOT create new updater, typed install/rollback yet; do not claim DEPLOY/LIVE pass. No additional same old Khalid sword/bow test required.
+
 ## 30.11.2026 — NATIVE USER BDDEFAI + WTASIGHT COMPLETE ACTION AUDIT; HARD-CODED R29 ROUTE AND 4-vs-6 RANGE CONFLICT
 
 **AUTHORITATIVE NEW USER FILES EXAMINED** in conversation with local bytes (no GitHub BCS uploads or changes in user's EET):
