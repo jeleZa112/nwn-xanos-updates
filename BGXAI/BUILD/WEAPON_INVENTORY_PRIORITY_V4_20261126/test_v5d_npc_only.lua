@@ -78,4 +78,61 @@ run('V5D guard must run in BOTH native trigger and LuaAction context via prove',
  assert(s:find("local candidate=prove(actor,'ACTION')",1,true))
  assert(s:find("local candidate=prove(actor,'TRIGGER')",1,true))
 end)
+
+-- Exercise the EXISTING production context() before isolated(): Imoen can
+-- be held by movement/action/queue before ModalState(NONE) is ever evaluated.
+local cStart=assert(s:find('local function context(actor,phase)',1,true))
+local cEnd=assert(s:find('local function native(condition,actor)',cStart,true))
+local cLiteral=s:sub(cStart,cEnd-1)
+local cFactory=assert((loadstring or load)(
+ 'return function(fld,int)\n'..cLiteral..'\nreturn context\nend'))()
+local function field(o,k)if o==nil then return nil end;return o[k]end
+local function isInt(x,a,b)
+ return type(x)=='number' and x==x and x%1==0 and x>=a and x<=b
+end
+local function contextActor(action,q,noInterrupt,executing)
+ return {m_id=12345,m_curAction={m_actionID=action},
+  m_queuedActions={m_nCount=q},m_bNoInterrupt=noInterrupt,
+  m_bInActionExecution=executing}
+end
+local ctx=cFactory(field,isInt)
+run('context trigger permits only truly idle actor',function()
+ local a=contextActor(0,0,0,0)
+ assert(ctx(a,'TRIGGER')==12345)
+end)
+run('context trigger rejects movement action23 before modal gate',function()
+ local a=contextActor(23,0,0,1)
+ assert(ctx(a,'TRIGGER')==nil)
+end)
+run('context trigger rejects active attack and weapon-selection actions',function()
+ for _,action in ipairs({105,92,134}) do
+  local a=contextActor(action,0,0,1)
+  assert(ctx(a,'TRIGGER')==nil,'action '..action..' must defer')
+ end
+end)
+run('context trigger rejects queued action noInterrupt and execution',function()
+ assert(ctx(contextActor(0,1,0,0),'TRIGGER')==nil)
+ assert(ctx(contextActor(0,0,1,0),'TRIGGER')==nil)
+ assert(ctx(contextActor(0,0,0,1),'TRIGGER')==nil)
+end)
+run('context action phase accepts only existing native LuaAction472',function()
+ assert(ctx(contextActor(472,0,0,1),'ACTION')==12345)
+ assert(ctx(contextActor(385,0,0,1),'ACTION')==nil)
+ assert(ctx(contextActor(0,0,0,0),'ACTION')==nil)
+end)
+run('Imoen active trap modal is deferred after action context; no equip override',function()
+ local a=contextActor(0,0,0,0);a.partySlot=4;a.blocked='ModalState(NONE)'
+ assert(ctx(a,'TRIGGER')==12345)
+ local yes,calls=probe(nil,a)
+ assert(not yes and calls[#calls]=='ModalState(NONE)')
+ assert(s:find("XEquipItem(",1,true) and s:find("data.op~=385",1,true))
+ assert(not s:find("ModalState(DETECTTRAPS)",1,true))
+end)
+run('Imoen safe idle with trap mode off passes both existing gates',function()
+ local a=contextActor(0,0,0,0);a.partySlot=4
+ assert(ctx(a,'TRIGGER')==12345)
+ local yes,calls=probe(nil,a)
+ assert(yes and calls[#calls]=='ModalState(NONE)')
+end)
+
 print('BGXAI_V5D_NPC_ONLY_SOURCE_PASS cases='..count)
