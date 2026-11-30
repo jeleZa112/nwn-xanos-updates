@@ -1,0 +1,53 @@
+name: BGXAI 201 exact three BCS native read-only gate
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py'
+      - 'BGXAI/UPDATER_V2/BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py'
+      - 'BGXAI/UPDATER_V2/test_module201_close_native_readonly.py'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - '.github/workflows/bgxai-201-native-close-ro.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-guard-and-pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Original native BCS never uploaded, source/test only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py BGXAI/UPDATER_V2/BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py
+          python3 -m unittest discover -s BGXAI/UPDATER_V2 -p 'test_module201_close_native_readonly.py' -v
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          root=Path('BGXAI/UPDATER_V2')
+          files={
+            'BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py':(8476,'e68e28a8f2101b81b83cac6a071e94c9443e8395758f8cf74ea46af9eeff3ee9'),
+            'BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py':(9113,'0e89877868995ad9d5ff3bdcaff1d21a26a54f079e2f0b4b12f235388e60c294')
+          }
+          for name,(size,hash_) in files.items():
+            b=(root/name).read_bytes()
+            assert (len(b),hashlib.sha256(b).hexdigest())==(size,hash_),name
+            print('EXACT_PIN',name,size,hash_)
+          manifest=json.loads((root/'MODULES_V1.json').read_bytes())
+          codes=[x['code'] for x in manifest['modules']]
+          assert codes==sorted(codes) and len(codes)==len(set(codes))
+          if 201 in codes:
+            assert codes[-1]==201
+            m=next(x for x in manifest['modules'] if x['code']==201)
+            assert m['language']=='python' and m['mode']=='readonly'
+            assert m['entry']=='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py'
+            assert len(m['files'])==2
+            for x in m['files']:
+              b=Path(x['path']).read_bytes()
+              assert (len(b),hashlib.sha256(b).hexdigest())==(x['size'],x['sha256'])
+          else:
+            assert codes[-1]==200
+          print('BGXAI_201_SOURCE_CI_ONLY_NATIVE_GAME_COMPILER_NOT_RUN')
+          PY
