@@ -1,3 +1,7 @@
+## 01.12.2026 — SOURCE AUDIT: V5D BOUNDED REARM CAN OVERRIDE INTENTIONAL NPC UNEQUIP
+
+Source-only finding, not a new user-game observation: V5A disabled manual rearm, but V5C/V5D `manualRearmGate` re-enables a previously moved backpack item after three quiet scans, twice per equipment kind, **without proof the removal was not manual**. Accordingly `manualOverridePreserved='strict_idle_only'` is weaker than full respect for a deliberate manual removal. No module/source/pins/installed #171 were changed and no live rearm regression is claimed. The evidence and fail-closed recommendation are recorded in [00_CURRENT_STATUS.md](00_CURRENT_STATUS.md), same-day section `V5D BOUNDED MANUAL REARM SOURCE RISK`. Preserve main-character exclusion, Find Traps, EPS/manual queues and one existing updater; the next live change still requires independent native proof and guarded authorization.
+
 ## 01.12.2026 — IMOEN: TRAP SEARCH IS A PROTECTED TASK; EXACT V5D HOLD GATE STILL UNPROVEN
 
 **Correction / evidence reconciliation:** the prior chat reply described the modal gate as the established exact cause. That wording was too strong and is withdrawn. Canonical state remains `IMOEN_CAUSE_UNKNOWN` / `IMOEN_TRAP_SEARCH_EXPECTED_HOLD`, not a confirmed V5D runtime HOLD. Personal-context retrieval found no current-session `BGXAI_V4R*.log` or V5D runtime report for the 29–30.11 test; only older V4R(7) is available and is a different session.
