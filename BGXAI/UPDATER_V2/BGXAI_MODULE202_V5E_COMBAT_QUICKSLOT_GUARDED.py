@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""BGXAI module 200: guarded V5D #171 -> V5E #172, only companion gear.
+"""BGXAI module 202: guarded V5D #171 -> V5E #172 NPC combat quickslots.
 Installed V5D shared BDDEFAI low-priority route and V6 DPLAYER stay byte-identical.
 Only replace BGXAI's M_BGXAW.lua to suppress Player1 slot0 equipment actions;
-all other party-member gates and safety bounds are preserved. NO combat switch.
+same existing V5D owner, no extra listener, cautious native combat switch.
 Original SHA-pinned onefile BGXAI_UPDATE.cmd only. No auto retry or rollback.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ import shutil
 import subprocess
 import tempfile
 
-SCHEMA = "BGXAI_V5E_NPC_GEAR_ONLY_LAST171_GUARDED_V1"
+SCHEMA = "BGXAI_V5E_COMBAT_QUICKSLOT_LAST172_GUARDED_V1"
 GAME = Path(r"C:\Games\BG_EET_FOXX_NEW")
 SOURCE = (Path(__file__).resolve().parents[2] /
           "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5E_SOURCE_ONLY.lua")
@@ -41,8 +41,8 @@ EXE = "BGXV5E/setup-BGXV5E.exe"
 TP2 = "BGXV5E/setup-BGXV5E.tp2"
 STAGE = "BGXV5E/staged/M_BGXAW.lua"
 OPEN = "INSTALL_BGXAI_V5E_COMBAT_QUICKSLOT_GUARDED"
-INSTALL = "INSTALL_BGXAI_V5E_NATIVE_LAST171"
-ROLLBACK = "ROLLBACK_BGXAI_V5E_LAST171_TO_V5D"
+INSTALL = "INSTALL_BGXAI_V5E_COMBAT_QUICKSLOT_LAST172"
+ROLLBACK = "ROLLBACK_BGXAI_V5E_LAST172_TO_V5D"
 LAST_ROOT = re.compile(r"^~(?:[^~]*[/\\])?BGXV5C[/\\]SETUP-BGXV5C[.]TP2~\s+#0\s+#0(?:\s|$)", re.I)
 LAST_PREV = re.compile(r"^~(?:[^~]*[/\\])?BGXV5D[/\\]SETUP-BGXV5D[.]TP2~\s+#0\s+#0(?:\s|$)", re.I)
 LAST_NEXT = re.compile(r"^~(?:[^~]*[/\\])?BGXV5E[/\\]SETUP-BGXV5E[.]TP2~\s+#0\s+#0(?:\s|$)", re.I)
@@ -134,10 +134,10 @@ def source():
 def predecessor(game):
     h = history(game)
     if len(h) != 171 or not LAST_PREV.match(h[-1]) or not LAST_ROOT.match(h[-2]):
-        raise Hold("HOLD_V5E_REQUIRES_V5D_EXACT_LAST170")
+        raise Hold("HOLD_V5E_REQUIRES_V5D_EXACT_LAST171")
     p = json.loads(read(resource(game, PREV_PROOF)).decode("utf-8"))
     if (type(p) is not dict or
-        p.get("schema") != "BGXAI_V5D_CLASS_ROUTE_LAST170_GUARDED_V1" or
+        p.get("schema") != "BGXAI_V5D_NPC_GEAR_ONLY_LAST171_GUARDED_V1" or
         p.get("status") != "V5D_NPC_ONLY_INSTALLED_AWAITING_GAMEPLAY" or
         p.get("installed") is not True or
         p.get("userApproved") is not True or
@@ -206,7 +206,7 @@ def installed(game):
     h=history(game)
     if (len(h)!=172 or not LAST_NEXT.match(h[-1]) or
         not LAST_PREV.match(h[-2]) or not LAST_ROOT.match(h[-3])):
-        raise Hold("HOLD_V5E_EXACT_LAST171_NOT_FOUND")
+        raise Hold("HOLD_V5E_EXACT_LAST172_NOT_FOUND")
     p=json.loads(read(resource(game,PROOF)).decode("utf-8"))
     if (type(p) is not dict or p.get("schema")!=SCHEMA or
         p.get("status")!="V5E_COMBAT_QUICKSLOT_INSTALLED_AWAITING_GAMEPLAY" or
@@ -321,7 +321,7 @@ def undo(game,token):
         sha(resource(game,DPLAYER))!=DPLAYER_SHA):
         raise Hold("HOLD_V5E_NATIVE_ROLLBACK_STOP_MANUAL_REVIEW")
     unchanged(game,baseline,("WeiDU.log",))
-    p["status"]="V5E_ROLLED_BACK_TO_V5D_LAST170"
+    p["status"]="V5E_ROLLED_BACK_TO_V5D_LAST171"
     p["installed"]=False
     p["rollbackUtc"]=datetime.now(timezone.utc).isoformat()
     resource(game,PROOF).write_text(json.dumps(p,indent=2),encoding="utf-8")
@@ -340,7 +340,7 @@ def main():
                           "status":"HOLD_V5E_ORIGINAL_ONEFILE_TYPED_APPROVAL"}))
         return 3
     print("V5E NPC combat quickslot, NPC equipment unchanged: "
-          "0=exit, 1=status RO, 2=guarded install after V5D last170, 3=last-only rollback")
+          "0=exit, 1=status RO, 2=guarded install after V5D last171, 3=last-only rollback")
     choice=input("V5E choice [0]: ").strip()
     if choice not in ("1","2","3"):
         print(json.dumps({"schema":SCHEMA,"status":"V5E_CANCELLED_NO_WRITES"}))
