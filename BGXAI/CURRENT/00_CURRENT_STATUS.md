@@ -4,6 +4,8 @@
 
 **Prior-work recovery performed before any new combat implementation:** reviewed this current point, the resume handoff, GLOBAL_CROSS_CHAT_RESUME and PRIOR_WORK_GATE, the R29/V6 lineage, prior V2 live failures, corrected backpack V3, the existing V3/V4 actor-target planner, V4 pending-action boundary, R37/R39 bridge, V5A–V5D and the exact 201 R3 source/manifest/hub. The 1.9.3 gameplay observations and the 201 R2 console are reconciled below; older stages are not being restarted.
 
+**HISTORY_INCOMPLETE:** raw transcripts of every historical chat and the original user-uploaded DPLAYER/BDDEFAI/WTASIGHT binary attachments are not all directly available in this turn. Their recorded hashes/audit are used where present; source and CI are independently checked. This is not a claim that every archive was reread, and missing raw history is not evidence that a feature was never implemented.
+
 **Existing source/CI hygiene repaired (no gameplay changes):**
 - GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json: records 29–39 were normalized to the controlled error enums and required schema; original detailed type/status/evidence retained in auxiliary fields. The prior enum-drift gate is closed only after the canonical resume workflow passed known_error_guard.py --self-test on commit 666ef7d ([run 46441574645](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46441574645)).
 - BGXAI_HUB_V2_STAGED.ps1 is now byte-identical to the active immutable-pinned 18,472-byte BGXAI_HUB_V2.ps1; the existing README size is corrected.
