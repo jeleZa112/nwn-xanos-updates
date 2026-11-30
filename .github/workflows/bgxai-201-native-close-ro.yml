@@ -28,7 +28,7 @@ jobs:
           import hashlib,json
           root=Path('BGXAI/UPDATER_V2')
           files={
-            'BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py':(8476,'e68e28a8f2101b81b83cac6a071e94c9443e8395758f8cf74ea46af9eeff3ee9'),
+            'BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py':(10130,'03564c40f62c4fff799669be5f0baa07e595e9645ffc7a4b7a23f561f53655df'),
             'BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py':(9113,'0e89877868995ad9d5ff3bdcaff1d21a26a54f079e2f0b4b12f235388e60c294')
           }
           for name,(size,hash_) in files.items():
