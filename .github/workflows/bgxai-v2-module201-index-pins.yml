@@ -29,7 +29,7 @@ jobs:
           m=[x for x in j['modules'] if x['code']==201]
           assert len(m)==1
           assert m[0]['mode']=='readonly'
-          assert m[0]['files'][0]['sha256']=='03564c40f62c4fff799669be5f0baa07e595e9645ffc7a4b7a23f561f53655df'
-          assert m[0]['commit']=='45c275182d02e7cb806d17d5b449440892c4ac12'
+          assert m[0]['files'][0]['sha256']=='52fcb4345e9b563e59387d9d609a4854feb4fd4b0c230dcff4a2112439224299'
+          assert m[0]['commit']=='b6214bc7d2bfd586716bbf347633782dc177fa55'
           print('MODULE201_REQUIRED_FRESH_NATIVE_DIAG_R2_PIN_VALIDATED')
           PY
