@@ -1,3 +1,18 @@
+// HOLD_AFTER_NATIVE_BDDEFAI_WTASIGHT_REVIEW_20261130:
+// User supplied CURRENT SHA-pinned BDDEFAI.BCS and WTASIGHT.BCS.
+// Native BDDEFAI has FIVE response action105 blocks, including early F-on
+// fighter ranged attack block7(!Range enemy,4) and late BGXP2 role3/4
+// blocks1164/1166, plus EPS/SCS blocks1082/1095.
+// Early block4 exact SW1H04+BOW05+AROW01 action92 Range6 is actor/item
+// hardcoded; block5 general melee switch is only Range4, block6 ranged
+// return outside Range10. So DPLAYER-only F-off correction is INSUFFICIENT
+// to solve user's two extra arrows. Native WTASIGHT has direct action134
+// AttackReevaluate(NearestEnemyOf,30) and action3 Attack(LastAttackerOf)
+// without Range6 or F veto; existing actions can remain active after
+// ActionListEmpty becomes false. DO NOT DEPLOY this preliminary candidate.
+// Current need: actor-first target-aware cross-script coordinated change,
+// preserve Player1, manual commands, EPS, queued one-round attacks and
+// active attack boundary; independent native compile and game-safe proof.
 // BGXAI 30 Nov 2026 - SOURCE ONLY / NOT INSTALLED / NEVER AUTO-APPLY.
 // Input: user's current DPLAYER.BCS 2023 bytes, SHA256
 // 8cee1874ae9b6d269764e1c76edf6e9189583a02c66de5d4b2a4fee1388db2c3.
