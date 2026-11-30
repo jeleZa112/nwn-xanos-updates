@@ -97,7 +97,7 @@ def protect(game, closed=False):
             "baldur.exe", "baldurii.exe", "bg2ee.exe", "infinityloader.exe",
             "weidu.exe", "setup-enhanced-powergaming-scripts.exe",
             "setup-bgxv5a.exe", "setup-bgxv5b.exe", "setup-bgxv5c.exe",
-            "setup-bgxv5d.exe"
+            "setup-bgxv5d.exe", "setup-bgxv5e.exe"
         }
         if any(row and row[0].strip().lower() in blocked
                for row in csv.reader(io.StringIO(p.stdout))):
@@ -127,8 +127,20 @@ def source():
               b"EEex_Action_AddSpriteStartedActionListener("):
         if k in b:
             raise Hold("HOLD_V5E_UNSAFE_SOURCE_COMMAND")
-    if b.count(b"native('!InPartySlot(Myself,0)',actor)") != 1:
+    if b.count(b"native('!InPartySlot(Myself,0)',actor)") != 2:
         raise Hold("HOLD_V5E_PLAYER1_SLOT_GUARD_NOT_UNIQUE")
+    for required in (b"local function combatCandidate(actor,phase)",
+                     b"local function runCombat(actor,id,armed)",
+                     b"SelectWeaponAbility(SLOT_WEAPON",
+                     b"combatQuickslotSwitchActive=true",
+                     b"manualRearmEnabled=false",
+                     b"return runCombat(actor,id,S.combatArm[id])"):
+        if required not in b:
+            raise Hold("HOLD_V5E_COMBAT_OWNER_OR_TRIGGER_MISSING")
+    if b"if S.done[id] then manualRearmGate(actor,id)" in b:
+        raise Hold("HOLD_V5E_UNSAFE_MANUAL_REARM")
+    if b.count(b"rawset(_G,'BGXAI_V4ActionGate'") != 1 or b.count(b"rawset(_G,'BGXAI_V4ActionRun'") != 1:
+        raise Hold("HOLD_V5E_DUPLICATE_GLOBAL_OWNER")
     return b
 
 def predecessor(game):
