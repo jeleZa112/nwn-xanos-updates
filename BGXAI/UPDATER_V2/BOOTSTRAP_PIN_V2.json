@@ -2,9 +2,9 @@
   "schema": 2,
   "channel": "bgxai-fox-new-modular-v2",
   "branch": "bg-eet-ai",
-  "commit": "55fa7472ab130285942937422e7d0bed5489048f",
+  "commit": "079ab8fbee0eb01553dc3ebb4e21dc2e1272d843",
   "script_path": "BGXAI/UPDATER_V2/BGXAI_HUB_V2.ps1",
-  "script_sha256": "434e1a3199991af559824e1c849c31b836c2c7b7624c4edab242939d74de42ce",
-  "script_size": 18108,
-  "description": "Same original onefile CMD, native Windows PS5.1 hub, immutable latest201 fallback, reject stale module201 and downgrade, built-in regression for stale/absent 201; no game changes."
+  "script_sha256": "7e761c0479d9ed4996fd2e72a3cb041fade6dac653d3253305693449651527bd",
+  "script_size": 18472,
+  "description": "Same original onefile CMD, immutable PS5.1 hub pinned current module201 native WeiDU --out directory R3 and 201 immutable fallback, blocks stale R1/R2; no changes to live EET or WeiDU.log."
 }
