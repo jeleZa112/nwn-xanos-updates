@@ -36,11 +36,13 @@ jobs:
           new=(d/'M_BGXAW_V5D_SOURCE_ONLY.lua').read_text()
           canonical=new.replace('BGXAI V5D','BGXAI V5C').replace('BGXAI_V5D','BGXAI_V5C')
           canonical=canonical.replace("V5D_NPC_ONLY_SAFE_IDLE_NO_COMBAT_SWITCH","V5C_SOURCE_ONLY_REARM_AND_SHIELD_BOW_NO_COMBAT_SWITCH")
-          marker=""" -- Player1 owns all weapons/equipment manually; never queue BGXAI gear on slot 0.
- -- Native actor-local BCS condition: BGEE InPartySlot(Player1,0).
- -- Must apply at both TRIGGER and ACTION phase through prove() / isolated().
- return native('!InPartySlot(Myself,0)',actor) and
-  native('CombatCounter(0)',actor) and"""
+          marker=(
+           " -- Player1 owns all weapons/equipment manually; never queue BGXAI gear on slot 0.\n"
+           " -- Native actor-local BCS condition: BGEE InPartySlot(Player1,0).\n"
+           " -- Must apply at both TRIGGER and ACTION phase through prove() / isolated().\n"
+           " return native('!InPartySlot(Myself,0)',actor) and\n"
+           "  native('CombatCounter(0)',actor) and"
+          )
           assert marker in canonical
           canonical=canonical.replace(marker, " return native('CombatCounter(0)',actor) and")
           assert canonical==old,'V5D diff outside protagonist exclusion; do not publish'
