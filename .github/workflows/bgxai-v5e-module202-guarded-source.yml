@@ -1,0 +1,44 @@
+name: BGXAI V5E module202 guarded native parent and pin CI
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE202_V5E_COMBAT_QUICKSLOT_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module202_v5e_combat_quickslots_guarded.py'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5E_SOURCE_ONLY.lua'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - '.github/workflows/bgxai-v5e-module202-guarded-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage-only-no-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source hashes, exact last171 gate, and onefile manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE202_V5E_COMBAT_QUICKSLOT_GUARDED.py
+          python3 -m unittest discover -s BGXAI/UPDATER_V2/ -p 'test_module202_v5e_combat_quickslots_guarded.py' -v
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('BGXAI/UPDATER_V2')
+          m=json.loads((root/'MODULES_V1.json').read_text())
+          codes=[x['code'] for x in m['modules']]
+          assert codes==sorted(codes) and len(codes)==len(set(codes))
+          assert max(codes) in (201,202)
+          if 202 in codes:
+              entry=next(x for x in m['modules'] if x['code']==202)
+              assert entry['mode']=='guarded'
+              assert entry['approval']=='INSTALL_BGXAI_V5E_COMBAT_QUICKSLOT_GUARDED'
+              assert len(entry['files'])==2
+              for item in entry['files']:
+                  data=Path(item['path']).read_bytes()
+                  assert len(data)==item['size']
+                  assert hashlib.sha256(data).hexdigest()==item['sha256']
+          print('BGXAI V5E 202 CI: STAGE-ONLY, NO EET GAME WRITE')
+          PY
