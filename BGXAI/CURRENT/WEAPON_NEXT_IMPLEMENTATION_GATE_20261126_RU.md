@@ -1,5 +1,13 @@
 # CRITICAL CORRECTION — 26.11.2026 V3
 
+## 30.11.2026 — CURRENT-ROUND FINDING / UNIVERSAL PATH / DO NOT RE-TUNE V6
+
+R37 Khalid sequence: seq7 action105/raw3 selectedWeapon12 (bow), seq8 action92/raw3 still selectedWeapon12, seq9 action134/raw5 selectedWeapon35 (sword), seq10 action105/raw6 selectedWeapon35. This trace contains one bow AttackOneRound before the switch; the next AttackOneRound is already with the sword. The user's report of about two extra arrows may be residual shots inside that in-flight round. `queuedActionsRaw=0` is not a safe boundary; V4 `reviewPendingAtBoundary` correctly defers on actionRaw 105/92/134. **Do not change V6/R29 or install the current close-range candidate without direct evidence of a new bow AttackOneRound after contact. Never cancel/clear the current round.**
+
+The R3 BCS candidate uses `Class(Myself,FIGHTER)` and is limited to single-class fighter/kits and monks; it is not universal. Do not widen blindly to FIGHTER_ALL. The universal actor/target V3/V4 planner already exists; continue integrating it with the single V5D-owned LuaAction472 gate. V5D remains peaceful-idle only. The separate V4 bridge shares its globals and lacks native manual/EPS/round + alternate-stat/target proof ports, so do not install it independently or add a second listener.
+
+---
+
 ## 30.11.2026 — R37 RAW SCRIPT NUMBER MAPPING RECOVERED
 
 Do not treat `currentScriptNumberRaw` as a BCS filename. EEex `EEex_Debug.lua` maps raw `m_curScriptNum` to SCRLEV (`raw>=3 ? raw+1 : raw`); `EEex_AIBase.lua` maps SCRLEV 4=CLASS, 6=GENERAL, 7=DEFAULT. R37 Khalid trace: action105/raw3 → action92/raw3 → action134/raw5 → action105/raw6; selected weapon changes from bow (12) to sword (35) between seq8 and seq9. The 21-Nov saved-CRE snapshot lists CLASS=BDDEFAI, GENERAL=WTASIGHT, DEFAULT=DPLAYER, but runtime_state_verified=false; same-session resrefs and exact response block are still not proven. ActionSource pointer and manual/EPS ownership remain unknown.
