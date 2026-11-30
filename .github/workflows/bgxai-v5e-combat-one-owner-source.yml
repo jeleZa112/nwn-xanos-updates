@@ -1,0 +1,43 @@
+name: BGXAI V5E single owner combat quickslot source tests
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5E_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5e_one_owner_combat.lua'
+      - '.github/workflows/bgxai-v5e-combat-one-owner-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  combat-no-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test V5E source in Lua 5.3, 5.4 and LuaJIT
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.3 lua5.4 luajit
+          root=BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126
+          for l in lua5.3 lua5.4 luajit; do
+            echo "BGXAI V5E RUN $l"
+            "$l" -e "assert(loadfile('$root/M_BGXAW_V5E_SOURCE_ONLY.lua'))"
+            "$l" "$root/test_v5e_one_owner_combat.lua"
+            "$l" "$root/test_v5d_npc_only.lua"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5E_SOURCE_ONLY.lua')
+          s=p.read_text()
+          assert s.count("rawset(_G,'BGXAI_V4ActionGate'")==1
+          assert s.count("rawset(_G,'BGXAI_V4ActionRun'")==1
+          assert "if S.done[id] then manualRearmGate(actor,id)" not in s
+          assert "S.combatArm[id]=c" in s
+          assert "return runCombat(actor,id,S.combatArm[id])" in s
+          for forbidden in ('ClearActions(', 'ActionOverride(', 'ExecuteResponseStringOnAIBaseInstantly('):
+              assert forbidden not in s
+          print('BGXAI V5E SOURCE-ONLY SINGLE OWNER NO GAME DEPLOY PASS')
+          PY
