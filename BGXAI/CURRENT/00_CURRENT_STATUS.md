@@ -1,5 +1,13 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 30.11.2026 — IMPORTANT NATIVE DPLAYER V6 F-GUARD CONDITIONAL: CLOSE SHOT VETO ONLY IF BGX38_GUARD=1
+
+**NEW EXACT COMPILED CONDITION INSIGHT:** Both uploaded native `DPLAYER.BCS` AttackOneRound 105 blocks use 0x4089 `OR(5)`: `!InParty(Myself)`, `!Class(Myself,FIGHTER)`, `!Global("BGX38_GUARD","LOCALS",1)`, `!IsWeaponRanged(Myself)`, `!Range(target,6)`. Therefore, the V6 **new-shot suppression** for a close (≤6ft) ranged fighter companion **only applies when `BGX38_GUARD=1`** (F-guard active) AND other context matches. If the user disabled guard F during current test, the `!Global(...,1)` term becomes true and the OR(5) allows a new `105 AttackOneRound` even at close range. This is a **specific viable culprit**, previously missed by interpreting historical V6 only as having a distance guard. If F-guard was ON, any extra shots may be from queued one-round attacks (can contain >1 projectile for APR) or other scripts. **CURRENT F-guard STATE UNKNOWN; do not assert cause proved.** Earlier other-context screenshots sometimes show `AI ON, GUARD OFF`; these aren't proof of current test toggle.
+
+**MOST EFFICIENT NEXT INFO:** One short answer from user on whether `F` guard was ON or OFF *in the specific bow-then-two-close-arrows gameplay*. If OFF, no need recapture or reinstall V6, fix future universal companion handoff **independent of guard F** (while preserving player1 manual equipment, manual orders/EPS and attack round). If ON, inspect actual native `BDDEFAI.BCS`/`WTASIGHT.BCS` and one recorded queue trace before any combat BCS edit. Need not request both and full gameplay test simultaneously. No changes made to user's game.
+
+**Docs check:** IESDP BGEE `0x4089 OR`, `0x402B ActionListEmpty`, `0x4018 Range`, `0x40E6 IsWeaponRanged`, action105 `AttackOneRound`. Exact raw native BCS contains `16521 5` then five inverted triggers and native `16408 6 1`. `DPLAYER2/3` have no response opcodes 105/3/149/134/92, and 8 means Dialogue, not Attack (IESDP). This analysis is grounded in all three user-uploaded bytes, not the old R29 pilot.
+
 ## 30.11.2026 — LIVE UPLOADED DPLAYER/2/3 BCS AUDIT: V6 GUARDS PRESENT; DUPLICATE ACTION ORIGIN ELSEWHERE/QUEUED
 
 **AUTHORITATIVE USER UPLOADED BINARY BCS (these files WERE opened and parsed in live chat; this is NOT speculative source or historical data):**
