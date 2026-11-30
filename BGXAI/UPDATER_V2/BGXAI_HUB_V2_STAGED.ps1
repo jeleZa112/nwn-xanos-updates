@@ -7,6 +7,15 @@ $ProgressPreference='SilentlyContinue'
 $Repo='jeleZa112/nwn-xanos-updates'
 $Branch='bg-eet-ai'
 $IndexPath='BGXAI/UPDATER_V2/MODULES_V1.json'
+# Never silently run an old MODULE201 after a newer version has been published.
+# Immutable fallback now includes verified module201 diagnostic R2; no cached downgrade.
+$IndexFallbackCommit='d3314f458758e9d98f34a3f0ed3da187113fc50c'
+$IndexFallbackSha='3eac1e898a0cd03063a2c6315feb19df62291ad90741edd04f8c3526331d7ec5'
+$IndexFallbackSize=39734
+# Minimum verified revision of the existing read-only menu201; fail closed on stale RAW, CDN or offline index.
+$Require201Commit='b6214bc7d2bfd586716bbf347633782dc177fa55'
+$Require201Size=10548
+$Require201Sha='52fcb4345e9b563e59387d9d609a4854feb4fd4b0c230dcff4a2112439224299'
 $LegacyCommit='8fb1296926925b1298085665255bb9ef95ebddd7'
 $LegacyPath='BGXAI/UPDATER_V2/BGXAI_SYNC_LEGACY_F282.ps1'
 $LegacySize=80027
@@ -145,33 +154,87 @@ function Check-Index($Index){
  }
  return $mods
 }
+function Assert-Current201($Mods){
+ $found=@($Mods | Where-Object {[int]$_.code -eq 201})
+ if($found.Count -ne 1){throw 'HOLD_UPDATER_V2_FRESH_201_REQUIRED'}
+ $m=$found[0]
+ $assets=@($m.files)
+ $codePath='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py'
+ $src=@($assets | Where-Object {[string]$_.path -ceq $codePath})
+ if(([string]$m.commit -cne $Require201Commit) -or
+    ([string]$m.mode -cne 'readonly') -or
+    ([string]$m.entry -cne $codePath) -or
+    $assets.Count -ne 2 -or $src.Count -ne 1 -or
+    [long]$src[0].size -ne $Require201Size -or
+    [string]$src[0].sha256 -cne $Require201Sha){
+  throw 'HOLD_UPDATER_V2_MODULE201_STALE_PIN_REFUSED'
+ }
+ return ($Mods | Measure-Object -Property code -Maximum).Maximum
+}
 function Get-ModuleIndex {
  $filename=Join-Path $Cache 'last_verified_index.json'
  $lock=Join-Path $Cache 'last_verified_index.sha256'
  Stop-IfReparse $filename;Stop-IfReparse $lock
+ # Do not trust a stale branch manifest or a stale-but-valid older index.
+ # Immutable commit fallback has verified 196 and has its own SHA pin.
+ $nonce=[DateTime]::UtcNow.Ticks
+ # A previously verified higher-numbered module index must never be downgraded
+ # by an eventually consistent branch mirror, CDN or immutable fallback.
+ $lastKnownMax=201
+ if((Test-Path -LiteralPath $filename -PathType Leaf) -and
+    (Test-Path -LiteralPath $lock -PathType Leaf)){
+  $lastBytes=[IO.File]::ReadAllBytes($filename)
+  if($lastBytes.Length -le 131072 -and
+     (Digest $lastBytes) -ceq [IO.File]::ReadAllText($lock).Trim()){
+   try{
+    $previous=[Text.Encoding]::UTF8.GetString($lastBytes) | ConvertFrom-Json
+    $previousMods=@(Check-Index $previous)
+    $lastKnownMax=[Math]::Max(201,[int](Assert-Current201 $previousMods))
+   }catch{
+    Write-Host ('BGXAI V2 old index not trusted as current: '+$_.Exception.Message)
+   }
+  }
+ }
  $hosts=@(
-  ('https://raw.githubusercontent.com/'+$Repo+'/'+$Branch+'/'+$IndexPath+'?bgxnonce='+[DateTime]::UtcNow.Ticks),
-  ('https://cdn.jsdelivr.net/gh/'+$Repo+'@'+$Branch+'/'+$IndexPath+'?bgxnonce='+[DateTime]::UtcNow.Ticks)
+  @{Name='branch-raw';Pinned=$false;Url=('https://raw.githubusercontent.com/'+$Repo+'/'+$Branch+'/'+$IndexPath+'?bgxnonce='+$nonce)},
+  @{Name='branch-cdn';Pinned=$false;Url=('https://cdn.jsdelivr.net/gh/'+$Repo+'@'+$Branch+'/'+$IndexPath+'?bgxnonce='+$nonce)},
+  @{Name='pinned-raw';Pinned=$true;Url=('https://raw.githubusercontent.com/'+$Repo+'/'+$IndexFallbackCommit+'/'+$IndexPath)},
+  @{Name='pinned-cdn';Pinned=$true;Url=('https://cdn.jsdelivr.net/gh/'+$Repo+'@'+$IndexFallbackCommit+'/'+$IndexPath)}
  )
- foreach($url in $hosts){
+ foreach($source in $hosts){
   try{
-   $bytes=Download-Bounded $url 32768
+   $bytes=Download-Bounded ([string]$source.Url) 131072
+   if($source.Pinned -eq $true){
+    if($bytes.Length -ne $IndexFallbackSize -or
+       (Digest $bytes) -cne $IndexFallbackSha){
+     throw 'HOLD_UPDATER_V2_PINNED_FALLBACK_MANIFEST_HASH_MISMATCH'
+    }
+   }
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
-   $null=Check-Index $m
+   $all=@(Check-Index $m)
+   $maxCurrent=[int](Assert-Current201 $all)
+   if($maxCurrent -lt $lastKnownMax){
+    throw 'HOLD_UPDATER_V2_STALE_MANIFEST_DOWNGRADE_REFUSED'
+   }
    $hash=Digest $bytes
    [IO.File]::WriteAllBytes($filename,$bytes)
    [IO.File]::WriteAllText($lock,$hash,[Text.Encoding]::ASCII)
+   Write-Host ('BGXAI V2: verified '+[string]$source.Name+' index; modules through '+$maxCurrent+'; 201 NATIVE_OUTDIR_R3 SHA='+$Require201Sha.Substring(0,12))
    return $m
-  }catch{Write-Host ('V2 manifest host unavailable: '+$_.Exception.GetType().Name)}
+  }catch{
+   Write-Host ('V2 manifest '+[string]$source.Name+' unavailable: '+$_.Exception.Message)
+  }
  }
  if((Test-Path -LiteralPath $filename -PathType Leaf) -and
     (Test-Path -LiteralPath $lock -PathType Leaf)){
   $bytes=[IO.File]::ReadAllBytes($filename)
-  if($bytes.Length -le 32768 -and
+  if($bytes.Length -le 131072 -and
      (Digest $bytes) -ceq [IO.File]::ReadAllText($lock).Trim()){
    $m=[Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
-   $null=Check-Index $m
-   Write-Host 'BGXAI V2: offline last verified module index.'
+   $all=@(Check-Index $m)
+   $maxCurrent=[int](Assert-Current201 $all)
+   if($maxCurrent -lt $lastKnownMax){throw 'HOLD_UPDATER_V2_OFFLINE_MANIFEST_DOWNGRADE_REFUSED'}
+   Write-Host ('BGXAI V2: offline verified index supports current 201 OUTDIR-R3; modules through '+$maxCurrent)
    return $m
   }
  }
@@ -189,6 +252,10 @@ function Execute-Legacy([int]$Choice) {
  if($LASTEXITCODE -ne 0){throw ('HOLD_UPDATER_V2_LEGACY_EXIT_'+$LASTEXITCODE)}
 }
 function Execute-Module($Module) {
+ if([int]$Module.code -eq 201){
+  $maxVerified=[int](Assert-Current201 @($Module))
+  Write-Host ('BGXAI 201 VERIFIED NATIVE_OUTDIR_R3; source SHA256 '+$Require201Sha)
+ }
  if($Module.mode -ceq 'guarded'){
   $approval=[string]$Module.approval
   Write-Host 'GUARDED MODULE: a separate exact confirmation is required.'
@@ -243,14 +310,59 @@ function Run-SelfTest {
  $obj.modules[0].mode='guarded'
  try{$null=Check-Index $obj;throw 'SELFTEST_GUARDED_WITHOUT_TOKEN_ACCEPTED'}
  catch{if($_.Exception.Message -ceq 'SELFTEST_GUARDED_WITHOUT_TOKEN_ACCEPTED'){throw}}
+ # These TWO exact historic defects led to the user receiving only menu190
+ # even though 196 existed in GitHub. Make Windows PS 5.1 test both.
+ $obj=ConvertFrom-Json $fixture
+ $obj.modules[0].label='Bad,Comma'
+ try{$null=Check-Index $obj;throw 'SELFTEST_INVALID_LABEL_COMMA_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_INVALID_LABEL_COMMA_ACCEPTED'){throw}}
+ $obj=ConvertFrom-Json $fixture
+ $obj.modules[0].mode='guarded'
+ $obj.modules[0] | Add-Member -NotePropertyName approval -NotePropertyValue 'OPEN_BGXAI_INVALID_TOKEN'
+ try{$null=Check-Index $obj;throw 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'){throw}}
+ # Explicit regression for user's old module201 R2 rerun with old SHA.
+ $fresh201=[pscustomobject]@{
+  code=201;mode='readonly';commit=$Require201Commit;
+  entry='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py';
+  files=@(
+    [pscustomobject]@{path='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py';size=$Require201Size;sha256=$Require201Sha},
+    [pscustomobject]@{path='BGXAI/UPDATER_V2/BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py';size=9113;sha256='0e89877868995ad9d5ff3bdcaff1d21a26a54f079e2f0b4b12f235388e60c294'}
+  )
+ }
+ $now201=[int](Assert-Current201 @($fresh201))
+ if($now201 -ne 201){throw 'SELFTEST_FRESH201_REJECTED'}
+ $stale201=$fresh201 | ConvertTo-Json -Depth 8 | ConvertFrom-Json
+ $stale201.files[0].size=10130
+ $stale201.files[0].sha256='03564c40f62c4fff799669be5f0baa07e595e9645ffc7a4b7a23f561f53655df'
+ try{$null=Assert-Current201 @($stale201);throw 'SELFTEST_STALE201_WAS_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_STALE201_WAS_ACCEPTED'){throw}}
+ $stale201r1=$fresh201 | ConvertTo-Json -Depth 8 | ConvertFrom-Json
+ $stale201r1.files[0].size=8476
+ $stale201r1.files[0].sha256='e68e28a8f2101b81b83cac6a071e94c9443e8395758f8cf74ea46af9eeff3ee9'
+ try{$null=Assert-Current201 @($stale201r1);throw 'SELFTEST_STALE201R1_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_STALE201R1_ACCEPTED'){throw}}
+ try{$null=Assert-Current201 @();throw 'SELFTEST_MISSING201_WAS_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_MISSING201_WAS_ACCEPTED'){throw}}
+ Write-Host 'BGXAI_V2_201_STALE_PIN_AND_MISSING_MODULE_REJECTED_PASS'
  if($IndexFixturePath -ne ''){
   $actual=Get-Content -LiteralPath $IndexFixturePath -Raw -Encoding UTF8 | ConvertFrom-Json
   $active=@(Check-Index $actual)
-  if($active.Count -ne 1 -or $active[0].code -ne 180 -or
-     $active[0].mode -cne 'readonly'){
-   throw 'SELFTEST_ACTUAL_MANIFEST_180_INVALID'
+  $has180=@($active | Where-Object {[int]$_.code -eq 180 -and $_.mode -ceq 'readonly'}).Count -eq 1
+  $has196=@($active | Where-Object {[int]$_.code -eq 196 -and $_.mode -ceq 'guarded'}).Count -eq 1
+  if(-not $has180 -or ($active.Count -ne 1 -and -not $has196)){
+   throw 'SELFTEST_ACTUAL_MANIFEST_REJECTED'
   }
-  Write-Host 'BGXAI_UPDATER_V2_ACTUAL_MODULE180_MANIFEST_PASS'
+  if($has196){
+   $actualBytes=[IO.File]::ReadAllBytes([IO.Path]::GetFullPath($IndexFixturePath))
+   if($actualBytes.Length -ne $IndexFallbackSize -or
+      (Digest $actualBytes) -cne $IndexFallbackSha){
+    throw 'SELFTEST_IMMUTABLE_MANIFEST201_SHA_OR_LENGTH_DRIFT'
+   }
+   $null=Assert-Current201 $active
+   Write-Host 'BGXAI_V2_FULL_MANIFEST_180_TO_201_SHA_PIN_AND_NO_DOWNGRADE_PASS'
+  }
+  Write-Host 'BGXAI_UPDATER_V2_ACTUAL_MANIFEST_COMPATIBLE_PASS'
  }
  Write-Host 'BGXAI_UPDATER_V2_SELFTEST_PASS'
 }

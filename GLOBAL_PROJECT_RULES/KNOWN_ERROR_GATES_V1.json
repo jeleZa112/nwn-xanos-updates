@@ -962,10 +962,10 @@
       "error_id": "BGXAI_UNIVERSAL_ERROR_REGISTER_ENUM_DRIFT_CI_20261128",
       "project": "BGXAI",
       "type": "SOURCE_STATE_DRIFT",
-      "status": "OPEN",
+      "status": "MITIGATED_VERIFIED",
       "discovered_at": "2026-11-28",
       "trigger": "Detailed BGXAI technical type/status states were added as values of shared controlled universal error-register enums.",
-      "observed_failure": "The earlier 28-Nov validator pass was followed by 29-Nov records that reintroduced non-enum type/status values, non-array evidence and missing required fields. The 30-Nov canonical workflow run 46440848438 failed at known_error_guard.py --self-test with `unknown error class/status for BGXAI_V4_READY_MODEL_ID_NOT_ITM_RESREF_20261129`.",
+      "observed_failure": "The earlier 28-Nov validator pass was followed by 29-Nov records that reintroduced non-enum type/status values, non-array evidence and missing required fields. The 30-Nov canonical workflow run 46440848438 failed at known_error_guard.py --self-test with `unknown error class/status for BGXAI_V4_READY_MODEL_ID_NOT_ITM_RESREF_20261129`. Corrective normalization was committed in 666ef7d69ce78281a3d287f2233d27839c2a9f1a; the existing canonical resume workflow then passed all steps, including known_error_guard.py --self-test (run 46441574645).",
       "cause": "Subsequent BGXAI entries used detailed per-release strings directly in controlled type/status fields and omitted universal schema keys; the old pass did not prevent later append operations from reintroducing drift.",
       "do_not_repeat": "Do not replace controlled type/status enums with arbitrary source-stage strings, suppress validator, discard detailed evidence, create second register or repeat game testing to debug CI.",
       "safe_action": "Normalize all affected existing records to the controlled enums, preserve their old detailed values and evidence in auxiliary fields, fill required fields from existing sources, then rerun the existing canonical resume/error guard. Do not suppress the validator or create another registry.",
@@ -975,15 +975,16 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46156906413",
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46440848438",
         "/GLOBAL_PROJECT_RULES/known_error_guard.py",
-        "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json"
+        "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json",
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46441574645"
       ],
       "enforcement": "Use existing schema CI as release gate. No game updater or gameplay changes.",
       "ci_verification": {
-        "commit": "3159e4bc0b4a4bc2bedd9f93e06bc6a5477f58b6",
-        "runId": 46156906413,
+        "commit": "666ef7d69ce78281a3d287f2233d27839c2a9f1a",
+        "runId": 46441574645,
         "conclusion": "success",
         "job": "resume-consistency / known_error_guard.py --self-test",
-        "date": "2026-11-28"
+        "date": "2026-11-30"
       }
     },
     {
@@ -1652,6 +1653,26 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
       ],
       "enforcement": "Existing onefile module201 is readonly; exact SHA-pinned R3 source; distinct TEMP input/output directories; expected-output existence and byte-identical roundtrip assertions; 28 local tests and Windows PowerShell 5.1 CI. No game install or orders."
+    },
+    {
+      "error_id": "BGXAI_V2_STAGED_HUB_COPY_STALE_AFTER_MODULE201_R3_20261130",
+      "project": "BGXAI",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_SOURCE_ONLY",
+      "discovered_at": "2026-11-30",
+      "trigger": "The module201 R3 update changed the active pinned BGXAI_HUB_V2.ps1 from the old 12,133-byte hub to the current 18,472-byte hub, while BGXAI_HUB_V2_STAGED.ps1 remained an older copy.",
+      "observed_failure": "The existing BGXAI R42 compatibility workflow failed on both Ubuntu and Windows in test_separate_v2_bootstrap_is_exact_sha_and_under_old_cmd_limit at the assertion that the active pinned hub equals the staged hub. The active hub exactly matched immutable pin commit 079ab8f; the staged copy was 12,133 bytes and did not contain the module201 freshness gate.",
+      "cause": "The active module201 R3 hub and its immutable bootstrap pin were updated, but the existing staged mirror used by the original V2 compatibility regression was not refreshed. The regression correctly detected source drift; no game action or user updater change occurred.",
+      "do_not_repeat": "Do not revert the active R3 hub to the older 12,133-byte copy, weaken or delete the equality test, alter the user's CMD, change BOOTSTRAP_PIN_V2, or run/install any game module to address this source-only CI mismatch.",
+      "safe_action": "Copy the exact current immutable-pinned BGXAI_HUB_V2.ps1 into the existing BGXAI_HUB_V2_STAGED.ps1 path, update the existing README's approximate hub size, preserve all pins and the single original CMD, then rerun the existing R42 compatibility workflow. No new updater or staged file is needed.",
+      "closure_condition": "The existing BGXAI R42 workflow passes test_updater_v2_static.py on Ubuntu and Windows, including exact active-vs-staged byte equality and all legacy compatibility checks. This closes only source staging/CI; no live EET or gameplay status changes.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46441574498",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/079ab8fbee0eb01553dc3ebb4e21dc2e1272d843",
+        "https://github.com/jeleZa112/nwn-xanos-updates/commit/b6bc918e042e51d57cb374191314427f2ec3846d",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/00_CURRENT_STATUS.md"
+      ],
+      "enforcement": "Existing test_updater_v2_static.py exact equality check, immutable BOOTSTRAP_PIN_V2 and original R42 workflow; source-only correction must preserve the exact active hub and not touch game files."
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
