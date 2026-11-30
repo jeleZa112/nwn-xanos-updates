@@ -9,13 +9,13 @@ $Branch='bg-eet-ai'
 $IndexPath='BGXAI/UPDATER_V2/MODULES_V1.json'
 # Never silently run an old MODULE201 after a newer version has been published.
 # Immutable fallback now includes verified module201 diagnostic R2; no cached downgrade.
-$IndexFallbackCommit='2d83012a1ee37b2bf97d7ef6b3a9e61450a61bbd'
-$IndexFallbackSha='a47485a3e760f47e28a7e71e075cbc57c99f6707309084b8adf7887616b4e9e5'
+$IndexFallbackCommit='d3314f458758e9d98f34a3f0ed3da187113fc50c'
+$IndexFallbackSha='3eac1e898a0cd03063a2c6315feb19df62291ad90741edd04f8c3526331d7ec5'
 $IndexFallbackSize=39734
 # Minimum verified revision of the existing read-only menu201; fail closed on stale RAW, CDN or offline index.
-$Require201Commit='45c275182d02e7cb806d17d5b449440892c4ac12'
-$Require201Size=10130
-$Require201Sha='03564c40f62c4fff799669be5f0baa07e595e9645ffc7a4b7a23f561f53655df'
+$Require201Commit='b6214bc7d2bfd586716bbf347633782dc177fa55'
+$Require201Size=10548
+$Require201Sha='52fcb4345e9b563e59387d9d609a4854feb4fd4b0c230dcff4a2112439224299'
 $LegacyCommit='8fb1296926925b1298085665255bb9ef95ebddd7'
 $LegacyPath='BGXAI/UPDATER_V2/BGXAI_SYNC_LEGACY_F282.ps1'
 $LegacySize=80027
@@ -219,7 +219,7 @@ function Get-ModuleIndex {
    $hash=Digest $bytes
    [IO.File]::WriteAllBytes($filename,$bytes)
    [IO.File]::WriteAllText($lock,$hash,[Text.Encoding]::ASCII)
-   Write-Host ('BGXAI V2: verified '+[string]$source.Name+' index; modules through '+$maxCurrent+'; 201 DIAG-R2 SHA='+$Require201Sha.Substring(0,12))
+   Write-Host ('BGXAI V2: verified '+[string]$source.Name+' index; modules through '+$maxCurrent+'; 201 NATIVE_OUTDIR_R3 SHA='+$Require201Sha.Substring(0,12))
    return $m
   }catch{
    Write-Host ('V2 manifest '+[string]$source.Name+' unavailable: '+$_.Exception.Message)
@@ -234,7 +234,7 @@ function Get-ModuleIndex {
    $all=@(Check-Index $m)
    $maxCurrent=[int](Assert-Current201 $all)
    if($maxCurrent -lt $lastKnownMax){throw 'HOLD_UPDATER_V2_OFFLINE_MANIFEST_DOWNGRADE_REFUSED'}
-   Write-Host ('BGXAI V2: offline verified index supports current 201 DIAG-R2; modules through '+$maxCurrent)
+   Write-Host ('BGXAI V2: offline verified index supports current 201 OUTDIR-R3; modules through '+$maxCurrent)
    return $m
   }
  }
@@ -254,7 +254,7 @@ function Execute-Legacy([int]$Choice) {
 function Execute-Module($Module) {
  if([int]$Module.code -eq 201){
   $maxVerified=[int](Assert-Current201 @($Module))
-  Write-Host ('BGXAI 201 VERIFIED NATIVE_DIAGNOSTICS_R2; source SHA256 '+$Require201Sha)
+  Write-Host ('BGXAI 201 VERIFIED NATIVE_OUTDIR_R3; source SHA256 '+$Require201Sha)
  }
  if($Module.mode -ceq 'guarded'){
   $approval=[string]$Module.approval
@@ -321,7 +321,7 @@ function Run-SelfTest {
  $obj.modules[0] | Add-Member -NotePropertyName approval -NotePropertyValue 'OPEN_BGXAI_INVALID_TOKEN'
  try{$null=Check-Index $obj;throw 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'}
  catch{if($_.Exception.Message -ceq 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'){throw}}
- # Explicit regression for user's old module201 rerun with old SHA.
+ # Explicit regression for user's old module201 R2 rerun with old SHA.
  $fresh201=[pscustomobject]@{
   code=201;mode='readonly';commit=$Require201Commit;
   entry='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py';
@@ -333,10 +333,15 @@ function Run-SelfTest {
  $now201=[int](Assert-Current201 @($fresh201))
  if($now201 -ne 201){throw 'SELFTEST_FRESH201_REJECTED'}
  $stale201=$fresh201 | ConvertTo-Json -Depth 8 | ConvertFrom-Json
- $stale201.files[0].size=8476
- $stale201.files[0].sha256='e68e28a8f2101b81b83cac6a071e94c9443e8395758f8cf74ea46af9eeff3ee9'
+ $stale201.files[0].size=10130
+ $stale201.files[0].sha256='03564c40f62c4fff799669be5f0baa07e595e9645ffc7a4b7a23f561f53655df'
  try{$null=Assert-Current201 @($stale201);throw 'SELFTEST_STALE201_WAS_ACCEPTED'}
  catch{if($_.Exception.Message -ceq 'SELFTEST_STALE201_WAS_ACCEPTED'){throw}}
+ $stale201r1=$fresh201 | ConvertTo-Json -Depth 8 | ConvertFrom-Json
+ $stale201r1.files[0].size=8476
+ $stale201r1.files[0].sha256='e68e28a8f2101b81b83cac6a071e94c9443e8395758f8cf74ea46af9eeff3ee9'
+ try{$null=Assert-Current201 @($stale201r1);throw 'SELFTEST_STALE201R1_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_STALE201R1_ACCEPTED'){throw}}
  try{$null=Assert-Current201 @();throw 'SELFTEST_MISSING201_WAS_ACCEPTED'}
  catch{if($_.Exception.Message -ceq 'SELFTEST_MISSING201_WAS_ACCEPTED'){throw}}
  Write-Host 'BGXAI_V2_201_STALE_PIN_AND_MISSING_MODULE_REJECTED_PASS'
