@@ -82,7 +82,7 @@ jobs:
           # The old immutable hub SelfTest intentionally tests its original
           # one-entry code180 fixture. Its runtime Check-Index supports 100.
           # Preserve that backwards-compatible test while separately
-          # checking the FULL current 180-201 immutable manifest with this same native Windows PowerShell 5.1 Check-Index.
+          # checking the FULL current 180..latest additive manifest with this same native Windows PowerShell 5.1 Check-Index.
           $all=Get-Content 'BGXAI/UPDATER_V2/MODULES_V1.json' -Raw | ConvertFrom-Json
           # Test actual unmodified V2 hub Check-Index on the entire
           # production manifest using PowerShell 5.1; NO game/root access.
@@ -95,22 +95,22 @@ jobs:
           $check=@'
           $all=Get-Content 'BGXAI/UPDATER_V2/MODULES_V1.json' -Raw | ConvertFrom-Json
           $mods=@(Check-Index $all)
-          if($mods.Count -ne 22){throw 'Native V2 actual full manifest count must be 22 (180-201)'}
-          $expectedCodes=180..201
+          if($mods.Count -lt 22){throw 'Native V2 full manifest cannot drop original 180-201'}
+          $expectedCodes=180..([int]$mods[-1].code)
           for($i=0;$i -lt $expectedCodes.Count;$i++){if([int]$mods[$i].code -ne $expectedCodes[$i]){throw ('Native V2 module ordering changed at '+$i)}}
           if($mods[1].mode -cne 'guarded' -or $mods[2].mode -cne 'guarded' -or $mods[3].mode -cne 'readonly' -or $mods[4].mode -cne 'readonly' -or $mods[5].mode -cne 'guarded' -or $mods[6].mode -cne 'guarded' -or $mods[7].mode -cne 'guarded'){throw 'Native V2 R48 R49 R50 consent or recovery mode invalid'}
           if($mods[20].mode -cne 'guarded' -or $mods[20].approval -cne 'INSTALL_BGXAI_V5D_NPC_ONLY_GUARDED'){throw 'Native V2 module200 V5D guarded approval invalid'}
           if($mods[21].mode -cne 'readonly' -or $mods[21].entry -cne 'BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py'){throw 'Native V2 module201 read-only entry invalid'}
           $latest=Assert-Current201 $mods
-          if([int]$latest -ne 201){throw 'Native V2 exact current module201 pin invalid'}
-          Write-Host 'BGXAI V2 ORIGINAL HUB FULL 180-201 INDEX NATIVE PASS'
+          if([int]$latest -lt 201 -or [int]$latest -ne [int]$mods[-1].code){throw 'Native V2 current module201 pin or higher module invalid'}
+          Write-Host 'BGXAI V2 ORIGINAL HUB FULL 180..latest ADDITIVE INDEX NATIVE PASS'
           '@
           [IO.File]::WriteAllText($probe,$sourceOnly+"`n"+$check,[Text.Encoding]::ASCII)
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File $probe
           $mods=@($all.modules)
           $old=@($mods | Where-Object { $_.code -eq 180 })
           if($old.Count -ne 1){throw 'Missing original safe readonly module180'}
-          if($mods.Count -ne 22){throw 'Wrong full V2 manifest module count (expected 180-201)'}
+          if($mods.Count -lt 22){throw 'Wrong full V2 manifest: original modules180-201 lost'}
           $one=@{schema=1;channel='BGXAI_ONEFILE_MODULES_V2';branch='bg-eet-ai';modules=$old;notes='Original immutable hub exact one-entry selftest'}
           $fixture=Join-Path $env:RUNNER_TEMP 'bgxai_v2_original_180_selftest.json'
           $json=ConvertTo-Json -InputObject $one -Depth 20
