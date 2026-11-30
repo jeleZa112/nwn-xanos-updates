@@ -321,6 +321,25 @@ function Run-SelfTest {
  $obj.modules[0] | Add-Member -NotePropertyName approval -NotePropertyValue 'OPEN_BGXAI_INVALID_TOKEN'
  try{$null=Check-Index $obj;throw 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'}
  catch{if($_.Exception.Message -ceq 'SELFTEST_INVALID_GUARDED_APPROVAL_ACCEPTED'){throw}}
+ # Explicit regression for user's old module201 rerun with old SHA.
+ $fresh201=[pscustomobject]@{
+  code=201;mode='readonly';commit=$Require201Commit;
+  entry='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py';
+  files=@(
+    [pscustomobject]@{path='BGXAI/UPDATER_V2/BGXAI_MODULE201_CLOSE_NATIVE_READONLY.py';size=$Require201Size;sha256=$Require201Sha},
+    [pscustomobject]@{path='BGXAI/UPDATER_V2/BGXAI_CLOSE_RANGE_COHERENT_NATIVE_PREVIEW_RO.py';size=9113;sha256='0e89877868995ad9d5ff3bdcaff1d21a26a54f079e2f0b4b12f235388e60c294'}
+  )
+ }
+ $now201=[int](Assert-Current201 @($fresh201))
+ if($now201 -ne 201){throw 'SELFTEST_FRESH201_REJECTED'}
+ $stale201=$fresh201 | ConvertTo-Json -Depth 8 | ConvertFrom-Json
+ $stale201.files[0].size=8476
+ $stale201.files[0].sha256='e68e28a8f2101b81b83cac6a071e94c9443e8395758f8cf74ea46af9eeff3ee9'
+ try{$null=Assert-Current201 @($stale201);throw 'SELFTEST_STALE201_WAS_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_STALE201_WAS_ACCEPTED'){throw}}
+ try{$null=Assert-Current201 @();throw 'SELFTEST_MISSING201_WAS_ACCEPTED'}
+ catch{if($_.Exception.Message -ceq 'SELFTEST_MISSING201_WAS_ACCEPTED'){throw}}
+ Write-Host 'BGXAI_V2_201_STALE_PIN_AND_MISSING_MODULE_REJECTED_PASS'
  if($IndexFixturePath -ne ''){
   $actual=Get-Content -LiteralPath $IndexFixturePath -Raw -Encoding UTF8 | ConvertFrom-Json
   $active=@(Check-Index $actual)
