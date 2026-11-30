@@ -212,6 +212,7 @@ run('repeat attempt suppressed without actual native selection change',function(
   a.m_curAction.m_actionID=472;a.m_bInActionExecution=1
   assert(execute(a,a.m_id,c)==-1 and #orders==1)
   a.m_curAction.m_actionID=0;a.m_bInActionExecution=0
+  a.m_queuedActions.m_nCount=0 -- first native action has completed
   local d=assert(pick(a,'TRIGGER'))
   st.combatArm[a.m_id]=d
   a.m_curAction.m_actionID=472;a.m_bInActionExecution=1
