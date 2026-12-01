@@ -25,3 +25,22 @@ This record captures the user's direct listening feedback. It does not claim ind
 - Model fine-tuning: not performed.
 - Deployment: not approved.
 - Sole updater: existing `BG_VOICE_UPDATE.cmd` (ELIOT 1.1.2 / 303-file master selftest pass); no standalone generator/updater introduced.
+
+
+## Next source-audio gate — no more generation
+
+On inspection of the existing `RUN_TARGETED_RETAKES_V1.py` from the user's `ELIOT_V62_CURRENT_CODE.zip` (2026-12-01), the current eight-job batch is already implemented with correct true Hi-Fi parameters (`reference_wav_path`, `prompt_wav_path`, verified `prompt_text`) and Shtorm-specific `+` phonetic markup. The user's latest listening comment refers to `NEW C_SHTORM_STRESS_DIAGNOSTIC`, indicating that at least the new diagnostic audio has been heard. **Do not call GPU generation again without missing evidence.**
+
+The assistant already has the older V6.2 package containing the baseline, English reference, and 18 historical candidates. **Missing evidence** is the *actual output WAV bytes* of the new eight candidates and their receipts from the user's Windows directory:
+
+`%USERPROFILE%\\Documents\\BG_VOICE_RU\\FULL_PRODUCTION\\ELIOT_SOUND\\MASTER_V6\\TARGETED_RETAKES_V1_1\\`
+
+Request only a **read-only ZIP** of:
+
+- `CANDIDATES/*.wav` (eight already generated WAVs, when present);
+- `RECEIPTS/*.json` (eight matching SHA receipts);
+- `FROZEN_TARGETED_PLAN.json` and optional `QA/*.json` / `OPEN_TARGETED_RETAKES_REVIEW.html`.
+
+Do not include the old master game files or 18 historical WAV; those were already provided. User need only package, not install, regenerate, listen to English, edit JSON, or repeat MASTER_SELFTEST.
+
+After obtaining bytes: verify file count and receipt hashes; recover the exact OH86185 winner; compare each new true-Hi-Fi result against EN original, old Russian baseline and phonetic Shtorm anchor for all three IDs using the existing ASR/tempo caches plus bounded acoustic analysis. Compare timbre, intelligibility, accent, timing and acting as separate gates. Keep model weights, approved WAVs, game files and updater unchanged. If no new Hi-Fi satisfies pronunciation + actor identity, propose **a single narrowly controlled retake** with an evidenced delta, not another eight-way blind sweep.
