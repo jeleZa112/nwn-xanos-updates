@@ -1,0 +1,20 @@
+{
+  "schema": "ELIOT_SOUND_MASTER_RUNTIME_UPDATE_V1",
+  "project": "ELIOT_SOUND_MASTER",
+  "version": "6.2.1",
+  "commit": "e6e63ba44034948b6de72d915aec466cf608a85e",
+  "runtime_generated_files": [
+    "OPEN_ELIOT_SOUND_MASTER_REVIEW.html"
+  ],
+  "runtime_launchers": [
+    "START_ELIOT_MASTER.cmd"
+  ],
+  "files": [
+    {
+      "path": "ELIOT_SOUND_MASTER/V6_2_1/VERSION.json",
+      "target": "VERSION.json",
+      "sha256": "f8c36d4b6f7ac2df25b4e7e6ca44229df7aa0900679f68cfa4ad515ef9fba8db",
+      "size": 1101
+    }
+  ]
+}
