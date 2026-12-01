@@ -4,7 +4,7 @@
   "path": "BG_VOICE_CORE.py",
   "commit": "8ad477648e8db3783a435b76b16081657756f03f",
   "sha256": "b946bc4299f11962f27c4b2f328493dbb4b8c5a5b723eb1ae92288d4085dbd5d",
-  "notes": "--review-only --limit 16: offline, no inference, rank 7155 unprotected pairs from validated QA report; create real Stable/Per_line/EN WAV audition packet and technical PCM flags inside the existing ONE report ZIP. No user-choice edits, no original-WAV writes. Manual and IMOEN75 protected. ZIP rebuilt atomically and CRC verified; tests include idempotence. Does not claim to judge emotional acting automatically. ELIOT SOUND unified updater: --eliot-update / --eliot-status; local SHA-gated V6.2.1 package repair, no audio/game/model writes. 4.10.1 fixes embedded runtime extraction to stop at #BGVOICE_PYTHON_END; prevents Windows batch tail from entering Python self-test. 4.10.2 adds the missing stdlib hashlib import used by ELIOT dispatcher before executing the pinned ELIOT updater module. 4.10.2 fixes ELIOT dispatch by importing hashlib in the BG Voice core before checking the pinned updater SHA256. ELIOT updater 1.1.0 selects an existing Python interpreter with NumPy for the offline master selftest, preferring ELIOT_PYTHON and the known VoxCPM2 project venv; no dependency installation. ELIOT 6.2.1 runtime manifest updated to accept the verified local in-progress master registry state; updater 1.1.0 and all audio/model payload pins unchanged.",
+  "notes": "--review-only --limit 16: offline, no inference, rank 7155 unprotected pairs from validated QA report; create real Stable/Per_line/EN WAV audition packet and technical PCM flags inside the existing ONE report ZIP. No user-choice edits, no original-WAV writes. Manual and IMOEN75 protected. ZIP rebuilt atomically and CRC verified; tests include idempotence. Does not claim to judge emotional acting automatically. ELIOT SOUND unified updater: --eliot-update / --eliot-status; local SHA-gated V6.2.1 package repair, no audio/game/model writes. 4.10.1 fixes embedded runtime extraction to stop at #BGVOICE_PYTHON_END; prevents Windows batch tail from entering Python self-test. 4.10.2 adds the missing stdlib hashlib import used by ELIOT dispatcher before executing the pinned ELIOT updater module. 4.10.2 fixes ELIOT dispatch by importing hashlib in the BG Voice core before checking the pinned updater SHA256. ELIOT updater 1.1.0 selects an existing Python interpreter with NumPy for the offline master selftest, preferring ELIOT_PYTHON and the known VoxCPM2 project venv; no dependency installation. ELIOT 6.2.1 runtime manifest updated to accept the verified local in-progress master registry state; updater 1.1.0 and all audio/model payload pins unchanged. ELIOT updater 1.1.1 forces UTF-8/backslashreplace for the isolated master selftest subprocess tree so combining stress marks do not fail on Windows CP1251 consoles.",
   "movie_core": {
     "version": "1.11.0",
     "path": "BG_VOICE_MOVIE_CORE.py",
@@ -28,11 +28,11 @@
   "eliot_sound": {
     "version": "6.2.1",
     "updater_path": "BG_VOICE_ELIOT_UPDATE.py",
-    "updater_commit": "8f3a899b11d70eed030c575854923b7350e1d83f",
-    "updater_sha256": "e87dcc014581a4b4f142df31e807c7ba8a170a28bd1379f0bd1e0b5be85bc689",
+    "updater_commit": "af2653a0e417537517e989bf3b7b84bfbdf20742",
+    "updater_sha256": "625ee11fbc634f7b6536e0f20cdff29f56b709dba0c74dd9ad3a757b522f2f5e",
     "manifest_path": "ELIOT_SOUND_RUNTIME_MANIFEST.json",
     "manifest_commit": "37133632af07499569a024aef4dac1e6af3a2334",
     "manifest_sha256": "fbf35815de2241b027a24b1228eda2844f639dabf4b4325c8d4c7f4a18744d5b",
-    "updater_version": "1.1.0"
+    "updater_version": "1.1.1"
   }
 }
