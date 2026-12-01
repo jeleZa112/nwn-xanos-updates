@@ -1,0 +1,36 @@
+{
+  "project": "ELIOT_SOUND_MASTER",
+  "version": "6.2.2",
+  "date": "2026-12-02",
+  "status": "UNIFIED_BG_VOICE_UPDATER_CHANNEL_V1; TRUE_HIFI_ACCENT_IDENTITY_PROBE_V1; THREE_CONTROLLED_JOBS; NO_MODEL_TRAINING",
+  "targeted_candidates": 11,
+  "new_probe_candidates": 3,
+  "models": {
+    "primary": "OpenBMB VoxCPM2 Hi-Fi",
+    "acting": "OpenBMB VoxCPM2 Controllable",
+    "diagnostic": "ArtShtorm Shtorm-VoxCPM2-RU"
+  },
+  "new_pronunciation_gate": "RUAccent CPU draft + curated dictionary review + user-authorized controlled experiment; generated WAV still requires phonetic and user listening review; no automatic approval",
+  "accent_identity_probe": {
+    "schema": "ELIOT_V6_2_2_ACCENT_IDENTITY_PROBE_V1",
+    "output": "Documents/BG_VOICE_RU/FULL_PRODUCTION/ELIOT_SOUND/MASTER_V6/TARGETED_RETAKES_V1_2",
+    "jobs": 3,
+    "mode": "true_hifi",
+    "reference": "original English actor WAV is used for both reference_wav_path and prompt_wav_path with its verified English transcript",
+    "control": "English native-Russian-diction cue while preserving original speaker identity",
+    "same_seed_cfg_steps_as_previous_hifi": true,
+    "shtorm_audio_used_as_prompt": false,
+    "old_wavs_overwritten": false,
+    "game_modified": false
+  },
+  "tempo_guard": "V2: CPU faster-whisper word timestamps + VAD; excludes long trailing silence; total WAV duration is informational only; human review remains final",
+  "review_audio_preload": "metadata",
+  "updater": {
+    "host": "BG_VOICE_UPDATE.cmd",
+    "channel": "ELIOT_SOUND",
+    "command": "BG_VOICE_UPDATE.cmd --check-update --eliot-update",
+    "network_manifest": "BG_VOICE_RUNTIME_MANIFEST.json",
+    "local_package_integrity": "MASTER_SHA256.json",
+    "generated_reports": "RUN_OUTPUT"
+  }
+}
