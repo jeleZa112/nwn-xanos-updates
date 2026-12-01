@@ -1,0 +1,28 @@
+{
+  "project": "ELIOT_SOUND_MASTER",
+  "version": "6.2.1",
+  "date": "2026-12-01",
+  "status": "AUTO_UPDATE_INTEGRATED_RUNTIME_REVIEW_AND_LAUNCHER_SEPARATED_FROM_STATIC_SHA",
+  "targeted_candidates": 8,
+  "models": {
+    "primary": "OpenBMB VoxCPM2 Hi-Fi",
+    "acting": "OpenBMB VoxCPM2 Controllable",
+    "diagnostic": "ArtShtorm Shtorm-VoxCPM2-RU"
+  },
+  "new_pronunciation_gate": "RUAccent CPU draft + human verification + curated target lexicon; audio stress remains human/phonetic QA",
+  "tempo_guard": "V2: CPU faster-whisper word timestamps + VAD; excludes long trailing silence; total WAV duration is informational only; human review remains final",
+  "review_audio_preload": "metadata",
+  "auto_updater": {
+    "entrypoint": "BG_VOICE_UPDATE.cmd",
+    "mode": "--eliot-sound-master",
+    "channel": "ELIOT_SOUND_MASTER_RUNTIME_MANIFEST.json",
+    "integrity": "SHA256 pinned; allowlisted code and metadata only",
+    "cadence_hours": 6,
+    "runtime_generated_files": [
+      "OPEN_ELIOT_SOUND_MASTER_REVIEW.html"
+    ],
+    "runtime_launchers": [
+      "START_ELIOT_MASTER.cmd"
+    ]
+  }
+}
