@@ -67,7 +67,7 @@ def jobs():
         {
             "id": "OH80870", "variant": "D_HIFI_NATIVE_RU_IDENTITY_CUE",
             "seed": 173865452, "cfg": 2.0, "steps": 12,
-            "text": "Би́тва прои́грана! Еретики́! Сложи́те ору́жие и предста́ньте пред ми́лостью Шар!",
+            "text": "Би́тва прои́грана, еретики́! Сложи́те ору́жие и предста́ньте пред ми́лостью Шар!",
             "style": "Preserve the exact reference speaker's vocal identity, timbre, pitch range, resonance and authoritative, severe character performance. Speak Russian with natural native pronunciation, correct lexical stress and short unstressed vowels. Keep consonants clear without over-articulation. Make the line commanding but controlled; do not rush or stretch stressed vowels. Preserve the original speaker's cadence and emotional force."
         },
     ]
@@ -139,7 +139,7 @@ def validate_inputs():
         "schema": "ELIOT_V6_2_2_ACCENT_IDENTITY_PROBE_V1",
         "status": "PREFLIGHT_PASS_NO_AUDIO_GENERATED",
         "experiment": "TRUE_HIFI_ORIGINAL_ACTOR_REFERENCE_PLUS_NATIVE_RUSSIAN_CONTROL_CUE",
-        "only_changed_variable": "English control instruction; model, EN reference/prompt, transcript, seed, CFG and steps held constant against previous true Hi-Fi candidates",
+        "controlled_delta": "English native-Russian control instruction on all three lines; OH80870 also uses the comma phrasing of the user-preferred Shtorm diagnostic. Base model, original EN reference/prompt, transcript, seed, CFG and steps remain fixed",
         "not_used": ["Shtorm WAV as prompt audio (would introduce a conflicting speaker cue)", "Shtorm '+' markup in VoxCPM2 text", "time-stretch", "post-processing", "model fine-tuning"],
         "sources": {sid: {"en_sha256": sha_file(EVID/"EN_ORIGINALS"/(sid+"_EN.wav")),
                           "baseline_ru_sha256": sha_file(EVID/"PRIOR_BASELINE"/(sid+"__ELIOT_BASE_RU.wav")),
