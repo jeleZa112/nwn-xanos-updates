@@ -3,7 +3,7 @@
   "version": "4.10.1",
   "path": "BG_VOICE_CORE.py",
   "commit": "81e57a6bb6c70c57532094da2755a8620a86efce",
-  "sha256": "9683bca8f1b5b3d3a502ee83d425441ec8b600c4ee6bbb2a5c9b91008bee9475",
+  "sha256": "f6e558b02be733d9f4e8f3c2c05d0eae68f668e820da4e86903702a2cd4669cd",
   "notes": "--review-only --limit 16: offline, no inference, rank 7155 unprotected pairs from validated QA report; create real Stable/Per_line/EN WAV audition packet and technical PCM flags inside the existing ONE report ZIP. No user-choice edits, no original-WAV writes. Manual and IMOEN75 protected. ZIP rebuilt atomically and CRC verified; tests include idempotence. Does not claim to judge emotional acting automatically. ELIOT SOUND unified updater: --eliot-update / --eliot-status; local SHA-gated V6.2.1 package repair, no audio/game/model writes. 4.10.1 fixes embedded runtime extraction to stop at #BGVOICE_PYTHON_END; prevents Windows batch tail from entering Python self-test.",
   "movie_core": {
     "version": "1.11.0",
