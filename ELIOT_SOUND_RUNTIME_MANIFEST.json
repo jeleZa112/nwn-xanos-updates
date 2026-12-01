@@ -1,28 +1,66 @@
 {
   "schema": "ELIOT_SOUND_RUNTIME_MANIFEST_V1",
   "project": "ELIOT_SOUND_MASTER",
-  "version": "6.2.1",
-  "files_commit": "8b1e42ed3de65ec59fb7ccd337391f592e638902",
-  "files": [],
+  "version": "6.2.2",
+  "files_commit": "ee29b779f33d6c84d301fd7fbfb92451a7a8aa94",
+  "files": [
+    {
+      "path": "ELIOT_SOUND_MASTER.py",
+      "raw_path": "ELIOT_SOUND_MASTER/V6_2_2/ELIOT_SOUND_MASTER.py",
+      "sha256": "e9b1823d75853f4742ec36a439fc525fc46225d942f68418171cb227bc749da9",
+      "size": 18131,
+      "max_bytes": 250000,
+      "required_existing": true,
+      "accepted_local_sha256": [
+        "8b4fe0173bef0ede78b35c0e2d31d9b0c9276798942268823f2a2bd78403047e"
+      ]
+    },
+    {
+      "path": "START_ELIOT_MASTER.cmd",
+      "raw_path": "ELIOT_SOUND_MASTER/V6_2_2/START_ELIOT_MASTER.cmd",
+      "sha256": "94b11b95087453b6b7d7e61ae77d82fe98c1727af536f3a0d8fdc820015e0be1",
+      "size": 4860,
+      "max_bytes": 12000,
+      "required_existing": true,
+      "accepted_local_sha256": [
+        "be32e4adb5b3927011530a9ce4f3e09f84b1df5a7697ca2ef6eae20234a26012"
+      ]
+    },
+    {
+      "path": "RUN_TARGETED_RETAKES_V2.py",
+      "raw_path": "ELIOT_SOUND_MASTER/V6_2_2/RUN_TARGETED_RETAKES_V2.py",
+      "sha256": "e497c7e30a5f07c961ebc47f96aa77915e3836d6b03372b1769415774477daf2",
+      "size": 21074,
+      "max_bytes": 30000,
+      "required_existing": false,
+      "accepted_local_sha256": []
+    }
+  ],
   "known_local": {
     "ELIOT_SOUND_MASTER.py": [
       "a6c3079368f78279a51c4c3ec20316e7ea02a75aa00898da0a53e19b5c3af93e",
-      "8b4fe0173bef0ede78b35c0e2d31d9b0c9276798942268823f2a2bd78403047e"
+      "8b4fe0173bef0ede78b35c0e2d31d9b0c9276798942268823f2a2bd78403047e",
+      "e9b1823d75853f4742ec36a439fc525fc46225d942f68418171cb227bc749da9"
     ],
     "START_ELIOT_MASTER.cmd": [
       "ec0bc625dbfe579fc28e7dcd5349c381b8c53d954b2f3d35d7452a11d960fcc4",
-      "be32e4adb5b3927011530a9ce4f3e09f84b1df5a7697ca2ef6eae20234a26012"
+      "be32e4adb5b3927011530a9ce4f3e09f84b1df5a7697ca2ef6eae20234a26012",
+      "b33ce66dbfc8dfc3b02d82dd7a1f789bb8c18f9e46bffb4f925d77e6f08fac6d",
+      "94b11b95087453b6b7d7e61ae77d82fe98c1727af536f3a0d8fdc820015e0be1"
     ],
     "RUN_TARGETED_RETAKES_V1.py": "b9638588113e2f6f1d20154de03e19fe7a94ed4bb552ef9bc78820868f191aab",
     "README_RU.md": "a39021eab66749629a1cb0f6baab075e3d2f38f1afd5c22107d75499cd33fe67",
     "VERSION.json": [
       "0c65183b11a7b652788b660a157166c164d81dfdea92234f6cb4b42877869caa",
-      "f4b7eb3dce914f4e62d2912371b7d2859453486c5d36101ef1099ce1bc9f8eb8"
+      "f4b7eb3dce914f4e62d2912371b7d2859453486c5d36101ef1099ce1bc9f8eb8",
+      "b0edc668b0d526910730f73f38195b3fd8ffbf9b491d2c22e4a054d286fa5389"
     ],
     "MASTER_SHA256.json": [
       "b42fc7f21242f458ef01334517bb9589c5d2bd151f285414b3db2355116f3a01",
       "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
-      "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c"
+      "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c",
+      "3a9027b9ecef990a99f39d121fcd010fe2c53bb68e922813e97a13d7265cb962",
+      "05d8de0acf5ea4b4aba38ed2be562a4911449c17c81387cbb76b71bac6d6c97f"
     ],
     "RUN_EN_REFERENCE_VERIFICATION_V2.py": "0cf8ce5f45e42a2b110f9bd62afc35d7b7478b7360518c99c0c7c445932da047",
     "START_EN_REFERENCE_VERIFICATION_V2.cmd": "37cc5cc3cb0114486f62fe88b0a6c3b58b39e85ee639aaa159e78ef1bc54d25f",
@@ -30,88 +68,44 @@
     "README_FIX_RU.md": "6d42dfab3f3e4e76b858d869dd386b55b018b7ec634d4c1db16823506b4432dc",
     "EN_REFERENCE_EVIDENCE_RU.md": "c962c6f759d30022474de9c3167e381cf487115b74e4804fcd9783552fcd2826"
   },
-  "patches": [
-    {
-      "path": "ELIOT_SOUND_MASTER.py",
-      "from_sha256": "a6c3079368f78279a51c4c3ec20316e7ea02a75aa00898da0a53e19b5c3af93e",
-      "to_sha256": "8b4fe0173bef0ede78b35c0e2d31d9b0c9276798942268823f2a2bd78403047e",
-      "replacements": [
-        {
-          "old": "en=f\"EVIDENCE/NEW10_ACTING/EN_ORIGINALS/{sid}_EN.wav\";base=f\"EVIDENCE/NEW10_ACTING/PRIOR_BASELINE/{sid}__ELIOT_BASE_RU.wav\"",
-          "new": "en=f\"../EVIDENCE/NEW10_ACTING/EN_ORIGINALS/{sid}_EN.wav\";base=f\"../EVIDENCE/NEW10_ACTING/PRIOR_BASELINE/{sid}__ELIOT_BASE_RU.wav\""
-        },
-        {
-          "old": "wav=f\"EVIDENCE/NEW10_ACTING/CANDIDATES/{key}.wav\"",
-          "new": "wav=f\"../EVIDENCE/NEW10_ACTING/CANDIDATES/{key}.wav\""
-        },
-        {
-          "old": "EVIDENCE/KHALD35_CAUSAL/ELIOT_KHALD35_CAUSAL_V1/INPUT/{file}",
-          "new": "../EVIDENCE/KHALD35_CAUSAL/ELIOT_KHALD35_CAUSAL_V1/INPUT/{file}"
-        },
-        {
-          "old": "EVIDENCE/KHALD35_CAUSAL/ELIOT_KHALD35_CAUSAL_V1/OPEN_3_EXISTING_REVIEW.html",
-          "new": "../EVIDENCE/KHALD35_CAUSAL/ELIOT_KHALD35_CAUSAL_V1/OPEN_3_EXISTING_REVIEW.html"
-        },
-        {
-          "old": "EVIDENCE/KHALD35_REVIEW_CHECKPOINT_RU_20261201.md",
-          "new": "../EVIDENCE/KHALD35_REVIEW_CHECKPOINT_RU_20261201.md"
-        },
-        {
-          "old": "EVIDENCE/KHALD35_CAUSAL/KHALD35_CONSOLE_AND_REVIEW_RESULT_RU.md",
-          "new": "../EVIDENCE/KHALD35_CAUSAL/KHALD35_CONSOLE_AND_REVIEW_RESULT_RU.md"
-        },
-        {
-          "old": "DOCS/ELIOT_SOUND_MASTER_V6_CANONICAL_PLAN_RU.md",
-          "new": "../DOCS/ELIOT_SOUND_MASTER_V6_CANONICAL_PLAN_RU.md"
-        },
-        {
-          "old": "DOCS/ELIOT_MODEL_REGISTRY_V6.json",
-          "new": "../DOCS/ELIOT_MODEL_REGISTRY_V6.json"
-        },
-        {
-          "old": "DOCS/TARGETED_RETAKES_PLAN_V1.json",
-          "new": "../DOCS/TARGETED_RETAKES_PLAN_V1.json"
-        },
-        {
-          "old": "path=ROOT/'OPEN_ELIOT_SOUND_MASTER_REVIEW.html';path.write_text(''.join(out),encoding='utf-8')",
-          "new": "OUT.mkdir(parents=True,exist_ok=True);path=OUT/'OPEN_ELIOT_SOUND_MASTER_REVIEW.html';path.write_text(''.join(out),encoding='utf-8')"
-        }
-      ]
-    },
-    {
-      "path": "START_ELIOT_MASTER.cmd",
-      "from_sha256": "ec0bc625dbfe579fc28e7dcd5349c381b8c53d954b2f3d35d7452a11d960fcc4",
-      "to_sha256": "be32e4adb5b3927011530a9ce4f3e09f84b1df5a7697ca2ef6eae20234a26012",
-      "replacements": [
-        {
-          "old": "start \"\" \"%~dp0OPEN_ELIOT_SOUND_MASTER_REVIEW.html\"",
-          "new": "start \"\" \"%~dp0RUN_OUTPUT\\OPEN_ELIOT_SOUND_MASTER_REVIEW.html\""
-        }
-      ]
-    }
-  ],
+  "patches": [],
   "version_from_sha256": [
     "0c65183b11a7b652788b660a157166c164d81dfdea92234f6cb4b42877869caa",
-    "f4b7eb3dce914f4e62d2912371b7d2859453486c5d36101ef1099ce1bc9f8eb8"
+    "f4b7eb3dce914f4e62d2912371b7d2859453486c5d36101ef1099ce1bc9f8eb8",
+    "b0edc668b0d526910730f73f38195b3fd8ffbf9b491d2c22e4a054d286fa5389"
   ],
   "version_payload": {
     "project": "ELIOT_SOUND_MASTER",
-    "version": "6.2.1",
-    "date": "2026-12-01",
-    "status": "UNIFIED_BG_VOICE_UPDATER_CHANNEL_V1; EN_MACHINE_GATE_INTEGRATED; REVIEW_OUTPUT_SEPARATED_FROM_IMMUTABLE_PACKAGE",
-    "targeted_candidates": 8,
+    "version": "6.2.2",
+    "date": "2026-12-02",
+    "status": "UNIFIED_BG_VOICE_UPDATER_CHANNEL_V1; TRUE_HIFI_ACCENT_IDENTITY_PROBE_V1; THREE_CONTROLLED_JOBS; NO_MODEL_TRAINING",
+    "targeted_candidates": 11,
+    "new_probe_candidates": 3,
     "models": {
       "primary": "OpenBMB VoxCPM2 Hi-Fi",
       "acting": "OpenBMB VoxCPM2 Controllable",
       "diagnostic": "ArtShtorm Shtorm-VoxCPM2-RU"
     },
-    "new_pronunciation_gate": "RUAccent CPU draft + human verification + curated target lexicon; audio stress remains human/phonetic QA",
+    "new_pronunciation_gate": "RUAccent CPU draft + curated dictionary review + user-authorized controlled experiment; generated WAV still requires phonetic and user listening review; no automatic approval",
+    "accent_identity_probe": {
+      "schema": "ELIOT_V6_2_2_ACCENT_IDENTITY_PROBE_V1",
+      "output": "Documents/BG_VOICE_RU/FULL_PRODUCTION/ELIOT_SOUND/MASTER_V6/TARGETED_RETAKES_V1_2",
+      "jobs": 3,
+      "mode": "true_hifi",
+      "reference": "original English actor WAV is used for both reference_wav_path and prompt_wav_path with its verified English transcript",
+      "control": "English native-Russian-diction cue while preserving original speaker identity",
+      "same_seed_cfg_steps_as_previous_hifi": true,
+      "OH80870_phrase_grouping": "comma after проиграна, matching the user's preferred Shtorm diagnostic",
+      "shtorm_audio_used_as_prompt": false,
+      "old_wavs_overwritten": false,
+      "game_modified": false
+    },
     "tempo_guard": "V2: CPU faster-whisper word timestamps + VAD; excludes long trailing silence; total WAV duration is informational only; human review remains final",
     "review_audio_preload": "metadata",
     "updater": {
       "host": "BG_VOICE_UPDATE.cmd",
       "channel": "ELIOT_SOUND",
-      "command": "BG_VOICE_UPDATE.cmd --eliot-update",
+      "command": "BG_VOICE_UPDATE.cmd --check-update --eliot-update",
       "network_manifest": "BG_VOICE_RUNTIME_MANIFEST.json",
       "local_package_integrity": "MASTER_SHA256.json",
       "generated_reports": "RUN_OUTPUT"
@@ -120,15 +114,17 @@
   "master_from_sha256": [
     "b42fc7f21242f458ef01334517bb9589c5d2bd151f285414b3db2355116f3a01",
     "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
-    "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c"
+    "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c",
+    "3a9027b9ecef990a99f39d121fcd010fe2c53bb68e922813e97a13d7265cb962"
   ],
-  "master_to_sha256": "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
+  "master_to_sha256": "05d8de0acf5ea4b4aba38ed2be562a4911449c17c81387cbb76b71bac6d6c97f",
   "managed_local_sha256": {
-    "ELIOT_SOUND_MASTER.py": "8b4fe0173bef0ede78b35c0e2d31d9b0c9276798942268823f2a2bd78403047e",
-    "START_ELIOT_MASTER.cmd": "be32e4adb5b3927011530a9ce4f3e09f84b1df5a7697ca2ef6eae20234a26012",
+    "ELIOT_SOUND_MASTER.py": "e9b1823d75853f4742ec36a439fc525fc46225d942f68418171cb227bc749da9",
+    "START_ELIOT_MASTER.cmd": "94b11b95087453b6b7d7e61ae77d82fe98c1727af536f3a0d8fdc820015e0be1",
     "RUN_TARGETED_RETAKES_V1.py": "b9638588113e2f6f1d20154de03e19fe7a94ed4bb552ef9bc78820868f191aab",
+    "RUN_TARGETED_RETAKES_V2.py": "e497c7e30a5f07c961ebc47f96aa77915e3836d6b03372b1769415774477daf2",
     "README_RU.md": "a39021eab66749629a1cb0f6baab075e3d2f38f1afd5c22107d75499cd33fe67",
-    "VERSION.json": "f4b7eb3dce914f4e62d2912371b7d2859453486c5d36101ef1099ce1bc9f8eb8",
+    "VERSION.json": "b0edc668b0d526910730f73f38195b3fd8ffbf9b491d2c22e4a054d286fa5389",
     "RUN_EN_REFERENCE_VERIFICATION_V2.py": "0cf8ce5f45e42a2b110f9bd62afc35d7b7478b7360518c99c0c7c445932da047",
     "START_EN_REFERENCE_VERIFICATION_V2.cmd": "37cc5cc3cb0114486f62fe88b0a6c3b58b39e85ee639aaa159e78ef1bc54d25f",
     "INTEGRATION_README_RU.md": "101b92d4c1cce5637eb0735d81da0a50ae2da9ca146a52588fbbd712ca66f41c",
@@ -138,5 +134,5 @@
   "exclude_dynamic_from_master": [
     "OPEN_ELIOT_SOUND_MASTER_REVIEW.html"
   ],
-  "notes": " Reconciliation: accept verified in-progress local MASTER_SHA256.json state f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c; local ELIOT status reported integrity PASS across 303 entries. Final canonical target remains master_to_sha256."
+  "notes": "ELIOT SOUND 6.2.2 adds one explicit-confirmation menu action for three controlled true Hi-Fi probes. The original English actor WAV is used as both reference_wav_path and prompt_wav_path with the verified English transcript; an English control instruction requests native Russian connected speech while preserving actor identity. OH80870 uses the comma phrasing from the user's preferred Shtorm diagnostic. Shtorm WAV is not mixed into the prompt; Shtorm remains a phonetic diagnostic only. Outputs are isolated in TARGETED_RETAKES_V1_2; no model training, old WAV overwrite or game write. The existing BG_VOICE_UPDATE.cmd remains the sole updater."
 }
