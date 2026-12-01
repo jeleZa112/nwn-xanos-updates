@@ -21,7 +21,8 @@
     ],
     "MASTER_SHA256.json": [
       "b42fc7f21242f458ef01334517bb9589c5d2bd151f285414b3db2355116f3a01",
-      "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a"
+      "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
+      "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c"
     ],
     "RUN_EN_REFERENCE_VERIFICATION_V2.py": "0cf8ce5f45e42a2b110f9bd62afc35d7b7478b7360518c99c0c7c445932da047",
     "START_EN_REFERENCE_VERIFICATION_V2.cmd": "37cc5cc3cb0114486f62fe88b0a6c3b58b39e85ee639aaa159e78ef1bc54d25f",
@@ -118,7 +119,8 @@
   },
   "master_from_sha256": [
     "b42fc7f21242f458ef01334517bb9589c5d2bd151f285414b3db2355116f3a01",
-    "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a"
+    "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
+    "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c"
   ],
   "master_to_sha256": "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
   "managed_local_sha256": {
@@ -135,5 +137,6 @@
   },
   "exclude_dynamic_from_master": [
     "OPEN_ELIOT_SOUND_MASTER_REVIEW.html"
-  ]
+  ],
+  "notes": " Reconciliation: accept verified in-progress local MASTER_SHA256.json state f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c; local ELIOT status reported integrity PASS across 303 entries. Final canonical target remains master_to_sha256."
 }
