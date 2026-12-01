@@ -4,7 +4,7 @@
   "path": "BG_VOICE_CORE.py",
   "commit": "8ad477648e8db3783a435b76b16081657756f03f",
   "sha256": "b946bc4299f11962f27c4b2f328493dbb4b8c5a5b723eb1ae92288d4085dbd5d",
-  "notes": "--review-only --limit 16: offline, no inference, rank 7155 unprotected pairs from validated QA report; create real Stable/Per_line/EN WAV audition packet and technical PCM flags inside the existing ONE report ZIP. No user-choice edits, no original-WAV writes. Manual and IMOEN75 protected. ZIP rebuilt atomically and CRC verified; tests include idempotence. Does not claim to judge emotional acting automatically. ELIOT SOUND unified updater: --eliot-update / --eliot-status; local SHA-gated V6.2.1 package repair, no audio/game/model writes. 4.10.1 fixes embedded runtime extraction to stop at #BGVOICE_PYTHON_END; prevents Windows batch tail from entering Python self-test. 4.10.2 adds the missing stdlib hashlib import used by ELIOT dispatcher before executing the pinned ELIOT updater module. 4.10.2 fixes ELIOT dispatch by importing hashlib in the BG Voice core before checking the pinned updater SHA256.",
+  "notes": "--review-only --limit 16: offline, no inference, rank 7155 unprotected pairs from validated QA report; create real Stable/Per_line/EN WAV audition packet and technical PCM flags inside the existing ONE report ZIP. No user-choice edits, no original-WAV writes. Manual and IMOEN75 protected. ZIP rebuilt atomically and CRC verified; tests include idempotence. Does not claim to judge emotional acting automatically. ELIOT SOUND unified updater: --eliot-update / --eliot-status; local SHA-gated V6.2.1 package repair, no audio/game/model writes. 4.10.1 fixes embedded runtime extraction to stop at #BGVOICE_PYTHON_END; prevents Windows batch tail from entering Python self-test. 4.10.2 adds the missing stdlib hashlib import used by ELIOT dispatcher before executing the pinned ELIOT updater module. 4.10.2 fixes ELIOT dispatch by importing hashlib in the BG Voice core before checking the pinned updater SHA256. ELIOT updater 1.1.0 selects an existing Python interpreter with NumPy for the offline master selftest, preferring ELIOT_PYTHON and the known VoxCPM2 project venv; no dependency installation.",
   "movie_core": {
     "version": "1.11.0",
     "path": "BG_VOICE_MOVIE_CORE.py",
@@ -28,10 +28,11 @@
   "eliot_sound": {
     "version": "6.2.1",
     "updater_path": "BG_VOICE_ELIOT_UPDATE.py",
-    "updater_commit": "8b1e42ed3de65ec59fb7ccd337391f592e638902",
-    "updater_sha256": "e21cb5105889f6850aa791640e699a3a6e26a513a54b62aab1f046a316837498",
+    "updater_commit": "8f3a899b11d70eed030c575854923b7350e1d83f",
+    "updater_sha256": "e87dcc014581a4b4f142df31e807c7ba8a170a28bd1379f0bd1e0b5be85bc689",
     "manifest_path": "ELIOT_SOUND_RUNTIME_MANIFEST.json",
     "manifest_commit": "bbd0f6275706f87544ec62d7247e0d3dabd28fc9",
-    "manifest_sha256": "807cab457163f12526d120cce053fab2c65168bfcf49726a66457c433d425d76"
+    "manifest_sha256": "807cab457163f12526d120cce053fab2c65168bfcf49726a66457c433d425d76",
+    "updater_version": "1.1.0"
   }
 }
