@@ -11,7 +11,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '4.10.0-offline'
+VERSION = '4.10.1-offline'
 
 
 def _en_proof(path: Path) -> bool:
@@ -548,7 +548,7 @@ def main():
         _asr_cuda_bootstrap()
         return _asr_only(launcher,asr_limit)
     content = launcher.read_text(encoding='utf-8-sig')
-    body = content.split('\n#BGVOICE_PYTHON_START\n', 1)[1]
+    body = content.split('\n#BGVOICE_PYTHON_START\n', 1)[1].split('\n#BGVOICE_PYTHON_END\n', 1)[0]
     scope = {'__name__': 'bgvoice_embedded_runtime', '__file__': str(launcher)}
     exec(compile(body, str(launcher), 'exec'), scope)
     diagnostics = {'version': VERSION, 'root': str(launcher.parent)}
