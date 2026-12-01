@@ -44,3 +44,37 @@ BG Voice RU offline updater exit code: 0
 ## Правила продолжения
 
 GLOBAL PRIOR WORK GATE; не повторять уже подтверждённые работы. При SAFE_HOLD/STOP не делать автоматический rollback/retry. Один автообновлятор; никаких ручных ZIP-замен без необходимости.
+
+
+## User listening feedback — three targeted lines (2026-12-01)
+
+The user has now listened to the generated/review candidates and supplied these direct findings. Treat them as **USER_LISTENING_FEEDBACK**, not objective acoustic measurement and not final approval for game deployment:
+
+| Sound ID / line | Best current candidate identified by user | User's assessment | Status |
+|---|---|---|---|
+| OH86185 — «кое-что» | Exact candidate filename not supplied in this message; user says it is the only variant with acceptable «кое-что» | The word is acceptable, but the whole utterance has an audible accent | BEST_WORD_ONLY / ACCENT_REVIEW; candidate identity unresolved |
+| OH85857 — «делами» | `OH85857__C_SHTORM_PHONETIC` | «делами» is the only acceptable pronunciation; the candidate lacks the original voice/acting effect | PHONETIC_REFERENCE_ONLY / TIMBRE_AND_ACTING_FAIL |
+| OH80870 — «битва проиграна» | `NEW C_SHTORM_STRESS_DIAGNOSTIC` (mode/model shown as `shtorm`) | The only acceptable version of «битва проиграна» among reviewed candidates | STRESS_REFERENCE_ONLY / ORIGINAL_VOICE_NOT_YET_CONFIRMED |
+
+### Interpretation / method update
+
+- The best phonetic realization currently comes from Shtorm diagnostics, but Shtorm is **not** the final speaker-identity target.
+- Do not promote Shtorm candidates to final voice merely because the target word is clearer. Preserve the original English actor's timbre, cadence, pauses and character effect as a separate acceptance gate.
+- For OH85857, use `OH85857__C_SHTORM_PHONETIC` as the pronunciation/diction reference only. The next comparison must use the existing true Hi-Fi route with the original English reference WAV **and** its matching prompt WAV plus a verified spoken English transcript; keep `дела́ми` and natural pace. Do not use the old reference-only files historically named `A_HIFI` as true Hi-Fi evidence.
+- For OH80870, use `NEW C_SHTORM_STRESS_DIAGNOSTIC` as a phonetic/stress reference only. Reproduce the user's accepted «битва проиграна» realization while testing the original voice identity separately through true Hi-Fi. Keep dictionary stress `би́тва`, `прои́грана`; no orthographic rewriting to imitate a model error.
+- For OH86185, preserve the user's best-known word realization as a target, but the exact candidate ID/name must be recovered from the review report before any reuse. Improve the utterance's Russian accent/diction without changing the lexical text or approved English actor identity. Do not guess which WAV the user meant.
+- No additional broad model sweep. The next generation, if needed, is a narrow controlled comparison on these three IDs, using existing candidate WAVs as references and reusing all available ASR/ECAPA/timing caches. No overwrites; no changes to protected `OH80325` / `OH86187` or the previous 18 candidates.
+
+### Current gates
+
+- User listening: received for the three observations above.
+- Exact candidate ID for OH86185: MISSING_FROM_MESSAGE; recover from user's review ZIP/report before reuse.
+- True Hi-Fi actor/timbre comparison: NOT_YET_PASSED for these three results.
+- Acoustic stress verification of actual WAVs: NOT_MEASURED by this user message; listening feedback is not a calibrated acoustic test.
+- Model weights fine-tuning: NOT_PERFORMED.
+- Game/deployment: NOT_APPROVED; no WAV replacement or game writes.
+- Updater integration: remains closed at `BG_VOICE_UPDATE.cmd` / ELIOT updater 1.1.2 / MASTER SELFTEST 303 PASS. No second updater or standalone PowerShell generator.
+
+## Next concrete step
+
+Recover the exact OH86185 candidate filename from the review package; then prepare a **single, narrow true-Hi-Fi follow-up batch** for OH86185/OH85857/OH80870, using each Shtorm/word-level winner only as a phonetic reference and the corresponding original English actor sample as the speaker reference. Verify prompt audio/text alignment and tempo before GPU generation. Do not ask the user to listen to English; use the already available English transcript evidence and report any unresolved alignment as HOLD. User listens only to the resulting Russian A/B candidates.
