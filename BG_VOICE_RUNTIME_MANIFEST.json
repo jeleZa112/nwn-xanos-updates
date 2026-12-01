@@ -31,8 +31,8 @@
     "updater_commit": "cd72b1cb4997478d18282db57f0f315d077a4f8b",
     "updater_sha256": "f433f25bb2ec4186cf63baa00485222fc6c6c14eff3324806cb700965f909d5f",
     "manifest_path": "ELIOT_SOUND_RUNTIME_MANIFEST.json",
-    "manifest_commit": "da21ca6e0d10e0ee2c622fa92ed2871dd072aef3",
-    "manifest_sha256": "345238547b602f7d4df87ab5b48e908bc13b0b1648c464d2236e4b49551bbed4",
+    "manifest_commit": "d54bf7cf7eca9f5ecc5417180eb441c17250e4d0",
+    "manifest_sha256": "4c38d4580a158bd7013678af71ab615e7f7c71988d1dd47fbe6f08b6a64c45ab",
     "updater_version": "1.1.2"
   }
 }
