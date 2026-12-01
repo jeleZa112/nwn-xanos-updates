@@ -78,3 +78,16 @@ The user has now listened to the generated/review candidates and supplied these 
 ## Next concrete step
 
 Recover the exact OH86185 candidate filename from the review package; then prepare a **single, narrow true-Hi-Fi follow-up batch** for OH86185/OH85857/OH80870, using each Shtorm/word-level winner only as a phonetic reference and the corresponding original English actor sample as the speaker reference. Verify prompt audio/text alignment and tempo before GPU generation. Do not ask the user to listen to English; use the already available English transcript evidence and report any unresolved alignment as HOLD. User listens only to the resulting Russian A/B candidates.
+
+
+## Verified English prompt transcripts — no user English listening needed
+
+The exact current `EN_REFERENCE_TRANSCRIPTS_VERIFIED.json` was found in the conversation files. All three target transcripts have `verified=true` under the project's defined **machine-verification** route: three local Faster-Whisper-small CPU/int8 passes agree, original source WAV SHA matches, and canonical dialogue/context cross-check passes. This is explicitly recorded as `MACHINE_VERIFIED`, not human English listening:
+
+| Sound ID | Verified prompt text | Source WAV SHA256 |
+|---|---|---|
+| OH86185 | `You have done me a service, and I have promised you one in return.` | `4f16a5833d8fed8809d122c0ea1b387f78c3eb5873a1f8b9c9fbd14c02182c4d` |
+| OH85857 | `Go about your business for now. Cabrina will contact you shortly.` | `59ea3f73c298ec288d11df43d53a41570c70d1665a9cdcdd16fe28d2c65664a9` |
+| OH80870 | `The battle is lost, heretics. Lay down your arms and throw yourselves on the mercy of Shar.` | `2fc3426546a1e76e67adc36ae38de0eea1cc67abf30925a529fc01c1c49acd37` |
+
+Therefore the previous plan's true Hi-Fi prompt-text prerequisite is satisfied by the project's strict multi-pass machine-verification policy. **Do not ask the user to listen to English or manually approve these transcripts.** Recheck the local SHA pins in the normal read-only preflight; do not repeat ASR when the pinned cache is valid.
