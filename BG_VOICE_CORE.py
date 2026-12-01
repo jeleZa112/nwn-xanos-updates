@@ -11,7 +11,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '4.9.9-offline'
+VERSION = '4.10.0-offline'
 
 
 def _en_proof(path: Path) -> bool:
@@ -301,7 +301,7 @@ def _powershell_check_update(launcher: Path):
         db.execute("create table if not exists bgvoice_cached_engines "
                    "(version text primary key, sha256 text not null, source blob not null, at_utc text not null)")
         row = db.execute('select last_checked from bgvoice_update_status where slot=2').fetchone()
-        force = os.environ.get('BG_VOICE_FORCE_UPDATE','').lower() in ('1','true','yes')
+        force = (os.environ.get('BG_VOICE_FORCE_UPDATE','').lower() in ('1','true','yes') or '--eliot-update' in sys.argv or '--eliot-status' in sys.argv)
         if row and not force:
             try:
                 if (now-datetime.datetime.fromisoformat(row[0])).total_seconds() < 6*3600:
@@ -473,6 +473,56 @@ def _bgvoice_review_499(launcher, limit=16):
     return 0
 
 
+
+def _eliot_sound_dispatch(launcher: Path, status_only: bool = False) -> int:
+    prefix = 'https://raw.githubusercontent.com/jeleZa112/nwn-xanos-updates/'
+    try:
+        top_raw = _powershell_get(prefix + 'bg-voice-ru/BG_VOICE_RUNTIME_MANIFEST.json', 16384)
+        top = json.loads(top_raw.decode('utf-8'))
+        release = top.get('eliot_sound')
+        if not isinstance(release, dict) or release.get('version') != '6.2.1':
+            raise ValueError('ELIOT release block missing or unsupported')
+        updater_path = str(release.get('updater_path', ''))
+        updater_commit = str(release.get('updater_commit', ''))
+        updater_sha = str(release.get('updater_sha256', '')).lower()
+        manifest_path = str(release.get('manifest_path', ''))
+        manifest_commit = str(release.get('manifest_commit', ''))
+        manifest_sha = str(release.get('manifest_sha256', '')).lower()
+        if (updater_path != 'BG_VOICE_ELIOT_UPDATE.py' or
+            manifest_path != 'ELIOT_SOUND_RUNTIME_MANIFEST.json' or
+            not re.fullmatch(r'[0-9a-f]{40}', updater_commit) or
+            not re.fullmatch(r'[0-9a-f]{64}', updater_sha) or
+            not re.fullmatch(r'[0-9a-f]{40}', manifest_commit) or
+            not re.fullmatch(r'[0-9a-f]{64}', manifest_sha)):
+            raise ValueError('ELIOT updater pins invalid')
+        updater_raw = _powershell_get(prefix + updater_commit + '/' + updater_path, 100000)
+        if hashlib.sha256(updater_raw).hexdigest() != updater_sha:
+            raise ValueError('ELIOT updater SHA256 mismatch')
+        source = updater_raw.decode('utf-8-sig')
+        compile(source, '<bg_voice_eliot_update>', 'exec')
+        child = ("import sys; b=sys.stdin.buffer.read(); "
+                 "n={'__name__':'eliot_updater_selftest','__file__':'<bg_voice_eliot_update>'}; "
+                 "exec(compile(b,'<bg_voice_eliot_update>','exec'),n); "
+                 "raise SystemExit(n['selftest']())")
+        test = subprocess.run([sys.executable, '-c', child], input=updater_raw,
+                              capture_output=True, timeout=30, check=False)
+        if test.stdout:
+            print(test.stdout.decode('utf-8', 'replace').strip(), flush=True)
+        if test.returncode != 0 or b'ELIOT_UPDATER_SELFTEST_PASS' not in test.stdout:
+            if test.stderr:
+                print(test.stderr.decode('utf-8', 'replace')[-2000:], flush=True)
+            raise ValueError('ELIOT updater module selftest failed')
+        ns = {'__name__':'bgvoice_eliot_updater', '__file__':str(launcher)}
+        exec(compile(source, '<bg_voice_eliot_update>', 'exec'), ns)
+        if status_only:
+            return int(ns['status'](launcher, release, _powershell_get))
+        return int(ns['run'](launcher, release, _powershell_get))
+    except Exception as exc:
+        print('SAFE_HOLD_ELIOT_UPDATER', type(exc).__name__, str(exc)[:300], flush=True)
+        print('No retry, no rollback. BG Voice and ELIOT data were not changed by the dispatcher.', flush=True)
+        return 2
+
+
 def main():
     launcher = Path(__file__).resolve()
     next_version = _powershell_check_update(launcher)
@@ -480,6 +530,10 @@ def main():
         scope_next = {'__name__':'__main__','__file__':str(launcher)}
         exec(compile(next_version, '<bg_voice_next_core>', 'exec'), scope_next)
         return 0
+    if '--eliot-update' in sys.argv:
+        return _eliot_sound_dispatch(launcher, False)
+    if '--eliot-status' in sys.argv:
+        return _eliot_sound_dispatch(launcher, True)
     if '--qa-only' in sys.argv:
         return _bgvoice_qa_report(launcher)
     if '--review-only' in sys.argv:
