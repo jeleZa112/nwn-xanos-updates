@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 REPO_PREFIX = "https://raw.githubusercontent.com/jeleZa112/nwn-xanos-updates/"
 MAX_MANIFEST = 250000
 MAX_FILE = 500000
@@ -359,7 +359,7 @@ def run(launcher: Path, release: dict, downloader) -> int:
         "PYTHONIOENCODING": "utf-8:backslashreplace"
     })
     test = subprocess.run([str(selected_python), str(root / "ELIOT_SOUND_MASTER.py"), "--selftest"],
-                          cwd=str(root), capture_output=True, text=True, timeout=240, env=env)
+                          cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240, env=env)
     if test.returncode != 0 or "MASTER_SELFTEST_PASS" not in test.stdout:
         print(test.stdout[-6000:], flush=True)
         print(test.stderr[-2000:], flush=True)
