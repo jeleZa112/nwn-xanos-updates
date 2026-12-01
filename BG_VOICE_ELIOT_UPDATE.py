@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 REPO_PREFIX = "https://raw.githubusercontent.com/jeleZa112/nwn-xanos-updates/"
 MAX_MANIFEST = 250000
 MAX_FILE = 500000
@@ -310,6 +310,44 @@ def run(launcher: Path, release: dict, downloader) -> int:
     else:
         backup_root = None
 
+    # The master selftest must use the existing ELIOT environment, not the
+    # BG Voice embedded runtime Python. Prefer an explicit override, then the
+    # known ELIOT/VoxCPM2 venv, then package-local venvs. Never install deps.
+    candidates = []
+    explicit_python = os.environ.get("ELIOT_PYTHON", "").strip()
+    if explicit_python:
+        candidates.append(Path(explicit_python).expanduser())
+    home = Path.home()
+    candidates.extend([
+        home / "Downloads" / "BG_VOICE_RU_KELDORN_EMOTION_CLONING_PILOT_V1" /
+        "BG_VOICE_RU_KELDORN_CLONE_PILOT" / ".venv" / "Scripts" / "python.exe",
+        root / ".venv" / "Scripts" / "python.exe",
+        root.parent / ".venv" / "Scripts" / "python.exe",
+        Path(sys.executable),
+    ])
+    selected_python = None
+    seen_python = set()
+    for candidate in candidates:
+        try:
+            candidate = candidate.resolve()
+            key = str(candidate).casefold()
+            if key in seen_python or not candidate.is_file():
+                continue
+            seen_python.add(key)
+            probe = subprocess.run(
+                [str(candidate), "-c", "import numpy; print(numpy.__version__)"],
+                capture_output=True, text=True, timeout=20, check=False
+            )
+            if probe.returncode == 0:
+                selected_python = candidate
+                print("ELIOT_SELFTEST_PYTHON", str(candidate), "NUMPY", probe.stdout.strip(), flush=True)
+                break
+            print("ELIOT_PYTHON_SKIP", str(candidate), "NUMPY_UNAVAILABLE", flush=True)
+        except Exception as exc:
+            print("ELIOT_PYTHON_SKIP", str(candidate), type(exc).__name__, flush=True)
+    if selected_python is None:
+        raise EliotUpdateHold("NO_ELIOT_PYTHON_WITH_NUMPY; set ELIOT_PYTHON to the existing ELIOT venv")
+
     # The master selftest validates all package pins and offline guards. No synthesis.
     env = os.environ.copy()
     env.update({
@@ -317,7 +355,7 @@ def run(launcher: Path, release: dict, downloader) -> int:
         "HF_DATASETS_OFFLINE": "1", "MODELSCOPE_OFFLINE": "1",
         "TOKENIZERS_PARALLELISM": "false"
     })
-    test = subprocess.run([sys.executable, str(root / "ELIOT_SOUND_MASTER.py"), "--selftest"],
+    test = subprocess.run([str(selected_python), str(root / "ELIOT_SOUND_MASTER.py"), "--selftest"],
                           cwd=str(root), capture_output=True, text=True, timeout=240, env=env)
     if test.returncode != 0 or "MASTER_SELFTEST_PASS" not in test.stdout:
         print(test.stdout[-6000:], flush=True)
