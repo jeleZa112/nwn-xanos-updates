@@ -26,13 +26,13 @@
     "english_ser_and_russian_stress_inference_completed": false
   },
   "eliot_sound": {
-    "version": "6.2.1",
+    "version": "6.2.2",
     "updater_path": "BG_VOICE_ELIOT_UPDATE.py",
     "updater_commit": "cd72b1cb4997478d18282db57f0f315d077a4f8b",
     "updater_sha256": "f433f25bb2ec4186cf63baa00485222fc6c6c14eff3324806cb700965f909d5f",
     "manifest_path": "ELIOT_SOUND_RUNTIME_MANIFEST.json",
-    "manifest_commit": "37133632af07499569a024aef4dac1e6af3a2334",
-    "manifest_sha256": "fbf35815de2241b027a24b1228eda2844f639dabf4b4325c8d4c7f4a18744d5b",
+    "manifest_commit": "da21ca6e0d10e0ee2c622fa92ed2871dd072aef3",
+    "manifest_sha256": "345238547b602f7d4df87ab5b48e908bc13b0b1648c464d2236e4b49551bbed4",
     "updater_version": "1.1.2"
   }
 }
