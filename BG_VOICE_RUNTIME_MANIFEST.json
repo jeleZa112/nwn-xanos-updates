@@ -1,10 +1,10 @@
 {
   "project": "BG_VOICE_RU",
-  "version": "4.9.9",
+  "version": "4.10.0",
   "path": "BG_VOICE_CORE.py",
-  "commit": "93b62e5d67a5d73e5a2da32c1fbc5f08915871c6",
-  "sha256": "01ea0618d4446ea353538ba4c0dae0e389e4d3ce96380a7239b065bc0ebdfe0a",
-  "notes": "--review-only --limit 16: offline, no inference, rank 7155 unprotected pairs from validated QA report; create real Stable/Per_line/EN WAV audition packet and technical PCM flags inside the existing ONE report ZIP. No user-choice edits, no original-WAV writes. Manual and IMOEN75 protected. ZIP rebuilt atomically and CRC verified; tests include idempotence. Does not claim to judge emotional acting automatically.",
+  "commit": "89a361efadfe248bf0f6ea71cef59725930ec807",
+  "sha256": "b5fda7d4f96c499e39cc0103f6a95602d967530b4b864bb93610ab9c012cf645",
+  "notes": "--review-only --limit 16: offline, no inference, rank 7155 unprotected pairs from validated QA report; create real Stable/Per_line/EN WAV audition packet and technical PCM flags inside the existing ONE report ZIP. No user-choice edits, no original-WAV writes. Manual and IMOEN75 protected. ZIP rebuilt atomically and CRC verified; tests include idempotence. Does not claim to judge emotional acting automatically. ELIOT SOUND unified updater: --eliot-update / --eliot-status; local SHA-gated V6.2.1 package repair, no audio/game/model writes.",
   "movie_core": {
     "version": "1.11.0",
     "path": "BG_VOICE_MOVIE_CORE.py",
@@ -24,5 +24,14 @@
     "sha256": "cf395ab877b53cc05caf46c30eb2444350a4d0731674d5768ca933e8e673f9ae",
     "tts_allowed": false,
     "english_ser_and_russian_stress_inference_completed": false
+  },
+  "eliot_sound": {
+    "version": "6.2.1",
+    "updater_path": "BG_VOICE_ELIOT_UPDATE.py",
+    "updater_commit": "8b1e42ed3de65ec59fb7ccd337391f592e638902",
+    "updater_sha256": "e21cb5105889f6850aa791640e699a3a6e26a513a54b62aab1f046a316837498",
+    "manifest_path": "ELIOT_SOUND_RUNTIME_MANIFEST.json",
+    "manifest_commit": "edf32c8dfc0616bcd747c2481543acaf46cf2535",
+    "manifest_sha256": "3c0fbe54a3fa98fdfc8cb689ecdf680e330d5775a7c7d84aabb117346c3ac79b"
   }
 }
