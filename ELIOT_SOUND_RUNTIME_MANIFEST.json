@@ -2,7 +2,7 @@
   "schema": "ELIOT_SOUND_RUNTIME_MANIFEST_V1",
   "project": "ELIOT_SOUND_MASTER",
   "version": "6.2.2",
-  "files_commit": "ac4f31712591e55f6ef3a6b118c07ba20817aa60",
+  "files_commit": "ee29b779f33d6c84d301fd7fbfb92451a7a8aa94",
   "files": [
     {
       "path": "ELIOT_SOUND_MASTER.py",
@@ -18,8 +18,8 @@
     {
       "path": "START_ELIOT_MASTER.cmd",
       "raw_path": "ELIOT_SOUND_MASTER/V6_2_2/START_ELIOT_MASTER.cmd",
-      "sha256": "b33ce66dbfc8dfc3b02d82dd7a1f789bb8c18f9e46bffb4f925d77e6f08fac6d",
-      "size": 4720,
+      "sha256": "94b11b95087453b6b7d7e61ae77d82fe98c1727af536f3a0d8fdc820015e0be1",
+      "size": 4860,
       "max_bytes": 12000,
       "required_existing": true,
       "accepted_local_sha256": [
@@ -45,7 +45,8 @@
     "START_ELIOT_MASTER.cmd": [
       "ec0bc625dbfe579fc28e7dcd5349c381b8c53d954b2f3d35d7452a11d960fcc4",
       "be32e4adb5b3927011530a9ce4f3e09f84b1df5a7697ca2ef6eae20234a26012",
-      "b33ce66dbfc8dfc3b02d82dd7a1f789bb8c18f9e46bffb4f925d77e6f08fac6d"
+      "b33ce66dbfc8dfc3b02d82dd7a1f789bb8c18f9e46bffb4f925d77e6f08fac6d",
+      "94b11b95087453b6b7d7e61ae77d82fe98c1727af536f3a0d8fdc820015e0be1"
     ],
     "RUN_TARGETED_RETAKES_V1.py": "b9638588113e2f6f1d20154de03e19fe7a94ed4bb552ef9bc78820868f191aab",
     "README_RU.md": "a39021eab66749629a1cb0f6baab075e3d2f38f1afd5c22107d75499cd33fe67",
@@ -58,7 +59,8 @@
       "b42fc7f21242f458ef01334517bb9589c5d2bd151f285414b3db2355116f3a01",
       "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
       "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c",
-      "3a9027b9ecef990a99f39d121fcd010fe2c53bb68e922813e97a13d7265cb962"
+      "3a9027b9ecef990a99f39d121fcd010fe2c53bb68e922813e97a13d7265cb962",
+      "05d8de0acf5ea4b4aba38ed2be562a4911449c17c81387cbb76b71bac6d6c97f"
     ],
     "RUN_EN_REFERENCE_VERIFICATION_V2.py": "0cf8ce5f45e42a2b110f9bd62afc35d7b7478b7360518c99c0c7c445932da047",
     "START_EN_REFERENCE_VERIFICATION_V2.cmd": "37cc5cc3cb0114486f62fe88b0a6c3b58b39e85ee639aaa159e78ef1bc54d25f",
@@ -112,12 +114,13 @@
   "master_from_sha256": [
     "b42fc7f21242f458ef01334517bb9589c5d2bd151f285414b3db2355116f3a01",
     "80ceef6e87ec74b8861f94ea5dd06dac3f71422dce2ac9b01fcb68603196ce2a",
-    "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c"
+    "f1595e1e50642d72c371d489f412b330ce543e0c427a6e939140d7e5288a022c",
+    "3a9027b9ecef990a99f39d121fcd010fe2c53bb68e922813e97a13d7265cb962"
   ],
-  "master_to_sha256": "3a9027b9ecef990a99f39d121fcd010fe2c53bb68e922813e97a13d7265cb962",
+  "master_to_sha256": "05d8de0acf5ea4b4aba38ed2be562a4911449c17c81387cbb76b71bac6d6c97f",
   "managed_local_sha256": {
     "ELIOT_SOUND_MASTER.py": "e9b1823d75853f4742ec36a439fc525fc46225d942f68418171cb227bc749da9",
-    "START_ELIOT_MASTER.cmd": "b33ce66dbfc8dfc3b02d82dd7a1f789bb8c18f9e46bffb4f925d77e6f08fac6d",
+    "START_ELIOT_MASTER.cmd": "94b11b95087453b6b7d7e61ae77d82fe98c1727af536f3a0d8fdc820015e0be1",
     "RUN_TARGETED_RETAKES_V1.py": "b9638588113e2f6f1d20154de03e19fe7a94ed4bb552ef9bc78820868f191aab",
     "RUN_TARGETED_RETAKES_V2.py": "e497c7e30a5f07c961ebc47f96aa77915e3836d6b03372b1769415774477daf2",
     "README_RU.md": "a39021eab66749629a1cb0f6baab075e3d2f38f1afd5c22107d75499cd33fe67",
@@ -131,5 +134,5 @@
   "exclude_dynamic_from_master": [
     "OPEN_ELIOT_SOUND_MASTER_REVIEW.html"
   ],
-  "notes": "ELIOT SOUND 6.2.2 adds one explicit-confirmation menu action for three controlled true Hi-Fi probes. The original English actor WAV is used as both reference and prompt with the verified English transcript; an English control instruction requests native Russian connected speech while preserving actor identity. OH80870 uses the user's preferred comma grouping. Shtorm WAV is not mixed into the prompt; Shtorm remains a phonetic diagnostic only. Outputs are isolated in TARGETED_RETAKES_V1_2; no model training, old WAV overwrite or game write. The only updater remains BG_VOICE_UPDATE.cmd."
+  "notes": "ELIOT SOUND 6.2.2 adds one explicit-confirmation menu action for three controlled true Hi-Fi probes. The original English actor WAV is used as both reference_wav_path and prompt_wav_path with the verified English transcript; an English control instruction requests native Russian connected speech while preserving actor identity. OH80870 uses the comma phrasing from the user's preferred Shtorm diagnostic. Shtorm WAV is not mixed into the prompt; Shtorm remains a phonetic diagnostic only. Outputs are isolated in TARGETED_RETAKES_V1_2; no model training, old WAV overwrite or game write. The existing BG_VOICE_UPDATE.cmd remains the sole updater."
 }
