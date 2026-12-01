@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 REPO_PREFIX = "https://raw.githubusercontent.com/jeleZa112/nwn-xanos-updates/"
 MAX_MANIFEST = 250000
 MAX_FILE = 500000
@@ -353,7 +353,10 @@ def run(launcher: Path, release: dict, downloader) -> int:
     env.update({
         "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
         "HF_DATASETS_OFFLINE": "1", "MODELSCOPE_OFFLINE": "1",
-        "TOKENIZERS_PARALLELISM": "false"
+        "TOKENIZERS_PARALLELISM": "false",
+        # Child selftests may print combining acute accents (U+0301); CP1251 cannot encode them.
+        # Force UTF-8 with a safe fallback for any remaining console-only characters.
+        "PYTHONIOENCODING": "utf-8:backslashreplace"
     })
     test = subprocess.run([str(selected_python), str(root / "ELIOT_SOUND_MASTER.py"), "--selftest"],
                           cwd=str(root), capture_output=True, text=True, timeout=240, env=env)
