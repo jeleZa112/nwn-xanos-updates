@@ -3,6 +3,7 @@
 from __future__ import annotations
 from pathlib import Path
 import importlib.util
+import hashlib
 import json
 import os
 import re
@@ -11,7 +12,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '4.10.1-offline'
+VERSION = '4.10.2-offline'
 
 
 def _en_proof(path: Path) -> bool:
