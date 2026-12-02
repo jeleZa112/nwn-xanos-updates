@@ -832,12 +832,17 @@
     {
       "date": "2026-12-02",
       "version": "1.0.2",
-      "change": "Built RU-only SODCIN01 candidate package; SHA256 0c08b1248838a88ccaf6e6c060a4ff5817285094a6cb32f3f58f02e68ce26500; 3008386 bytes; 22 members; ZIP CRC PASS; local selftest PASS; Windows GPU generation pending."
+      "change": "Built RU-only SODCIN01 candidate package; SHA256 90739bf790b244d8845f27795f80c2b0b8accf48a4ec3fb291844bbc49b9caa5; 3094593 bytes; 23 members; ZIP CRC PASS; local selftest PASS; Windows GPU generation pending."
     },
     {
       "date": "2026-12-02",
       "version": "1.0.2",
       "change": "Final package rebuild after embedding the non-self-referential project snapshot; this is the canonical package hash."
+    },
+    {
+      "date": "2026-12-02",
+      "version": "1.0.2",
+      "change": "Final package rebuild removed bytecode and self-test log; canonical SHA256 recorded."
     }
   ],
   "review_language_policy": {
@@ -924,8 +929,8 @@
     "actual_generation_completed": false,
     "local_selftest": "PASS",
     "zip_crc": "PASS",
-    "size_bytes": 3008386,
-    "sha256": "0c08b1248838a88ccaf6e6c060a4ff5817285094a6cb32f3f58f02e68ce26500",
-    "members": 22
+    "size_bytes": 3094593,
+    "sha256": "90739bf790b244d8845f27795f80c2b0b8accf48a4ec3fb291844bbc49b9caa5",
+    "members": 23
   }
 }
