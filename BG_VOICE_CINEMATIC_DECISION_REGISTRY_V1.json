@@ -1,6 +1,6 @@
 {
   "schema": "BGVOICE_CINEMATIC_DECISION_REGISTRY_V1",
-  "registry_version": "1.0.1",
+  "registry_version": "1.0.2",
   "updated_at": "2026-12-02",
   "canonicality": {
     "json_is_source_of_truth": true,
@@ -159,7 +159,13 @@
           "source_windows_report_status": "VIDEO/SCRIPT_QA marks all SODCIN01 RU drafts NOT_APPROVED and local subtitle text NOT_APPROVED.",
           "prior_user_phrase_17_nov": "The older \"оставляем\" decision refers to in-frame inscriptions/captions, not proof that all 18 narrator translations were approved.",
           "local_lua_strrefs_are": "candidate strrefs only; not proof of runtime activity or approved text."
-        }
+        },
+        "user_english_review_required": false,
+        "assistant_owns_english_qa": true,
+        "review_language": "RU_ONLY",
+        "candidate_tts_policy": "TARGETED_REVIEW_CANDIDATES_ONLY; no final mix or game install",
+        "final_tts_allowed": false,
+        "review_candidate_tts_allowed": true
       },
       "cues": [
         {
@@ -187,7 +193,11 @@
           "text_sha256_utf8": "b2325862459046dff34bcc53266243baa3005c2299ad2a3c0da4fbf5d63e31fe",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
           "special_note": "G01 phrase uses 'город Врата Балдура'; 'Врата' is the nominative plural form. Do not confuse it with G05 'Врат Балдура'. Name stress is not conclusively resolved.",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "selected_take_text": "Всего несколько недель назад зловещий Саревок едва не обрёк Врата Балдура на гибель.",
+          "selected_take_text_sha256_utf8": "b2325862459046dff34bcc53266243baa3005c2299ad2a3c0da4fbf5d63e31fe",
+          "selected_take_text_status": "TENTATIVE_TAKE_TEXT_RECOVERED_NOT_APPROVED",
+          "selected_take_text_source": "NEXT4_PHONETIC candidate text recovered from the verified project checkpoint; SHA matches existing recorded text hash."
         },
         {
           "cue_id": "SODCIN01_G02",
@@ -207,7 +217,11 @@
           ],
           "text_sha256_utf8": "80f8a24896a90e82e675a30fe5db6fe1efb5e4a3c970fc82574246267e061e36",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "selected_take_text": "Ты, как и он, — дитя Баала, погибшего бога убийств.",
+          "selected_take_text_sha256_utf8": "80f8a24896a90e82e675a30fe5db6fe1efb5e4a3c970fc82574246267e061e36",
+          "selected_take_text_status": "VOICE_REFERENCE_TEXT_ONLY",
+          "selected_take_text_source": "NARRATOR_B_PILOT text hash from cinematic registry; reference pilot only."
         },
         {
           "cue_id": "SODCIN01_G03",
@@ -233,7 +247,11 @@
           ],
           "text_sha256_utf8": "14001d2e179813a376c7c1905a6924879b59c5812f7d077ca787902b3148f4e0",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "selected_take_text": "Баал предвидел собственную смерть и породил смертных детей, надеясь однажды возродиться через них.",
+          "selected_take_text_sha256_utf8": "6b28b050d0142e4d86c37c4cd60687b576d189ce6348ac772ad74228b4b7c9d1",
+          "selected_take_text_status": "SELECTED_TAKE_TEXT_RECOVERED_NOT_SEPARATELY_APPROVED",
+          "selected_take_text_source": "Exact selected OLD_RU text recovered from QC_MANIFEST.json in BG_VOICE_RU_NEXT3_BATCH1_15_WAV_EN_RU_REVIEW_20261121.zip; WAV SHA matches selected take."
         },
         {
           "cue_id": "SODCIN01_G04",
@@ -259,7 +277,11 @@
           ],
           "text_sha256_utf8": "48954aff9fa142588335f86554d194d319b9e59220a530cc153f19a533b5edda",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "selected_take_text": "Саревок намеревался стать новым Повелителем Убийств… Ты сорвал его планы — и убил своего единокровного брата.",
+          "selected_take_text_sha256_utf8": "71d48bd771d9034b2b434ca5505b180175c2216f3dec8a6289b94a8349062bbc",
+          "selected_take_text_status": "SELECTED_TAKE_TEXT_RECOVERED_NOT_SEPARATELY_APPROVED",
+          "selected_take_text_source": "Exact selected V3_C text recovered from RESULTS/STATUS.json in BG_VOICE_RU_NEXT3_V3_CHECKED_REVIEW_20261121.zip; WAV SHA matches selected take."
         },
         {
           "cue_id": "SODCIN01_G05",
@@ -287,7 +309,11 @@
           "text_sha256_utf8": "ac14014ecd2cf5bb79837439fd52acc8cc38ec42229c9b1effe9b6035592155f",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
           "special_note": "The selected take is NEXT4_PHONETIC. The separate G05_ACCENT_COMPARE A/B/C package was only prepared as SOURCE-ONLY and was not run/selected. In this cue the phrase is 'Врат Балдура' (genitive plural); do not change it to 'Врата'. Name stress still requires acoustic verification.",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "selected_take_text": "После его смерти тебя стали называть героем Врат Балдура.",
+          "selected_take_text_sha256_utf8": "ac14014ecd2cf5bb79837439fd52acc8cc38ec42229c9b1effe9b6035592155f",
+          "selected_take_text_status": "SELECTED_TAKE_TEXT_RECOVERED_NOT_SEPARATELY_APPROVED",
+          "selected_take_text_source": "NEXT4 project checkpoint records user selection of the existing NEXT4_PHONETIC WAV; exact Russian wording is also present in the earlier QC manifest and its text SHA matches the registry take text."
         },
         {
           "cue_id": "SODCIN01_G06",
@@ -313,7 +339,11 @@
           ],
           "text_sha256_utf8": "6466e98c64ea64454be149a73976cd4a4bad764031a15ce525057f3e3d555776",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "selected_take_text": "Но теперь над городом нависла новая угроза: огромное войско, объявившее священный поход, повергло Побережье Мечей в смятение.",
+          "selected_take_text_sha256_utf8": "1dd80a8330b5aceceecd83744d206bf95b983d8ff45f245565c9fc60dce15fa6",
+          "selected_take_text_status": "SELECTED_TAKE_TEXT_RECOVERED_NOT_SEPARATELY_APPROVED",
+          "selected_take_text_source": "Exact selected OLD_RU text recovered from QC_MANIFEST.json; WAV SHA matches selected take."
         },
         {
           "cue_id": "SODCIN01_G07",
@@ -325,7 +355,14 @@
           "text_sha256_utf8": "d0bcfe8e5f93f30f2b1284afc7df9cfe4a0154ab55d20b88c6511ce8c4af3b62",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
           "special_note": "Do not infer a take from the literary draft or from another movie's similarly numbered cue.",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "assistant_ru_draft_candidate": "О предводительнице похода — харизматичной воительнице Каэлар Аргент — известно совсем немного.",
+          "assistant_ru_draft_candidate_sha256_utf8": "8ac51b0f26acbec6041db3920e89cacafdfc127a4054b89002e5c25d7726f35f",
+          "assistant_ru_draft_status": "EDITORIAL_CANDIDATE_NOT_USER_APPROVED",
+          "selected_take_text": null,
+          "selected_take_text_sha256_utf8": null,
+          "selected_take_text_status": "NO_SELECTED_TAKE",
+          "selected_take_text_source": "No user-selected WAV exists yet."
         },
         {
           "cue_id": "SODCIN01_G08",
@@ -364,7 +401,11 @@
               "decision_evidence": "VIDEO/RU10_HUMAN_DECISIONS/CORRECTION.json and ACCEPTED_3.csv",
               "meaning": "The user accepted this exact voice WAV only; text, timing, mix and game installation remain unapproved."
             }
-          ]
+          ],
+          "selected_take_text": "Последователи почитают её как Сияющую Госпожу, но её прошлое и намерения окутаны тайной.",
+          "selected_take_text_sha256_utf8": "52b01c65a7e60c51539ab2bfdff9394e701dfed5ffe5d2a92a556137b8d5fa34",
+          "selected_take_text_status": "VOICE_ACCEPTED_TEXT_NOT_APPROVED",
+          "selected_take_text_source": "Exact RU10 accepted-voice candidate text recovered from ALL_10.csv / TASKS.json; voice acceptance only, text not approved."
         },
         {
           "cue_id": "SODCIN01_G09",
@@ -390,7 +431,11 @@
           ],
           "text_sha256_utf8": "cd1290eebc1f541154fddaec4aba9299e276b3d9ed8aac0f22a83726247a3560",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "selected_take_text": "Одни утверждают, что она наделена божественной силой — героиня, посланная богами искоренить зло любой ценой.",
+          "selected_take_text_sha256_utf8": "346114f884a2684d7cda00a2e66bb45a77180f997cf2a2dc9a04d94b9e961d08",
+          "selected_take_text_status": "SELECTED_TAKE_TEXT_RECOVERED_NOT_SEPARATELY_APPROVED",
+          "selected_take_text_source": "Exact selected OLD_RU text recovered from QC_MANIFEST.json; WAV SHA matches selected take."
         },
         {
           "cue_id": "SODCIN01_G10",
@@ -454,7 +499,11 @@
               "decision_evidence": "VIDEO/RU10_HUMAN_DECISIONS/STRESS_REWORK_7.csv and VIDEO/RU_STRESS_RETAKES_7/STATUS.json",
               "meaning": "The old candidate is rejected for stress; the generated retake is not approved. User did not identify the incorrect word; do not guess."
             }
-          ]
+          ],
+          "selected_take_text": "Другие шепчут, будто она — ещё одно дитя Баала, идущее по стопам Саревока.",
+          "selected_take_text_sha256_utf8": "44a649e236bfc2999bb857dccf3cdfbe7d573edd3af46a6764ab04f2cffc80c0",
+          "selected_take_text_status": "REWORK_TEXT_RECOVERED_NOT_APPROVED",
+          "selected_take_text_source": "Exact RU10 old candidate text recovered from ALL_10.csv / STRESS_REWORK_7.csv; retake uses same text; neither text nor retake separately approved."
         },
         {
           "cue_id": "SODCIN01_G11",
@@ -466,10 +515,17 @@
           "text_sha256_utf8": "6ef39dccb7353b32f4168df811d30fa113321bef8ee1d1325dd766317645f5b8",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
           "special_note": "Do not infer a take from the literary draft or from another movie's similarly numbered cue.",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "assistant_ru_draft_candidate": "Но одно ясно: чтобы на Побережье Мечей воцарился хоть какой-то мир, Каэлар Аргент необходимо остановить.",
+          "assistant_ru_draft_candidate_sha256_utf8": "83a42342a32dc8428c9faf1bfbdf523e9a3098d37d59c3dee1a13ac76c0377e5",
+          "assistant_ru_draft_status": "EDITORIAL_CANDIDATE_NOT_USER_APPROVED",
+          "selected_take_text": null,
+          "selected_take_text_sha256_utf8": null,
+          "selected_take_text_status": "NO_SELECTED_TAKE",
+          "selected_take_text_source": "No user-selected WAV exists yet."
         }
       ],
-      "next_safe_action": "Human-listen to the 11 original-source context clips in BGVOICE_SODCIN01_SOURCE_REVIEW_V1.zip and mark only actual English word/name corrections; then recover the exact installed approved RU narrator-subtitle text/source. No TTS, mix or game install until both source/text gates are closed.",
+      "next_safe_action": "Run the Russian-only SODCIN01 targeted package for G01 accent A/B, G07 and G11; user reviews only Russian text/audio. Preserve all prior selected takes. G08 text and G10 old-vs-retake decision remain separate.",
       "project_historical_asr_hypotheses_total": 18,
       "project_historical_asr_hypotheses_breakdown": {
         "INTRO15F": 7,
@@ -762,6 +818,114 @@
       "tts_executed": false,
       "original_audio_modified": false,
       "existing_russian_wav_modified": false
+    },
+    {
+      "date": "2026-12-02",
+      "version": "1.0.2",
+      "change": "Added permanent RU-only user review policy; recovered exact selected-take text from historical WAV manifests; corrected text-to-WAV mapping; recorded assistant-owned English QA limits; staged targeted RU-only SODCIN01 candidates without changing protected takes."
+    },
+    {
+      "date": "2026-12-02",
+      "version": "1.0.2",
+      "change": "Verified Russian-only targeted SODCIN01 package; added package SHA/CRC and public caption/name cross-check sources. No Windows generation or game write claimed."
+    },
+    {
+      "date": "2026-12-02",
+      "version": "1.0.2",
+      "change": "Built RU-only SODCIN01 candidate package; SHA256 0c08b1248838a88ccaf6e6c060a4ff5817285094a6cb32f3f58f02e68ce26500; 3008386 bytes; 22 members; ZIP CRC PASS; local selftest PASS; Windows GPU generation pending."
+    },
+    {
+      "date": "2026-12-02",
+      "version": "1.0.2",
+      "change": "Final package rebuild after embedding the non-self-referential project snapshot; this is the canonical package hash."
     }
-  ]
+  ],
+  "review_language_policy": {
+    "user_review_language": "RU_ONLY",
+    "assistant_owns_english_qa": true,
+    "user_must_not_be_asked_to_listen_to_english": true,
+    "user_must_not_be_asked_to_transcribe_or_rate_english": true,
+    "user_role": "Review Russian wording, Russian voice, acting, naturalness and final suitability only.",
+    "assistant_role": "Verify English source/transcript, speaker, meaning, canonical names, translation and alignment using available source evidence.",
+    "review_interface_rule": "All user-facing listening pages show Russian text and Russian audio only. English reference audio may be an internal model input but must not be presented as a user review item."
+  },
+  "source_text_reconciliation": {
+    "recovered_qc_archive": {
+      "name": "BG_VOICE_RU_NEXT3_BATCH1_15_WAV_EN_RU_REVIEW_20261121.zip",
+      "sha256": "d797271d63df64f8c45145863425b9c2200fefec095722c83bf775cf298689bf",
+      "zip_crc": "PASS",
+      "members": 35,
+      "result": "Recovered exact text-to-WAV pairs for SODCIN01_G03/G05/G06/G09; SHA matched the selected user takes where applicable."
+    },
+    "selected_take_texts_recovered": {
+      "G01": "NEW_PHONETIC candidate text matched to recorded SHA; tentative only.",
+      "G02": "Narrator B pilot reference text matched to recorded SHA.",
+      "G03": "OLD_RU selected take exact text recovered; earlier registry draft text did not match this WAV.",
+      "G04": "V3_C selected take exact text recovered; earlier registry draft text did not match this WAV.",
+      "G05": "NEXT4_PHONETIC selected take exact text recovered; hash matches.",
+      "G06": "OLD_RU selected take exact text recovered; earlier registry draft text did not match this WAV.",
+      "G08": "Accepted voice text recovered; text remains unapproved.",
+      "G09": "OLD_RU selected take exact text recovered; earlier registry draft text did not match this WAV.",
+      "G10": "Old REWORK text and existing retake text recovered; exact stress error was never specified."
+    },
+    "canonical_name_corrections": {
+      "Saravak": "Sarevok → Саревок",
+      "Baal": "Bhaal → Баал",
+      "Kalar": "Caelar Argent → Каэлар Аргент",
+      "Taylor": "Caelar Argent → Каэлар Аргент"
+    },
+    "english_qa_status": "ASSISTANT_SOURCE_RECONCILIATION_PARTIAL",
+    "english_qa_limitations": "Historical SODCIN01 ASR hypotheses are indexed. Public caption evidence corroborates later cue content and canonical lore sources verify proper names. G01-G03 exact word-for-word audio transcription has not been freshly rerun through an independent ASR engine in this environment. This is an assistant-side evidence gap, not a task for the user.",
+    "user_english_review_required": false,
+    "public_caption_crosscheck": {
+      "url": "https://www.dailymotion.com/video/xab2vbq",
+      "status": "PUBLIC_AUTO_CAPTION_TRANSCRIPT_CORROBORATION_NOT_HUMAN_CERTIFIED",
+      "supports": "Narration content for later SODCIN01 cues, including crusade, Caelar, Shining Lady, divine-hero claim, Bhaalspawn/Sarevok and final call to stop Caelar.",
+      "caption_errors": "Caption transcript renders proper names as Sarevak/Kalar and deity as Baal; these spellings are corrected against canonical game references.",
+      "limitation": "Use as corroboration, not as a human-certified word-for-word transcript."
+    },
+    "canonical_name_authorities": [
+      {
+        "name": "Caelar Argent",
+        "url": "https://baldursgate.fandom.com/wiki/Caelar_Argent",
+        "use": "Canonical in-game spelling of the crusade leader."
+      },
+      {
+        "name": "Opening cinematic source description",
+        "url": "https://baldursgate.fandom.com/wiki/Cinematics_%28Baldur%27s_Gate%3A_Siege_of_Dragonspear%29",
+        "use": "Confirms opening cinematic introduces Caelar Argent and that narrator is Kevin Michael Richardson, also Sarevok's voice."
+      },
+      {
+        "name": "Beamdog opening cinematic",
+        "url": "https://www.youtube.com/watch?v=Ea2eU4vCubA",
+        "use": "Official publisher's opening cinematic reference; not presented to user for English review."
+      }
+    ]
+  },
+  "production_candidate_package": {
+    "name": "BGVOICE_SODCIN01_RU_ONLY_V1.zip",
+    "scope": [
+      "SODCIN01_G01_ACCENT_A",
+      "SODCIN01_G01_ACCENT_B",
+      "SODCIN01_G07_V1",
+      "SODCIN01_G11_V1"
+    ],
+    "existing_assets_reused": [
+      "SODCIN01_G02_NARRATOR_B",
+      "SODCIN01_G04_V3_C",
+      "SODCIN01_G08_ACCEPTED_VOICE",
+      "SODCIN01_G10_OLD_REWORK",
+      "SODCIN01_G10_STRESS_RETAKE"
+    ],
+    "user_review": "Russian text and Russian audio only",
+    "game_write": false,
+    "final_mix": false,
+    "status": "SOURCE_ONLY_AWAITING_WINDOWS_GPU_RUN",
+    "actual_generation_completed": false,
+    "local_selftest": "PASS",
+    "zip_crc": "PASS",
+    "size_bytes": 3008386,
+    "sha256": "0c08b1248838a88ccaf6e6c060a4ff5817285094a6cb32f3f58f02e68ce26500",
+    "members": 22
+  }
 }
