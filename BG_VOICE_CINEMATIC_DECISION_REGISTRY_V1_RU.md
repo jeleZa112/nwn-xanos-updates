@@ -158,4 +158,6 @@ SODCIN01 занесён полностью (11/11). История INTRO15F/IWIN
 Это SOURCE-ONLY пакет: реальная Windows GPU генерация ещё не выполнялась.
 
 
-**Канонический пакет:** `BGVOICE_SODCIN01_RU_ONLY_V1.zip` · 3008386 bytes · SHA256 `0c08b1248838a88ccaf6e6c060a4ff5817285094a6cb32f3f58f02e68ce26500` · CRC PASS.
+
+
+**Канонический пакет:** `BGVOICE_SODCIN01_RU_ONLY_V1.zip` · 3094593 bytes · SHA256 `90739bf790b244d8845f27795f80c2b0b8accf48a4ec3fb291844bbc49b9caa5` · CRC PASS · 23 members.
