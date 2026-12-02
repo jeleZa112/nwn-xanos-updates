@@ -1,6 +1,6 @@
 {
   "schema": "BGVOICE_CINEMATIC_DECISION_REGISTRY_V1",
-  "registry_version": "1.0.0",
+  "registry_version": "1.0.1",
   "updated_at": "2026-12-02",
   "canonicality": {
     "json_is_source_of_truth": true,
@@ -77,6 +77,33 @@
       "name": "BG_VOICE_RU_MOVIE_RU10_LISTENING_DECISIONS.csv",
       "sha256": "66ed31310f77d2079b4232ed2e631298990e39b761f23a0ef0642dd584d6698b",
       "role": "user listening decisions; later user clarification changed UNREVIEWED interpretation: no decision means good variant; SODCIN01_G08 accepted voice, SODCIN01_G10 REWORK_STRESS"
+    },
+    {
+      "name": "SOURCE_WINDOWS_VIDEO_REPORT_20261123.zip",
+      "sha256": "9ea9089666061a3b29a9d8fb9a1bb0822958438af28e45acc2faee12fb447b19",
+      "bytes": 45686549,
+      "members": 81,
+      "zip_crc": "PASS",
+      "role": "verified source report containing 4 existing CDX23-derived SODCIN01 EN speech windows, exact G08 accepted WAV SHA, exact G10 rejected WAV SHA and unapproved retake SHA."
+    },
+    {
+      "name": "MOVIE37_SOURCE_LEDGER_V2_1.json",
+      "sha256": "e565533738362fcce86a3a971509bcd0a6c50dca7168d29bee7c334859e53bcb",
+      "bytes": 75050,
+      "role": "37-group ledger; contains 11 SODCIN01 English ASR hypotheses, all UNVERIFIED_EN_ASR; Russian drafts are not approved and ledger is not synced to installed game locale."
+    },
+    {
+      "name": "BGVOICE_SODCIN01_SOURCE_REVIEW_V1.zip",
+      "sha256": "aef4645ef698b4af8e277c1a35667b68fdeba77a1c56fc9f40394b6f6fd5fb21",
+      "bytes": 21092069,
+      "zip_crc": "PASS",
+      "role": "11 original OGG context review clips + 4 pre-existing CDX23-derived speech helper clips; READ ONLY, no TTS/game write."
+    },
+    {
+      "name": "ЭЛИОТ_ЭТАЛОН_BG_VOICE_RU.md",
+      "sha256": "5cc9e92f8140b9871da02183acba80f72ab9765d5f4cd08389e68a468b70f153",
+      "bytes": 195561,
+      "role": "clarifies the 17 Nov \"оставляем\" decision referred to in-frame captions, not approved narrator translations."
     }
   ],
   "movies": {
@@ -84,7 +111,7 @@
       "title_ru": "Осада Драконьего Копья",
       "video_file": "SODCIN01.WBM",
       "cue_count": 11,
-      "historical_asr_segments": 18,
+      "historical_asr_segments": 11,
       "source": {
         "audio_file": "SODCIN01_ORIGINAL.ogg",
         "audio_sha256": "544bbd8880e9fdd7065e72ec0922a902d8d72db561151bf8656250071f0e5aac",
@@ -102,9 +129,9 @@
         "full_current_game_source": "NOT_VERIFIED"
       },
       "source_and_text_gates": {
-        "english_asr": "18 historical segments; hypotheses only, not approved transcript",
+        "english_asr": "18 historical hypotheses across INTRO15F (7) + SODCIN01 (11); all are hypotheses only. The 11 SODCIN01 texts are now indexed individually; none is marked human-verified.",
         "original_audio": "ARCHIVED_SOURCE_SHA_VERIFIED",
-        "approved_russian_subtitle_exact_text": "NOT_RECOVERED_IN_THIS_AUDIT",
+        "approved_russian_subtitle_exact_text": "NOT_RECOVERED; DNR_V1 GAME_RU_TIMELINE.json has 0 SODCIN01 rows; current local BGEE.LUA strrefs are candidate references only.",
         "local_lua_candidate_strrefs": [
           271345,
           271347,
@@ -120,11 +147,19 @@
           "SODCIN01_G07-G08": 271353,
           "SODCIN01_G09-G10": 271354
         },
-        "subtitle_crosswalk": "PARTIAL_SOURCE_ONLY; local Lua candidates do not prove current runtime activity or exact approved WBM text",
+        "subtitle_crosswalk": "PARTIAL_SOURCE_ONLY; 11 historical English ASR hypotheses and local Lua candidate strrefs are indexed, but exact approved RU narrator-subtitle text and runtime-active WBM mapping are not verified.",
         "fps": "Archived WBM metadata reports 24 fps; R35.14 comparison found 96.17% overlap at 24 fps among tested candidates. This is a candidate timeline, not a final frame-accurate proof.",
         "tts_allowed": false,
         "game_install_allowed": false,
-        "final_movie_mix": "NOT_APPROVED_NOT_COMPLETED"
+        "final_movie_mix": "NOT_APPROVED_NOT_COMPLETED",
+        "original_audio_audit": "ARCHIVED_SOURCE_SHA_VERIFIED; 11/11 context clips prepared from the existing OGG for human listening; 4 pre-existing CDX23-derived speech references included as helper clips. No new ASR or human transcript approval claimed.",
+        "subtitle_source_audit": {
+          "DNR_V1_GAME_RU_TIMELINE_rows_total": 40,
+          "DNR_V1_GAME_RU_TIMELINE_SODCIN01_rows": 0,
+          "source_windows_report_status": "VIDEO/SCRIPT_QA marks all SODCIN01 RU drafts NOT_APPROVED and local subtitle text NOT_APPROVED.",
+          "prior_user_phrase_17_nov": "The older \"оставляем\" decision refers to in-frame inscriptions/captions, not proof that all 18 narrator translations were approved.",
+          "local_lua_strrefs_are": "candidate strrefs only; not proof of runtime activity or approved text."
+        }
       },
       "cues": [
         {
@@ -296,8 +331,8 @@
           "cue_id": "SODCIN01_G08",
           "voice_decision": "USER_ACCEPTED_VOICE_ONLY_TEXT_NOT_APPROVED",
           "current_take": "RU10_ACCEPTED_VOICE_CANDIDATE",
-          "current_take_sha256": null,
-          "sha_status": "SHA_NOT_RECOVERED_IN_THIS_REGISTRY_PASS",
+          "current_take_sha256": "4087c728c760c6a348889151b01681827cb804594a3338813298785b458d6c15",
+          "sha_status": "RECOVERED_AND_VERIFIED_FROM_SOURCE_WINDOWS_VIDEO_REPORT_20261123",
           "protected_from_overwrite": true,
           "history": [
             {
@@ -306,12 +341,30 @@
               "take": "RU10_CANDIDATE",
               "sha256": null,
               "reason": "User clarification changed UNREVIEWED interpretation: the user said an undecided item meant it was a good variant. SODCIN01_G08 is one of the three accepted voice variants. Exact SHA is recorded in the original RU10 task/report but was not recovered in this audit; do not ask the user to re-listen or regenerate."
+            },
+            {
+              "date": "2026-12-02",
+              "status": "SHA_RECOVERED_AND_VERIFIED",
+              "take": "RU10_ACCEPTED_VOICE_CANDIDATE",
+              "sha256": "4087c728c760c6a348889151b01681827cb804594a3338813298785b458d6c15",
+              "reason": "Exact accepted WAV recovered from VIDEO/RU_CANDIDATES_10/WAV/SODCIN01_G08.wav in the 81-member SOURCE_WINDOWS_VIDEO_REPORT_20261123.zip; user decision remains voice-only."
             }
           ],
           "text_sha256_utf8": "5ce4fb9611b34a645d8bf1afb44eba87dae54acfbececbf8012632c148293059",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE__EXISTING_VOICE_ACCEPTED_TEXT_NOT_APPROVED",
           "special_note": "The voice choice is protected. The literary text/title 'Сияющая Госпожа' still requires comparison with the approved game localization; voice acceptance is not text approval.",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "recovered_asset_evidence": [
+            {
+              "date": "2026-12-02",
+              "take": "RU10_ACCEPTED_VOICE_CANDIDATE",
+              "sha256": "4087c728c760c6a348889151b01681827cb804594a3338813298785b458d6c15",
+              "archive_member": "VIDEO/RU_CANDIDATES_10/WAV/SODCIN01_G08.wav",
+              "archive_sha256": "9ea9089666061a3b29a9d8fb9a1bb0822958438af28e45acc2faee12fb447b19",
+              "decision_evidence": "VIDEO/RU10_HUMAN_DECISIONS/CORRECTION.json and ACCEPTED_3.csv",
+              "meaning": "The user accepted this exact voice WAV only; text, timing, mix and game installation remain unapproved."
+            }
+          ]
         },
         {
           "cue_id": "SODCIN01_G09",
@@ -343,10 +396,10 @@
           "cue_id": "SODCIN01_G10",
           "voice_decision": "REWORK_STRESS_ON_SPECIFIC_OLD_CANDIDATE",
           "current_take": "RU10_OLD_CANDIDATE",
-          "current_take_sha256": null,
-          "sha_status": "OLD_CANDIDATE_SHA_NOT_RECOVERED_IN_THIS_PASS",
+          "current_take_sha256": "926806e8da3473ca26235584b82db09f1e15f3cdebe1d20cdecf643693e003c9",
+          "sha_status": "OLD_CANDIDATE_AND_RETAKE_SHA_RECOVERED_AND_VERIFIED",
           "retake_candidate_status": "GENERATED_2026-11-23_NOT_HUMAN_APPROVED",
-          "retake_candidate_sha256": null,
+          "retake_candidate_sha256": "b0993abb8c190bbdff9e39a46b6ac5a5e163a0b8225a1455006aa113599719ef",
           "protected_from_overwrite": true,
           "history": [
             {
@@ -362,11 +415,46 @@
               "take": "RU_STRESS_RETAKE_7",
               "sha256": null,
               "reason": "A new Shtorm retake candidate was generated in the seven-retake batch; the Windows report states human_acceptance_of_retake=0. Do not treat it as approved."
+            },
+            {
+              "date": "2026-12-02",
+              "status": "SHA_RECOVERED_AND_VERIFIED",
+              "take": "RU10_OLD_CANDIDATE",
+              "sha256": "926806e8da3473ca26235584b82db09f1e15f3cdebe1d20cdecf643693e003c9",
+              "reason": "Exact old candidate recovered from VIDEO/RU_CANDIDATES_10/WAV/SODCIN01_G10.wav in the verified 81-member source report."
+            },
+            {
+              "date": "2026-12-02",
+              "status": "RETAKE_SHA_RECOVERED_NOT_APPROVED",
+              "take": "RU_STRESS_RETAKE_7",
+              "sha256": "b0993abb8c190bbdff9e39a46b6ac5a5e163a0b8225a1455006aa113599719ef",
+              "reason": "Exact retake recovered from VIDEO/RU_STRESS_RETAKES_7/WAV/SODCIN01_G10.wav. The same archive STATUS.json explicitly says human_acceptance_of_retake=0 and wrong_stress_word_specified_by_user=false."
             }
           ],
           "text_sha256_utf8": "8c220aff08a89513c51355bd2b85409640a0944fabd39ece55343e0c96efbfdd",
           "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
-          "tts_allowed": false
+          "tts_allowed": false,
+          "retake_candidate": {
+            "take": "RU_STRESS_RETAKE_7",
+            "sha256": "b0993abb8c190bbdff9e39a46b6ac5a5e163a0b8225a1455006aa113599719ef",
+            "archive_member": "VIDEO/RU_STRESS_RETAKES_7/WAV/SODCIN01_G10.wav",
+            "status": "GENERATED_NOT_HUMAN_APPROVED",
+            "human_acceptance_of_retake": 0
+          },
+          "recovered_asset_evidence": [
+            {
+              "date": "2026-12-02",
+              "take": "RU10_OLD_CANDIDATE",
+              "sha256": "926806e8da3473ca26235584b82db09f1e15f3cdebe1d20cdecf643693e003c9",
+              "archive_member": "VIDEO/RU_CANDIDATES_10/WAV/SODCIN01_G10.wav",
+              "retake_take": "RU_STRESS_RETAKE_7",
+              "retake_sha256": "b0993abb8c190bbdff9e39a46b6ac5a5e163a0b8225a1455006aa113599719ef",
+              "retake_member": "VIDEO/RU_STRESS_RETAKES_7/WAV/SODCIN01_G10.wav",
+              "archive_sha256": "9ea9089666061a3b29a9d8fb9a1bb0822958438af28e45acc2faee12fb447b19",
+              "decision_evidence": "VIDEO/RU10_HUMAN_DECISIONS/STRESS_REWORK_7.csv and VIDEO/RU_STRESS_RETAKES_7/STATUS.json",
+              "meaning": "The old candidate is rejected for stress; the generated retake is not approved. User did not identify the incorrect word; do not guess."
+            }
+          ]
         },
         {
           "cue_id": "SODCIN01_G11",
@@ -381,7 +469,162 @@
           "tts_allowed": false
         }
       ],
-      "next_safe_action": "READ_ONLY audit the already recovered SODCIN01_ORIGINAL.ogg against the 18 historical EN ASR hypotheses and the actual approved game subtitle source. Do not repeat extraction, the six pilot generation, the G05 compare package, or any TTS until the source/text/name gates are resolved."
+      "next_safe_action": "Human-listen to the 11 original-source context clips in BGVOICE_SODCIN01_SOURCE_REVIEW_V1.zip and mark only actual English word/name corrections; then recover the exact installed approved RU narrator-subtitle text/source. No TTS, mix or game install until both source/text gates are closed.",
+      "project_historical_asr_hypotheses_total": 18,
+      "project_historical_asr_hypotheses_breakdown": {
+        "INTRO15F": 7,
+        "SODCIN01": 11
+      },
+      "english_asr_hypotheses": [
+        {
+          "cue_id": "SODCIN01_G01",
+          "window_start_s": 5.07,
+          "window_end_s": 11.67,
+          "hypothesis": "Only weeks ago, the malevolent Saravak brought the city of Baldur's Gate to the edge of destruction.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Всего несколько недель назад зловещий Саревок едва не обрёк Врата Балдура на гибель.",
+          "editorial_candidate_not_approved": "Всего несколько недель назад зловещий Саревок едва не обрёк Врата Балдура на гибель.",
+          "director_notes": "Холодно и серьёзно; подчеркнуть близость катастрофы.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G02",
+          "window_start_s": 12.61,
+          "window_end_s": 17.39,
+          "hypothesis": "You, like him, are a child of Baal, the dead god of murder.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Ты, как и он, — дитя Баала, погибшего бога убийств.",
+          "editorial_candidate_not_approved": "Ты, как и он, — дитя Баала, погибшего бога убийств.",
+          "director_notes": "Низко, веско, с паузой перед «дитя Баала».",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G03",
+          "window_start_s": 18.27,
+          "window_end_s": 23.91,
+          "hypothesis": "Baal foresaw his own death and sired mortal children in an effort to bring about his return.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Баал предвидел собственную смерть и оставил после себя смертных детей, надеясь однажды возродиться через них.",
+          "editorial_candidate_not_approved": "Баал предвидел собственную смерть и оставил после себя смертных детей, надеясь однажды возродиться через них.",
+          "director_notes": "Мрачная легенда; ровный, непрерывный рассказ.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G04",
+          "window_start_s": 24.49,
+          "window_end_s": 32.65,
+          "hypothesis": "Saravak intended to become the new lord of murder. You put an end to Saravak's plans and slew your half-brother.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Саревок намеревался стать новым Повелителем Убийств. Но ты разрушил его замыслы и сразил своего единокровного брата.",
+          "editorial_candidate_not_approved": "Саревок намеревался стать новым Повелителем Убийств. Но ты разрушил его замыслы и сразил своего единокровного брата.",
+          "director_notes": "Напряжение на имени Саревока, уверенная развязка.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G05",
+          "window_start_s": 32.65,
+          "window_end_s": 38.53,
+          "hypothesis": "With his passing, you became known as the hero of Baldur's Gate.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "После его смерти тебя стали называть героем Врат Балдура.",
+          "editorial_candidate_not_approved": "После его смерти тебя стали называть героем Врат Балдура.",
+          "director_notes": "Коротко, с уважением, без торжества.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G06",
+          "window_start_s": 40.01,
+          "window_end_s": 48.83,
+          "hypothesis": "Now, a new threat casts a shadow over the city. A massive army on a holy crusade has thrown the Sword Coast into turmoil.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Теперь над городом нависла новая угроза: огромное войско, выступившее в священный поход, повергло Побережье Мечей в смятение.",
+          "editorial_candidate_not_approved": "Теперь над городом нависла новая угроза: огромное войско, выступившее в священный поход, повергло Побережье Мечей в смятение.",
+          "director_notes": "Тревога постепенно нарастает; «священный поход» с настороженностью.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G07",
+          "window_start_s": 49.93,
+          "window_end_s": 55.19,
+          "hypothesis": "Little is known of the crusade's leader, the charismatic warrior Kalar Argent.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "О предводительнице похода, воительнице Каэлар Аргент, способной вести за собой целые армии, известно на удивление мало.",
+          "editorial_candidate_not_approved": "О предводительнице похода — харизматичной воительнице Каэлар Аргент — известно совсем немного.",
+          "director_notes": "Сдержанное восхищение силой влияния, но заметное сомнение.",
+          "source_holds": [
+            "PROPER_NAME_C A E L A R_LOCAL_HOLD",
+            "SHORT_WINDOW"
+          ]
+        },
+        {
+          "cue_id": "SODCIN01_G08",
+          "window_start_s": 56.19,
+          "window_end_s": 63.35,
+          "hypothesis": "Those who follow her revere her as the shining lady, But her background and goals are shrouded in mystery.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Её последователи почитают её как Сияющую Госпожу. Но её прошлое и подлинные цели по-прежнему окутаны тайной.",
+          "editorial_candidate_not_approved": "Её последователи почитают её как Сияющую Госпожу. Но её прошлое и подлинные цели по-прежнему окутаны тайной.",
+          "director_notes": "Различить почтение последователей и скепсис рассказчика.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G09",
+          "window_start_s": 64.43,
+          "window_end_s": 70.15,
+          "hypothesis": "Some say she is divine. A hero sent by the gods to crush evil no matter the cost.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Одни называют её посланницей богов — героиней, которой суждено сокрушить зло, чего бы это ни стоило.",
+          "editorial_candidate_not_approved": "Одни называют её посланницей богов — героиней, которой суждено сокрушить зло, чего бы это ни стоило.",
+          "director_notes": "Передать чужой восторг, не становясь восторженным самому.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G10",
+          "window_start_s": 70.71,
+          "window_end_s": 77.43,
+          "hypothesis": "Others whisper that she is another spawn of Baal, intent on following the same path as Saravak.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Другие шепчутся, будто она — ещё одно дитя Баала, решившее пойти по стопам Саревока.",
+          "editorial_candidate_not_approved": "Другие шепчутся, будто она — ещё одно дитя Баала, решившее пойти по стопам Саревока.",
+          "director_notes": "Почти конфиденциально, подозрительно; сохранить чёткое произношение.",
+          "source_holds": []
+        },
+        {
+          "cue_id": "SODCIN01_G11",
+          "window_start_s": 78.47,
+          "window_end_s": 87.17,
+          "hypothesis": "One thing above all else is clear. If the Sword Coast is to find any measure of peace, Taylor Argent must be stopped.",
+          "source_evidence_level": "UNVERIFIED_EN_ASR",
+          "status": "UNVERIFIED_EN_ASR_NOT_HUMAN_CONFIRMED",
+          "russian_prior_draft_not_approved": "Но одно ясно наверняка: пока Каэлар Аргент не остановлена, Побережью Мечей не видать покоя.",
+          "editorial_candidate_not_approved": "Но одно ясно наверняка: пока Каэлар Аргент не остановлена, Побережью Мечей не видать покоя.",
+          "director_notes": "Веское заключение, без крика; финальная точка.",
+          "source_holds": [
+            "EN_ASR_ERROR_TAYLOR_VS_CAELAR"
+          ]
+        }
+      ],
+      "source_review": {
+        "package": "BGVOICE_SODCIN01_SOURCE_REVIEW_V1.zip",
+        "package_sha256": "aef4645ef698b4af8e277c1a35667b68fdeba77a1c56fc9f40394b6f6fd5fb21",
+        "package_bytes": 21092069,
+        "zip_crc": "PASS",
+        "html": "OPEN_REVIEW.html",
+        "cue_count": 11,
+        "original_context_windows": "11 read-only PCM review clips from the verified original OGG, each with 1.0s context before and after the historical ASR window; no denoise, EQ, normalization, pitch or time changes.",
+        "existing_speech_references": "4 pre-existing CDX23-derived windows copied byte-for-byte for G07/G08/G10/G11; helper references only, not proof of transcript.",
+        "human_listening_or_asr_verification": "NOT_PERFORMED_BY_ASSISTANT; all historical hypotheses remain UNVERIFIED."
+      }
     }
   },
   "other_movie_inventory_from_2026_12_02_triage": {
@@ -468,13 +711,20 @@
     "Do not synthesize any SODCIN01 cue until approved subtitles, original English content, names/stress and full cue boundaries are reconciled.",
     "Do not treat the seven 2026-11-23 Shtorm retakes as approved; human_acceptance_of_retake=0.",
     "Do not reinstall or roll back END15FPS blindly; missing install receipt and backup are explicitly recorded.",
-    "Do not re-process installed SODCIN03 or SODCIN05 full RU dubs; SHA-verified and protected."
+    "Do not re-process installed SODCIN03 or SODCIN05 full RU dubs; SHA-verified and protected.",
+    "Do not regenerate SODCIN01_G08: exact user-accepted voice candidate SHA 4087c728c760c6a348889151b01681827cb804594a3338813298785b458d6c15 is recovered and protected; text remains unapproved.",
+    "Do not regenerate SODCIN01_G10 old candidate or retake: old rejected SHA 926806e8da3473ca26235584b82db09f1e15f3cdebe1d20cdecf643693e003c9 and retake SHA b0993abb8c190bbdff9e39a46b6ac5a5e163a0b8225a1455006aa113599719ef are recovered; retake human_acceptance=0.",
+    "Do not rerun the 11-cue SODCIN01 extraction or ASR pipeline; use BGVOICE_SODCIN01_SOURCE_REVIEW_V1.zip for the existing original-source listening windows.",
+    "Do not treat the four CDX23-derived EN speech helper windows as proof of exact transcript or exact speech onset.",
+    "Do not treat DNR_V1/SUBTITLES/GAME_RU_TIMELINE.json as SODCIN01 subtitle evidence: it contains zero SODCIN01 rows."
   ],
   "registry_gaps_to_reconcile_later": [
-    "Recover the exact SHA for the accepted SODCIN01_G08 RU10 WAV from the existing original RU10 report/Task manifest; do not ask the user to repeat the listening decision.",
-    "Recover the exact SHA for the old SODCIN01_G10 REWORK_STRESS WAV and the unapproved 7-retake candidate from existing archives; do not guess the word with incorrect stress.",
-    "Recover and verify the exact approved SODCIN01 game subtitle text/source and current live WBM hash; the archive OGG is verified but not proof of current installed game bytes.",
-    "Migrate remaining INTRO15F and IWINTRO decisions from their authoritative reports into this registry after source-priority reconciliation; do not overwrite existing decisions during migration."
+    "Human listening confirmation/correction for all 11 SODCIN01 English ASR hypotheses and full phrase boundaries; review package prepared, but no assistant-side human transcription is claimed.",
+    "Recover exact approved Russian narrator-subtitle text and confirm its actual installed EET TLK/Lua/WBM source; current local strrefs are candidates only and DNR GAME_RU_TIMELINE has no SODCIN01 rows.",
+    "Verify current live game SODCIN01.WBM SHA and runtime-active subtitle mapping; archived WBM hash is not current live proof.",
+    "Resolve Caelar Argent pronunciation/spelling against installed EET localization for G07/G11; ASR Kalar/Taylor remain hypotheses until human source listening.",
+    "SODCIN01_G10: exact wrong-stress word remains unspecified by the user; old candidate is rejected and retake is not human-approved.",
+    "Migrate remaining INTRO15F and IWINTRO decisions from their authoritative reports into this registry after source-priority reconciliation; do not overwrite existing decisions."
   ],
   "change_log": [
     {
@@ -496,6 +746,22 @@
       "game_modified": false,
       "tts_executed": false,
       "original_audio_modified": false
+    },
+    {
+      "event_id": "REGISTRY-2026-12-02-003",
+      "date": "2026-12-02",
+      "action": "RECOVERED_SODCIN01_G08_G10_SHA_AND_BUILT_ORIGINAL_SOURCE_REVIEW",
+      "summary": "Recovered the exact G08 user-accepted voice SHA, G10 rejected old-candidate SHA and G10 unapproved retake SHA from the verified 81-member SOURCE_WINDOWS_VIDEO_REPORT. Indexed all 11 SODCIN01 historical EN ASR hypotheses. Built an 11-cue READ-ONLY review package from the already recovered original OGG; copied four existing CDX23-derived speech windows unchanged. Confirmed the DNR_V1 GAME_RU_TIMELINE has zero SODCIN01 rows and the approved RU narrator subtitle text remains unavailable. No human ASR confirmation, TTS, mix or game write.",
+      "evidence": {
+        "source_windows_video_report_sha256": "9ea9089666061a3b29a9d8fb9a1bb0822958438af28e45acc2faee12fb447b19",
+        "movie37_source_ledger_sha256": "e565533738362fcce86a3a971509bcd0a6c50dca7168d29bee7c334859e53bcb",
+        "original_ogg_sha256": "544bbd8880e9fdd7065e72ec0922a902d8d72db561151bf8656250071f0e5aac",
+        "review_package_sha256": "aef4645ef698b4af8e277c1a35667b68fdeba77a1c56fc9f40394b6f6fd5fb21"
+      },
+      "game_modified": false,
+      "tts_executed": false,
+      "original_audio_modified": false,
+      "existing_russian_wav_modified": false
     }
   ]
 }
