@@ -1,0 +1,501 @@
+{
+  "schema": "BGVOICE_CINEMATIC_DECISION_REGISTRY_V1",
+  "registry_version": "1.0.0",
+  "updated_at": "2026-12-02",
+  "canonicality": {
+    "json_is_source_of_truth": true,
+    "markdown_is_human_readable_projection": true,
+    "change_policy": "APPEND_ONLY_DECISION_EVENTS; current_status is a projection of the latest explicit user decision; never erase prior decisions",
+    "registry_scope": "BG Voice RU cinematic/video dubbing decisions and movie source inventory. The 7,206 per-line game-voice selection system is a separate registry/domain and must not be merged into this one."
+  },
+  "coverage": {
+    "SODCIN01": "11/11 cue IDs initialized; all known user decisions reconciled; gaps explicitly marked",
+    "other_movie_inventory": "7/7 tracks from 2026-12-02 triage recorded; OUTRO recorded separately from historical V1 evidence",
+    "INTRO15F_and_IWINTRO": "historical decisions remain in VIDEO_PROJECT_STATE_R35_16_20261124.md; not silently overwritten here; full row-by-row migration remains pending",
+    "coverage_warning": "This first version is not a claim that all 37 cue records have been fully migrated. It is a canonical start with SODCIN01 complete and all known decisions protected."
+  },
+  "rules": {
+    "identity_key": "movie_id + cue_id; never use cue_id alone",
+    "decision_priority": [
+      "latest explicit user decision with an identifiable cue/take",
+      "user-supplied primary decision JSON/CSV and matching WAV SHA",
+      "verified user report ZIP and SHA manifest",
+      "latest canonical project state / checkpoint",
+      "assistant summaries or memory (history-only; never override a primary decision)"
+    ],
+    "supersession": "A later explicit user decision supersedes only the exact earlier decision it refers to. Keep both events and record supersedes_event_id.",
+    "sha_policy": "Never invent a SHA. If the decision is known but its WAV SHA is not available, preserve the decision and mark sha256=null / SHA_NOT_RECOVERED. Recover it from existing archives before asking the user to repeat anything.",
+    "rework_scope": "REWORK applies to the exact rejected candidate/SHA, not permanently to the cue ID. A later explicit selection of OLD_RU or another take supersedes the old REWORK state.",
+    "separate_gates": [
+      "voice_take_decision",
+      "text_approval",
+      "english_source_qa",
+      "name_and_stress_qa",
+      "timeline_qa",
+      "music_and_sfx_mix_qa",
+      "game_install_authorization"
+    ],
+    "protection": "USER_APPROVED, USER_ACCEPTED_VOICE_ONLY, USER_SELECTED_PROTECTED, and TENTATIVE_PROTECTED candidates are not regenerated, overwritten, or re-presented as new choices without an explicit user request.",
+    "absence_rule": "A file missing from the latest ZIP is not evidence that it was deleted from the PC or from historical archives.",
+    "no_repeat_gate": "Before any new TTS, A/B, retake, extraction, or install: query this registry by movie_id+cue_id; verify whether the same work already exists; reuse verified assets; do only the smallest missing delta.",
+    "unknown_rule": "If history/source is incomplete, record HISTORY_INCOMPLETE or SHA_NOT_RECOVERED; never convert missing evidence into NOT_IMPLEMENTED, NOT_APPROVED, or a new user task."
+  },
+  "sources_audited_in_this_registry_update": [
+    {
+      "name": "VIDEO_PROJECT_STATE_R35_16_20261124.md",
+      "sha256": "3329c72bd1bd089e5ebc7bc0a9f46073fdd7b79bbfeec905bb377d678d183e58",
+      "role": "latest inspected detailed cinematic checkpoint available in Library; contains prior cue choices and their chronology"
+    },
+    {
+      "name": "BG_VOICE_RU_NEXT3_BATCH1_15_WAV_EN_RU_REVIEW_20261121.zip",
+      "sha256": "d797271d63df64f8c45145863425b9c2200fefec095722c83bf775cf298689bf",
+      "bytes": 8211951,
+      "zip_crc": "PASS",
+      "role": "actual six original SODCIN01 pilot WAVs and EN review excerpts; SHA independently recomputed in this update"
+    },
+    {
+      "name": "BG_VOICE_RU_REMAINING_MOVIES_DNR_V1_20261121.zip",
+      "sha256": "e51db59089fd7d9f35faaf88bf0b205fb7b0e84ee64c6e21136d5d7e18e7df9a",
+      "bytes": 8912354,
+      "zip_crc": "PASS",
+      "role": "prior Library archive from which SODCIN01_ORIGINAL.ogg was recovered and SHA-verified"
+    },
+    {
+      "name": "BGVOICE_OTHER_MOVIES_SPEECH_TRIAGE_2026-12-02(1).zip",
+      "sha256": "9565c976a9c8aff91dfc37d73cd800ee01b3ea49fede7a431a79de87e726f2f8",
+      "bytes": 2771,
+      "zip_crc": "PASS",
+      "members": 1,
+      "role": "contains a triage JSON only; it does NOT contain the SODCIN01 OGG or the seven M4A tracks"
+    },
+    {
+      "name": "BG_VOICE_MOVIE_LITERARY_PROSODY_FEED_37.json",
+      "sha256": "cf395ab877b53cc05caf46c30eb2444350a4d0731674d5768ca933e8e673f9ae",
+      "role": "37 cue literary feed; all SODCIN01 proposed RU texts remain source/subtitle comparison HOLD; G08 explicitly says voice accepted but text not approved"
+    },
+    {
+      "name": "BG_VOICE_RU_MOVIE_RU10_LISTENING_DECISIONS.csv",
+      "sha256": "66ed31310f77d2079b4232ed2e631298990e39b761f23a0ef0642dd584d6698b",
+      "role": "user listening decisions; later user clarification changed UNREVIEWED interpretation: no decision means good variant; SODCIN01_G08 accepted voice, SODCIN01_G10 REWORK_STRESS"
+    }
+  ],
+  "movies": {
+    "SODCIN01": {
+      "title_ru": "Осада Драконьего Копья",
+      "video_file": "SODCIN01.WBM",
+      "cue_count": 11,
+      "historical_asr_segments": 18,
+      "source": {
+        "audio_file": "SODCIN01_ORIGINAL.ogg",
+        "audio_sha256": "544bbd8880e9fdd7065e72ec0922a902d8d72db561151bf8656250071f0e5aac",
+        "bytes": 1277246,
+        "codec": "Vorbis",
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "duration_seconds": 97.825,
+        "source_archive": "BG_VOICE_RU_REMAINING_MOVIES_DNR_V1_20261121.zip",
+        "source_archive_sha256": "e51db59089fd7d9f35faaf88bf0b205fb7b0e84ee64c6e21136d5d7e18e7df9a",
+        "archived_wbm_sha256": "96e0db5c4b4de761965423e887de1acc24bc232775ba76994e6acec7e2c62096",
+        "provenance": "Recovered from the prior Library archive and independently SHA-checked against INPUTS_MANIFEST.json in that archive. This source was not inside the newly uploaded 2,771-byte triage ZIP.",
+        "archived_source_verified_this_update": true,
+        "current_live_game_wbm_sha256": "NOT_VERIFIED",
+        "full_current_game_source": "NOT_VERIFIED"
+      },
+      "source_and_text_gates": {
+        "english_asr": "18 historical segments; hypotheses only, not approved transcript",
+        "original_audio": "ARCHIVED_SOURCE_SHA_VERIFIED",
+        "approved_russian_subtitle_exact_text": "NOT_RECOVERED_IN_THIS_AUDIT",
+        "local_lua_candidate_strrefs": [
+          271345,
+          271347,
+          271348,
+          271350,
+          271353,
+          271354,
+          271355
+        ],
+        "shared_strref_groups": {
+          "SODCIN01_G02-G04": 271347,
+          "SODCIN01_G04-G05": 271348,
+          "SODCIN01_G07-G08": 271353,
+          "SODCIN01_G09-G10": 271354
+        },
+        "subtitle_crosswalk": "PARTIAL_SOURCE_ONLY; local Lua candidates do not prove current runtime activity or exact approved WBM text",
+        "fps": "Archived WBM metadata reports 24 fps; R35.14 comparison found 96.17% overlap at 24 fps among tested candidates. This is a candidate timeline, not a final frame-accurate proof.",
+        "tts_allowed": false,
+        "game_install_allowed": false,
+        "final_movie_mix": "NOT_APPROVED_NOT_COMPLETED"
+      },
+      "cues": [
+        {
+          "cue_id": "SODCIN01_G01",
+          "voice_decision": "TENTATIVE_USER_PREFERENCE_NOT_APPROVED",
+          "current_take": "NEW_PHONETIC",
+          "current_take_sha256": "a2d82884d2e5a9cb4836ecf9019abd262aff85559a57efcbffec095e0abf4578",
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-21",
+              "status": "REWORK",
+              "take": "BATCH1_ORIGINAL",
+              "sha256": "eaf84400501b7b3b18e26a2ccb2ef736308ba7d0050d33c7f528be0a14aecdf4",
+              "reason": "Part of the six SODCIN01 NEXT3 pilot WAVs marked REWORK by the user."
+            },
+            {
+              "date": "2026-11-22",
+              "status": "TENTATIVE_NEW_PHONETIC",
+              "take": "NEW_PHONETIC",
+              "sha256": "a2d82884d2e5a9cb4836ecf9019abd262aff85559a57efcbffec095e0abf4578",
+              "reason": "User selected the new phonetic take but explicitly said 'не утверждаю' and raised concern about the pronunciation/stress of 'Балдура'."
+            }
+          ],
+          "text_sha256_utf8": "b2325862459046dff34bcc53266243baa3005c2299ad2a3c0da4fbf5d63e31fe",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "special_note": "G01 phrase uses 'город Врата Балдура'; 'Врата' is the nominative plural form. Do not confuse it with G05 'Врат Балдура'. Name stress is not conclusively resolved.",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G02",
+          "voice_decision": "APPROVED_NARRATOR_REFERENCE_PILOT_NOT_FINAL_FILM_APPROVAL",
+          "current_take": "NARRATOR_B_PILOT",
+          "current_take_sha256": "7c5b747e0ae3a2c778b5d6890d14a46bb493960d0e2398a2fc59170c9b4756ff",
+          "duration_seconds": 4.64,
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-21",
+              "status": "USER_APPROVED_VOICE_REFERENCE",
+              "take": "NARRATOR_B_PILOT",
+              "sha256": "7c5b747e0ae3a2c778b5d6890d14a46bb493960d0e2398a2fc59170c9b4756ff",
+              "reason": "One of three early approved movie narrator pilots; use as the SODCIN01 narrator voice reference, not as proof of approved text or final mix."
+            }
+          ],
+          "text_sha256_utf8": "80f8a24896a90e82e675a30fe5db6fe1efb5e4a3c970fc82574246267e061e36",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G03",
+          "voice_decision": "USER_SELECTED_OLD_RU_PROTECTED",
+          "current_take": "OLD_RU",
+          "current_take_sha256": "f72b991728f61a03b8dd47824cd362788f7da3b88d35aa3bb398494ec0a40873",
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-21",
+              "status": "REWORK",
+              "take": "BATCH1_ORIGINAL",
+              "sha256": "f72b991728f61a03b8dd47824cd362788f7da3b88d35aa3bb398494ec0a40873",
+              "reason": "Part of the six SODCIN01 NEXT3 pilot WAVs initially marked REWORK."
+            },
+            {
+              "date": "2026-11-22",
+              "status": "USER_SELECTED_OLD_RU",
+              "take": "OLD_RU",
+              "sha256": "f72b991728f61a03b8dd47824cd362788f7da3b88d35aa3bb398494ec0a40873",
+              "reason": "Later explicit user choice selected the existing OLD_RU take; this supersedes the earlier REWORK label for this exact WAV."
+            }
+          ],
+          "text_sha256_utf8": "14001d2e179813a376c7c1905a6924879b59c5812f7d077ca787902b3148f4e0",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G04",
+          "voice_decision": "USER_APPROVED_V3_C_PROTECTED",
+          "current_take": "V3_C",
+          "current_take_sha256": "8ddc8ae0440b32aba7fe3de05d21ba5f63408182e5c846d3d883d8bfe6b9edf2",
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-21",
+              "status": "REWORK",
+              "take": "BATCH1_ORIGINAL",
+              "sha256": "bb0aa1581ca0f834740dffeeedd8497c3235710c967665677dba534367778728",
+              "reason": "Part of the six SODCIN01 NEXT3 pilot WAVs initially marked REWORK."
+            },
+            {
+              "date": "2026-11-22",
+              "status": "USER_APPROVED_V3_C",
+              "take": "V3_C",
+              "sha256": "8ddc8ae0440b32aba7fe3de05d21ba5f63408182e5c846d3d883d8bfe6b9edf2",
+              "reason": "Explicit user approval from NEXT3 V3 choices; protected narrator take."
+            }
+          ],
+          "text_sha256_utf8": "48954aff9fa142588335f86554d194d319b9e59220a530cc153f19a533b5edda",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G05",
+          "voice_decision": "USER_SELECTED_NEXT4_PHONETIC_PROTECTED",
+          "current_take": "NEXT4_PHONETIC",
+          "current_take_sha256": "8d56b1a532c6f6a1fe11d505edb41ab920db50dacec099011d8fc53dc61d51d5",
+          "duration_seconds": 3.84,
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-21",
+              "status": "REWORK",
+              "take": "BATCH1_ORIGINAL",
+              "sha256": "55bd44f0b63b2d8bd72f2ee27d3f065104b820236289a7b5365a76fac6918b49",
+              "reason": "Part of the six SODCIN01 NEXT3 pilot WAVs initially marked REWORK."
+            },
+            {
+              "date": "2026-11-22",
+              "status": "REWORK_AFTER_NEXT4_INITIAL_REVIEW",
+              "take": "NEXT4_PHONETIC",
+              "sha256": "8d56b1a532c6f6a1fe11d505edb41ab920db50dacec099011d8fc53dc61d51d5",
+              "reason": "Initial NEXT4 feedback had REWORK, then a later explicit BG_VOICE_RU_G05_MY_CHOICE selected NEXT4_PHONETIC and superseded that REWORK."
+            }
+          ],
+          "text_sha256_utf8": "ac14014ecd2cf5bb79837439fd52acc8cc38ec42229c9b1effe9b6035592155f",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "special_note": "The selected take is NEXT4_PHONETIC. The separate G05_ACCENT_COMPARE A/B/C package was only prepared as SOURCE-ONLY and was not run/selected. In this cue the phrase is 'Врат Балдура' (genitive plural); do not change it to 'Врата'. Name stress still requires acoustic verification.",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G06",
+          "voice_decision": "USER_SELECTED_OLD_RU_PROTECTED",
+          "current_take": "OLD_RU",
+          "current_take_sha256": "ca3e20e0f7d2e24957c90f9952ead5cf551ee00e3a6fbfb1187c060b6c3f8bb2",
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-21",
+              "status": "REWORK",
+              "take": "BATCH1_ORIGINAL",
+              "sha256": "ca3e20e0f7d2e24957c90f9952ead5cf551ee00e3a6fbfb1187c060b6c3f8bb2",
+              "reason": "Part of the six SODCIN01 NEXT3 pilot WAVs initially marked REWORK."
+            },
+            {
+              "date": "2026-11-22",
+              "status": "USER_SELECTED_OLD_RU",
+              "take": "OLD_RU",
+              "sha256": "ca3e20e0e7d2e24957c90f9952ead5cf551ee00e3a6fbfb1187c060b6c3f8bb2",
+              "reason": "Later explicit user choice selected the existing OLD_RU take; this supersedes the earlier REWORK label for this exact WAV."
+            }
+          ],
+          "text_sha256_utf8": "6466e98c64ea64454be149a73976cd4a4bad764031a15ce525057f3e3d555776",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G07",
+          "voice_decision": "NO_EXPLICIT_USER_TAKE_DECISION_FOUND",
+          "current_take": null,
+          "current_take_sha256": null,
+          "protected_from_overwrite": false,
+          "history": [],
+          "text_sha256_utf8": "d0bcfe8e5f93f30f2b1284afc7df9cfe4a0154ab55d20b88c6511ce8c4af3b62",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "special_note": "Do not infer a take from the literary draft or from another movie's similarly numbered cue.",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G08",
+          "voice_decision": "USER_ACCEPTED_VOICE_ONLY_TEXT_NOT_APPROVED",
+          "current_take": "RU10_ACCEPTED_VOICE_CANDIDATE",
+          "current_take_sha256": null,
+          "sha_status": "SHA_NOT_RECOVERED_IN_THIS_REGISTRY_PASS",
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-22",
+              "status": "USER_ACCEPTED_VOICE",
+              "take": "RU10_CANDIDATE",
+              "sha256": null,
+              "reason": "User clarification changed UNREVIEWED interpretation: the user said an undecided item meant it was a good variant. SODCIN01_G08 is one of the three accepted voice variants. Exact SHA is recorded in the original RU10 task/report but was not recovered in this audit; do not ask the user to re-listen or regenerate."
+            }
+          ],
+          "text_sha256_utf8": "5ce4fb9611b34a645d8bf1afb44eba87dae54acfbececbf8012632c148293059",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE__EXISTING_VOICE_ACCEPTED_TEXT_NOT_APPROVED",
+          "special_note": "The voice choice is protected. The literary text/title 'Сияющая Госпожа' still requires comparison with the approved game localization; voice acceptance is not text approval.",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G09",
+          "voice_decision": "USER_SELECTED_OLD_RU_PROTECTED",
+          "current_take": "OLD_RU",
+          "current_take_sha256": "35d006d7f920a92f13145a83c03b1f4773199daf810207d2db5bd1367e14029b",
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-21",
+              "status": "REWORK",
+              "take": "BATCH1_ORIGINAL",
+              "sha256": "35d006d7f920a92f13145a83c03b1f4773199daf810207d2db5bd1367e14029b",
+              "reason": "Part of the six SODCIN01 NEXT3 pilot WAVs initially marked REWORK."
+            },
+            {
+              "date": "2026-11-22",
+              "status": "USER_SELECTED_OLD_RU",
+              "take": "OLD_RU",
+              "sha256": "35d006d7f920a92f13145a83c03b1f4773199daf810207d2db5bd1367e14029b",
+              "reason": "Later explicit user choice selected the existing OLD_RU take; this supersedes the earlier REWORK label for this exact WAV."
+            }
+          ],
+          "text_sha256_utf8": "cd1290eebc1f541154fddaec4aba9299e276b3d9ed8aac0f22a83726247a3560",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G10",
+          "voice_decision": "REWORK_STRESS_ON_SPECIFIC_OLD_CANDIDATE",
+          "current_take": "RU10_OLD_CANDIDATE",
+          "current_take_sha256": null,
+          "sha_status": "OLD_CANDIDATE_SHA_NOT_RECOVERED_IN_THIS_PASS",
+          "retake_candidate_status": "GENERATED_2026-11-23_NOT_HUMAN_APPROVED",
+          "retake_candidate_sha256": null,
+          "protected_from_overwrite": true,
+          "history": [
+            {
+              "date": "2026-11-22",
+              "status": "REWORK_STRESS",
+              "take": "RU10_OLD_CANDIDATE",
+              "sha256": null,
+              "reason": "One of seven user REWORK_STRESS decisions. The original decision CSV note was blank; the exact wrong-stress word is UNKNOWN and must not be guessed."
+            },
+            {
+              "date": "2026-11-23",
+              "status": "RETAKE_GENERATED_NOT_APPROVED",
+              "take": "RU_STRESS_RETAKE_7",
+              "sha256": null,
+              "reason": "A new Shtorm retake candidate was generated in the seven-retake batch; the Windows report states human_acceptance_of_retake=0. Do not treat it as approved."
+            }
+          ],
+          "text_sha256_utf8": "8c220aff08a89513c51355bd2b85409640a0944fabd39ece55343e0c96efbfdd",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "tts_allowed": false
+        },
+        {
+          "cue_id": "SODCIN01_G11",
+          "voice_decision": "NO_EXPLICIT_USER_TAKE_DECISION_FOUND",
+          "current_take": null,
+          "current_take_sha256": null,
+          "protected_from_overwrite": false,
+          "history": [],
+          "text_sha256_utf8": "6ef39dccb7353b32f4168df811d30fa113321bef8ee1d1325dd766317645f5b8",
+          "text_status": "HOLD_ORIGINAL_APPROVED_SUBTITLE_COMPARE",
+          "special_note": "Do not infer a take from the literary draft or from another movie's similarly numbered cue.",
+          "tts_allowed": false
+        }
+      ],
+      "next_safe_action": "READ_ONLY audit the already recovered SODCIN01_ORIGINAL.ogg against the 18 historical EN ASR hypotheses and the actual approved game subtitle source. Do not repeat extraction, the six pilot generation, the G05 compare package, or any TTS until the source/text/name gates are resolved."
+    }
+  },
+  "other_movie_inventory_from_2026_12_02_triage": {
+    "source_archive": {
+      "filename": "SEND_TO_CHATGPT_BGVOICE_OTHER_MOVIES_FULL_AUDIO_V2(1).zip",
+      "sha256": "0253fe2b003c5b4fb65e2ab208cf2140004845b3e4d27fc76d6e050bde592af3",
+      "zip_crc": "PASS",
+      "audio_tracks": "7/7 SHA256 MATCH",
+      "transcription_in_archive": "NOT_PERFORMED"
+    },
+    "prior_asr_segments_total": 33,
+    "movies": [
+      {
+        "movie_id": "BHAAL",
+        "file": "BHAAL.WBM",
+        "duration_seconds": 21.1,
+        "source_audio_sha256": "64dc08d638340aaae1081ac67f726560554e3021bcfa71033f12cae1f2ce5ae3",
+        "prior_asr_segments": 0,
+        "status": "LIKELY_NONVERBAL_NO_RU_DUB_NEEDED_HUMAN_LISTEN_PENDING"
+      },
+      {
+        "movie_id": "SODCIN02",
+        "file": "SODCIN02.WBM",
+        "duration_seconds": 52.07,
+        "source_audio_sha256": "0e97ec13f849b9ebcd452abd001d4549df344e7fd7c153a123a1808160c9a61f",
+        "prior_asr_segments": 0,
+        "status": "NONVERBAL_REFERENCE_SUPPORTED_HUMAN_LISTEN_PENDING"
+      },
+      {
+        "movie_id": "ENDMOVIE",
+        "file": "ENDMOVIE.WBM",
+        "duration_seconds": 130.32,
+        "source_audio_sha256": "e4f101186d76279ed88e3a97bd5b53ab5640668cbdb5145a0251d16c3502134c",
+        "prior_asr_segments": 0,
+        "status": "LIKELY_NONVERBAL_BUT_HUMAN_LISTEN_REQUIRED"
+      },
+      {
+        "movie_id": "SODCIN03",
+        "file": "SODCIN03.WBM",
+        "duration_seconds": 52.03,
+        "source_audio_sha256": "91148e3d5bce6c6ee54054259c90ac1ab0ed23a3eb3c780d18ef9cf1dec5b36c",
+        "prior_asr_segments": 8,
+        "status": "FULL_RU_DUB_INSTALLED_SHA_VERIFIED_PROTECT_DO_NOT_REPEAT"
+      },
+      {
+        "movie_id": "SODCIN05",
+        "file": "SODCIN05.WBM",
+        "duration_seconds": 36.85,
+        "source_audio_sha256": "ad1565e86b748f8944c060646b9f012c6b0a3d2bc50ce63d066ad090efdcd1f4",
+        "prior_asr_segments": 3,
+        "status": "FULL_RU_DUB_INSTALLED_SHA_VERIFIED_PROTECT_DO_NOT_REPEAT"
+      },
+      {
+        "movie_id": "IWEND",
+        "file": "IWEND.WBM",
+        "duration_seconds": 112.04,
+        "source_audio_sha256": "f32d27532c7f1fa38a34b1ece462c9f99c17193b44c4ef1f1da5b9356d63d41e",
+        "prior_asr_segments": 16,
+        "status": "EXISTING_12_CUE_RU_PREVIEW_G04_RETAKE_B_USER_PREFERRED_FULL_MOVIE_HUMAN_QA_PENDING_NO_RESYNTH"
+      },
+      {
+        "movie_id": "END15FPS",
+        "file": "END15FPS.WBM",
+        "duration_seconds": 121.92,
+        "source_audio_sha256": "acf3e1a7bd828c013272db4413c2a61ea98ac0a26803ba4d284421dd0c20b313",
+        "game_file_sha256": "3511048f9ef4a96638d4b4b92dd2ccbf2b353a0f47bc460251f0c27dbfd42264",
+        "game_file_matches_final_candidate": true,
+        "backup_status": "BACKUP_NOT_CREATED",
+        "deploy_state": "NOT_CREATED",
+        "status": "GAME_BYTES_MATCH_CANDIDATE_INSTALL_RECEIPT_AND_ROLLBACK_BACKUP_MISSING_DO_NOT_REINSTALL_OR_ROLLBACK_BLINDLY"
+      }
+    ],
+    "OUTRO": {
+      "source": "historical V1 audit, not included in the seven-track V2 archive",
+      "status": "NO_EMBEDDED_SOUND_REPORTED_EXTERNAL_GAME_AUDIO_UNDECIDED_NO_WRITES"
+    }
+  },
+  "known_no_repeat_actions": [
+    "Do not repeat the seven-track FULL_AUDIO_V2 extraction or ASR; the 2026-12-02 triage states 7/7 source SHA match and transcription was not performed in that archive.",
+    "Do not ask the user to upload SODCIN01_ORIGINAL.ogg again; it is already recovered from the prior DNR_V1 Library archive and SHA-verified.",
+    "Do not regenerate the six original SODCIN01 NEXT3 pilots; their exact source WAVs and SHA are recorded above.",
+    "Do not regenerate or re-offer SODCIN01_G02 narrator reference, G03/G06/G09 OLD_RU, G04 V3_C, G05 NEXT4_PHONETIC, G08 accepted voice, or G01 tentative candidate.",
+    "Do not repeat SODCIN01_G05_ACCENT_COMPARE A/B/C; package was SOURCE-ONLY and G05 was later explicitly selected as NEXT4_PHONETIC.",
+    "Do not synthesize any SODCIN01 cue until approved subtitles, original English content, names/stress and full cue boundaries are reconciled.",
+    "Do not treat the seven 2026-11-23 Shtorm retakes as approved; human_acceptance_of_retake=0.",
+    "Do not reinstall or roll back END15FPS blindly; missing install receipt and backup are explicitly recorded.",
+    "Do not re-process installed SODCIN03 or SODCIN05 full RU dubs; SHA-verified and protected."
+  ],
+  "registry_gaps_to_reconcile_later": [
+    "Recover the exact SHA for the accepted SODCIN01_G08 RU10 WAV from the existing original RU10 report/Task manifest; do not ask the user to repeat the listening decision.",
+    "Recover the exact SHA for the old SODCIN01_G10 REWORK_STRESS WAV and the unapproved 7-retake candidate from existing archives; do not guess the word with incorrect stress.",
+    "Recover and verify the exact approved SODCIN01 game subtitle text/source and current live WBM hash; the archive OGG is verified but not proof of current installed game bytes.",
+    "Migrate remaining INTRO15F and IWINTRO decisions from their authoritative reports into this registry after source-priority reconciliation; do not overwrite existing decisions during migration."
+  ],
+  "change_log": [
+    {
+      "event_id": "REGISTRY-2026-12-02-001",
+      "date": "2026-12-02",
+      "action": "INITIALIZED_CANONICAL_CINEMATIC_DECISION_REGISTRY",
+      "summary": "Created a single append-only decision registry; reconciled all 11 SODCIN01 cue IDs from the latest inspected project checkpoint, user decision history, SHA-verified pilot archives and the 2026-12-02 movie triage. Recorded separate source inventory for the seven other movies.",
+      "evidence": "sources_audited_in_this_registry_update",
+      "game_modified": false,
+      "tts_executed": false,
+      "original_audio_modified": false
+    },
+    {
+      "event_id": "REGISTRY-2026-12-02-002",
+      "date": "2026-12-02",
+      "action": "RECOVERED_SODCIN01_SOURCE_FROM_PRIOR_LIBRARY_ARCHIVE",
+      "summary": "The newly uploaded 2,771-byte triage ZIP contains one JSON only and no OGG. The exact SODCIN01_ORIGINAL.ogg was found in the prior 2026-11-21 DNR_V1 archive; SHA 544bbd... matches INPUTS_MANIFEST.json.",
+      "evidence": "BG_VOICE_RU_REMAINING_MOVIES_DNR_V1_20261121.zip + INPUTS_MANIFEST.json",
+      "game_modified": false,
+      "tts_executed": false,
+      "original_audio_modified": false
+    }
+  ]
+}
