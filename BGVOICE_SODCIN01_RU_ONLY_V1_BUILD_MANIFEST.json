@@ -1,0 +1,13 @@
+{
+  "schema": "BGVOICE_SODCIN01_RU_ONLY_BUILD_MANIFEST_V1",
+  "package": "BGVOICE_SODCIN01_RU_ONLY_V1.zip",
+  "sha256": "0c08b1248838a88ccaf6e6c060a4ff5817285094a6cb32f3f58f02e68ce26500",
+  "size_bytes": 3008386,
+  "zip_crc": "PASS",
+  "members": 22,
+  "source_only": true,
+  "windows_gpu_generation_completed": false,
+  "local_selftest": "PASS",
+  "game_write": false,
+  "final_mix": false
+}
