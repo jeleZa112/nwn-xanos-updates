@@ -1,3 +1,5 @@
+**Дополнение 04.12.2026 — глобальная целостность контекста и выдачи файлов.** Перед публикацией нового артефакта и продолжением после смены чата применяй `GLOBAL_PROJECT_RULES/GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_V1_RU.md` (G1 freshness, G2 delivery, G3 outcome). Новые релизные ZIP проверяй через `python project_tools/artifact_delivery_guard.py --file <ZIP> --strict` и обязательные файлы из инструкции. Локальный self-test (`--self-test`) не доказывает Windows LIVE; при stale checkpoint — `CONFLICT_UNRESOLVED`, при отсутствии файла — `HOLD_MISSING_DEPENDENCY`, не объявляй готовность. Это дополнение к existing RESUME/PREWORK/ERROR gates, без нового обновлятора.
+
 # AGENTS.md — обязательный контроль ошибок и прежней работы
 
 Применять к любому кодовому заданию, тесту, переводу, документации и при продолжении другого чата. Это инструкции агенту, **не** отдельный реестр ошибок.
