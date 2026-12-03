@@ -15,12 +15,15 @@
   "verification": {
     "policy_written": true,
     "python_self_test": "PASS_7_CASES",
-    "github_ci": "pending",
+    "github_ci": "PASS_PUSH_RUN_47176477370",
     "windows_live": "NOT_RUN",
-    "automatic_platform_enforcement": false
+    "automatic_platform_enforcement": false,
+    "global_library": "UPLOADED_3_FILES",
+    "github_agents_entrypoint": "UPDATED_COMMIT_12d60a273a2588fd2c2f7e36d2bf9143e6226890",
+    "existing_error_register": "UPDATED_COMMIT_58b9e48dd9f13c5f227966113671bc8d111f6241"
   },
-  "status": "TESTED_LOCAL_ONLY",
-  "stage": "CODE+LOCAL_TEST; GITHUB_CI_PENDING; WINDOWS_LIVE_NOT_RUN",
+  "status": "TESTED_CI_PASS_ROLLOUT_PARTIAL",
+  "stage": "CODE+LOCAL_TEST+GITHUB_CI_PASS; USER_WINDOWS_LIVE_NOT_RUN; CHATGPT_PLATFORM_UNCONTROLLED",
   "scope": "all projects where instructions/tools are loaded",
   "risks": [
     "Procedural rule cannot force ChatGPT platform or unrelated chats to load it",
@@ -30,5 +33,5 @@
     "/GLOBAL_PROJECT_RULES/GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_V1_RU.md",
     "/project_tools/artifact_delivery_guard.py"
   ],
-  "next_safe_step": "After local self-tests, store in Global Library and GitHub bg-eet-ai; apply to each project's canonical entrypoint when accessible."
+  "next_safe_step": "Use G1 on each new resume and G2 before real file release; update per-project current pointers where writable; manually replace stale ChatGPT Project source if required."
 }
