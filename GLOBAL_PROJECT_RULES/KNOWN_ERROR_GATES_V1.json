@@ -80,7 +80,7 @@
     "Automated test cannot hear correct stress, evaluate acting, verify local user installation or rewrite live update scripts.",
     "The guard is source-only; execution by a future updater must be wired and tested separately. No game/deployed scripts are modified by this release."
   ],
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-04",
   "scope": "all_user_projects_with_or_without_updaters",
   "procedure": {
     "single_source_of_truth": "/GLOBAL_PROJECT_RULES/KNOWN_ERROR_GATES_V1.json",
@@ -1928,6 +1928,25 @@
         "originalUpdaterChanged": false,
         "installedV5DChanged": false
       }
+    },
+    {
+      "error_id": "GLOBAL_STALE_HANDOFF_ARTIFACT_QA_BYPASS_20261204",
+      "project": "GLOBAL / BG Voice RU observation",
+      "type": "CONFIRMED_WORKFLOW_REGRESSION",
+      "status": "MITIGATED_BY_POLICY_AND_LOCAL_SELFTEST_NOT_GLOBAL_ENFORCEMENT",
+      "discovered_at": "2026-12-04",
+      "trigger": "Resuming an audio project from an old Project source while newer Library checkpoints and approved assets exist; delivering runnable ZIP/CMD without complete source-dependency review.",
+      "observed_failure": "BG Voice RU Project source file dated 2026-11-19 versus Library R14 dated 2026-12-04; R14 internally references R13, R9 and R14; known prior packaging dependency/encoding failures; R13 proposed an unapproved narrow 0.6B training path, without actually training weights.",
+      "cause": "PROJECT_SOURCE_STALENESS_AND_INCOMPLETE_ARTIFACT_RELEASE_GATES; cause of any underlying model/server/UI behavior UNKNOWN.",
+      "do_not_repeat": "Never treat top checkpoint label or Project snapshot alone as current; do not declare ZIP release-ready before real existence, CRC, mandatory members and SHA checks; never present CODE/TEST as LIVE/HUMAN approval.",
+      "safe_action": "Read two newest checkpoints and primary evidence; fail closed on conflict; validate new release packages using existing shared artifact_delivery_guard.py with strict manifest and required members; preserve approved audio and original updater.",
+      "closure_condition": "GitHub/Library instructions reachable; local guard selftest PASS (7 negative/positive cases). Per-project use and actual Windows live validation still separate; no platform-wide enforcement guaranteed.",
+      "evidence": [
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/GLOBAL_PROJECT_RULES/GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_V1_RU.md",
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/project_tools/artifact_delivery_guard.py",
+        "BG_VOICE_RU_PROJECT_STATE_R14_20261204.md (Library)"
+      ],
+      "enforcement": "AGENTS.md procedural entrypoint; GitHub Actions selftest for validator changes; no automatic blocking of user-side packages unless validator invoked; no new updater"
     }
   ],
   "registry_note": "Legacy known_errors remain the voice-specific executable gates. project_error_register is cross-project evidence and manual/automated preflight; entries do not imply current live access or that a user updater is installed.",
