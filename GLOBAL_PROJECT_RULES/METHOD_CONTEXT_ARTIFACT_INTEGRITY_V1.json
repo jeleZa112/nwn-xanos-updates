@@ -1,0 +1,34 @@
+{
+  "schema": "GLOBAL_METHOD_RECORD_V1",
+  "method_id": "GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_GATE_V1",
+  "title": "Resume freshness + artifact delivery + outcome validity",
+  "project": "GLOBAL / ALL_PROJECTS",
+  "recorded_at": "2026-12-04",
+  "version": 1,
+  "problem": "New chats may follow stale checkpoints, repeat work and deliver incompletely validated ZIP/CMD, while local PASS is confused with user-visible success.",
+  "prior_methods": [
+    "GLOBAL_CROSS_CHAT_RESUME_V1",
+    "GLOBAL_PRIOR_WORK_GATE_V1",
+    "GLOBAL_KNOWN_ERROR_GATES_V1"
+  ],
+  "new_delta": "Three gates G1 freshness conflict check, G2 artifact release validation, G3 outcome stage proof; one read-only Python release guard and CI self-test.",
+  "verification": {
+    "policy_written": true,
+    "python_self_test": "PASS_7_CASES",
+    "github_ci": "pending",
+    "windows_live": "NOT_RUN",
+    "automatic_platform_enforcement": false
+  },
+  "status": "TESTED_LOCAL_ONLY",
+  "stage": "CODE+LOCAL_TEST; GITHUB_CI_PENDING; WINDOWS_LIVE_NOT_RUN",
+  "scope": "all projects where instructions/tools are loaded",
+  "risks": [
+    "Procedural rule cannot force ChatGPT platform or unrelated chats to load it",
+    "CI self-test does not certify user PC execution"
+  ],
+  "proof_paths": [
+    "/GLOBAL_PROJECT_RULES/GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_V1_RU.md",
+    "/project_tools/artifact_delivery_guard.py"
+  ],
+  "next_safe_step": "After local self-tests, store in Global Library and GitHub bg-eet-ai; apply to each project's canonical entrypoint when accessible."
+}
