@@ -1,0 +1,27 @@
+name: Global context and artifact integrity guard
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'project_tools/artifact_delivery_guard.py'
+      - 'GLOBAL_PROJECT_RULES/GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_V1_RU.md'
+      - '.github/workflows/global-context-artifact-integrity.yml'
+  pull_request:
+    paths:
+      - 'project_tools/artifact_delivery_guard.py'
+      - 'GLOBAL_PROJECT_RULES/GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_V1_RU.md'
+      - '.github/workflows/global-context-artifact-integrity.yml'
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Syntax and self-test
+        run: |
+          python -m py_compile project_tools/artifact_delivery_guard.py
+          python project_tools/artifact_delivery_guard.py --self-test
