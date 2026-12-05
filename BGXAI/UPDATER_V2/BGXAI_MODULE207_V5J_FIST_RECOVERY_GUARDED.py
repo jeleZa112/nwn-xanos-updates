@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """BGXAI V5J: fix NPC fist recovery using existing owner and native equipment
 actions. Preserve the V5I hit-chance probe. Exact V5I #176 -> V5J #177;
-no player1, no new listener, no action cancellation or automatic rollback.
+Reuses the original BGXAI_UPDATE.cmd, without an alternate updater.\nNo Player1, no new listener, no action cancellation or automatic rollback.
 """
 
 from __future__ import annotations
