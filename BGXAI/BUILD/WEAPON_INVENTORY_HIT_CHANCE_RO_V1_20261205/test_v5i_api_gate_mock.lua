@@ -97,7 +97,10 @@ local function case(name,mode,expected,drift)
  for _,token in ipairs(expected) do
   assert(joined:find(token,1,true),name.." missing "..token..": "..joined)
  end
- if mode=="hit_only" then
+ if drift then
+  assert(returned==false and checks==1 and hitCalls==1)
+  assert(not joined:find("HIT_PROBE_BATCH_DONE_TARGET",1,true))
+ elseif mode=="hit_only" then
   assert(returned==true and hitCalls==2 and immuneCalls==0)
   assert(not joined:find("HOLD_HIT_PROBE_HIT_CHANCE_API_UNAVAILABLE",1,true))
   assert(not joined:find("HIT_PROBE_IMMUNITY_RAW_UNVERIFIED",1,true))
@@ -109,7 +112,6 @@ local function case(name,mode,expected,drift)
  elseif mode=="hit_error" then
   assert(returned==true and hitCalls==2 and immuneCalls==0)
  end
- if drift then assert(returned==false and checks==1)end
  n=n+1
  originalPrint("PASS V5I "..n.." "..name)
 end
