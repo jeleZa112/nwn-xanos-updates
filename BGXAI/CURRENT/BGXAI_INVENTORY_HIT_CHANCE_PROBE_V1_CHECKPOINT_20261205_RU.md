@@ -89,3 +89,18 @@ Final CI: https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/4750862874
 ### Next user-side step
 
 Run the existing C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd with network access, select module 205, then choose 2 (read-only preflight). Send the resulting JSON. Do not choose install until the preflight result is PASS. If module205 is not listed, do not run another module; the updater may be using its older offline fallback index.
+
+
+## 05.12.2026 — MODULE205 MANIFEST COMPATIBILITY FIX
+
+**User-side first attempt:** existing BGXAI_UPDATE.cmd loaded local verified index only through 204. Remote branch-raw and branch-CDN manifest both failed with HOLD_UPDATER_V2_INVALID_MODULE_ENTRY; immutable fallback was correctly rejected as stale. User stopped at the menu and did not install anything.
+
+**Root cause:** module205 label contained a comma. BGXAI_HUB_V2.ps1 Check-Index restricts labels to ^[A-Za-z0-9 .:_()/+-]{3,90}$. All other module205 fields were valid. Both pinned assets were confirmed present and identical at immutable asset commit 3302f6e536002c18ee9b7e8a0a88338d1b8c5c82:
+- guarded installer: 19,727 bytes, SHA256 bc7dbb066b9f41fc5aa937f4683b9ff0386b77f08169613d78517287aae4de8e
+- V5H Lua source: 52,340 bytes, SHA256 4b149bd7969dddcd435087d037ac607ed374eaa5837324dc2dec5ceca24dcb6b
+
+**Fix:** changed only module205 label to V5H read-only backpack hit chance probe existing V5G owner last175. Added strict manifest regression checks mirroring every Check-Index constraint for all entries 180–205. CI https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47510703853 SUCCESS: 25/25 x3 Lua runtimes; V5H syntax x3; source-only/no-new-listener checks; module205 guarded installer checks; all MODULES_V1 strict schema entries; exact module205 SHA/size checks.
+
+**No updater or game changes:** BGXAI_UPDATE.cmd and BGXAI_HUB_V2.ps1 are unchanged; no WeiDU install, game-file write, order or rollback was run. The stale immutable fallback remains fail-closed by design. Since the branch manifest is now valid and ahead of the user's cached 204 index, the next online run should accept branch-raw/branch-CDN and list module205.
+
+**Next:** rerun the same C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd with network access. Confirm the header says verified branch-raw or branch-cdn index and modules through 205. Select 205 → option 2 only (read-only preflight). Send JSON. Do not choose install until preflight PASS.
