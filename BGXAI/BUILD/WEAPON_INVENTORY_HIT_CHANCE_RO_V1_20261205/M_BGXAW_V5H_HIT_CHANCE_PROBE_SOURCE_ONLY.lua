@@ -872,7 +872,7 @@ local function hitProbeItemHandle(actor,slot,expected)
  return item
 end
 local function hitProbeStable(actor,targetObj,targetId,first,selected,ability)
- if context(actor,'TRIGGER')~=fld(actor,'m_id') or not combatSafe(actor) or
+ if context(actor,'TRIGGER')~=fld(actor,'m_id') or
     fld(targetObj,'m_id')~=targetId or combatTargetId(actor)~=targetId or
     fld(actor,'m_bAllowEffectListCall')~=1 then return false end
  local eq=fld(actor,'m_equipment')
@@ -923,8 +923,10 @@ local function probeInventoryHitChance(actor,targetObj,targetId,first)
  if not hitProbeStable(actor,targetObj,targetId,first,selected,ability) then
   diagnostic('HOLD_HIT_PROBE_DRIFT_AFTER_SELECTED_BASELINE');return false end
  if baseOk and int(baseChance,0,100) then
+  local baselineImmuneText='UNKNOWN'
+  if baseImmuneOk and type(baseImmune)=='boolean' then baselineImmuneText=tostring(baseImmune) end
   diagnostic('HIT_PROBE_BASELINE_TARGET'..targetId..'_'..selectedRaw.resref..
-   '_PCT'..baseChance..'_IMMUNE_RAW_'..tostring(baseImmuneOk and baseImmune or 'UNKNOWN'))
+   '_PCT'..baseChance..'_IMMUNE_RAW_'..baselineImmuneText)
  else diagnostic('HIT_PROBE_BASELINE_UNRECOGNIZED_TARGET'..targetId) end
  local destination=nil
  for slot=35,38 do if first[slot] and first[slot].empty then destination=slot;break end end
