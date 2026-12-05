@@ -1,5 +1,18 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 05.12.2026 — V5G USER LIVE PASS (Imoen gear + FindTraps workflow)
+
+**User's direct latest report:** After being given V5G module204 last174 install instructions and the Imoen no-manual-toggle gameplay check, user replies **«все заработало»**. In this immediate context this is a **positive live functional confirmation of the requested Imoen equipment/FindTraps interaction**, replacing the previous V5F live FAIL. It is **not** a verbatim observation log of each internal BCS step. Do not demand repeat of that check or reset to V5F as the current conclusion.
+
+**Status separation:** SOURCE and CI for V5G SHA-pinned module204 PASS as already recorded; **LIVE user acceptance PASS** for the original issue. **Formal Windows install JSON for WeiDU #174 not supplied in this chat**; therefore native deploy proof details and exact installed source SHA are inferred from the workflow, **not independently verified**. Record `V5G_LIVE_USER_CONFIRMED` and `V5G_NATIVE_INSTALL_JSON_NOT_CAPTURED`, not `V5G_INSTALL_JSON_PASS`. Do not request extra logs unless another actual problem arises.
+
+**Scope:** Imoen's autoequip while the stock trap-search logic is used now reported working. This does not automatically prove all classes, melee/ranged combat decision quality, Khalid's extra shots, or item scoring. Keep prior protections: Player1 manual, no blanket action cancellation, EPS spell safety, single BCS owner, exact guarded one-file updater, no automatic rollback. Do not make another gear/traps module to solve a now reported resolved issue.
+
+**Next open BGXAI workstream (separate):** after any new request, resume from the existing R37/action105/action134/3 origin audit and actor-first target-specific scoring or the current user's next priority; no rerun of the Imoen FindTraps test. Current user satisfaction is live result, not a mandate to modify gameplay unasked.
+
+---
+
+
 ## 05.12.2026 — V5G SOURCE/CI READY: find-traps modal equip via existing owner, module204 SHA-PINNED, NOT INSTALLED
 
 **USER EXPLICITLY AUTHORIZED** a brief pause-and-auto-resume of active FindTraps *only when the existing AI needs to equip newly supplied gear* (user: «делай» after confirmed V5F live result). Already live: V5F installed WeiDU #173, Imoen only equips on manual FindTraps OFF; then stock BDAI automatically starts trap search again. Do not ask user again for this approval or repeat the V5F test.
