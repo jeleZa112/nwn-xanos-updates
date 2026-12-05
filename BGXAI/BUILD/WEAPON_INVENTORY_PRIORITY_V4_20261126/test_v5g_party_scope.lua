@@ -14,7 +14,7 @@ local function block(a,b)
 end
 local scope=block('local function context(actor,phase)','local ORDINARY_MELEE=')
 local factory=assert((loadstring or load)(
-  'return function(fld,int,rawget)\n'..scope..
+  'return function(fld,int,rawget,diagnostic)\n'..scope..
   '\nreturn context,isolated,gearModalAllowed\nend'))()
 local actor={m_id=319,m_curAction={m_actionID=0},
  m_queuedActions={m_nCount=0},m_bNoInterrupt=0,m_bInActionExecution=0}
@@ -33,7 +33,7 @@ rawset(_G,'EEex_Trigger_EvalConditionalStringAsAIBase',function(q,obj)
  error('unexpected native guard '..q)
 end)
 local ctx,isolated= factory(function(o,k)return o and o[k]end,
- function(x,a,b) return type(x)=='number' and x%1==0 and x>=a and x<=b end,rawget)
+ function(x,a,b) return type(x)=='number' and x%1==0 and x>=a and x<=b end,rawget,function()end)
 for slot=1,5 do
  for _,modal in ipairs({'NONE','DETECTTRAPS'}) do
   actor.m_id=1000+slot;env.partySlot=slot;env.modal=modal
