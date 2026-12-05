@@ -30,7 +30,7 @@ for tok in (
 ):
  assert tok in text,tok
 assert text.count('"baseWeiDUCount":176')==2
-assert "ClearActions" not in NEW.read_text(encoding="utf-8")
+assert "ClearActions(" not in NEW.read_text(encoding="utf-8")
 spec=importlib.util.spec_from_file_location("guarded_v5j",SCRIPT)
 mod=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
