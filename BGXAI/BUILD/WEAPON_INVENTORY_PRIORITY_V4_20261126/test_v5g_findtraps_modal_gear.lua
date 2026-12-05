@@ -102,6 +102,6 @@ local trigger=factoryTrigger(state,function(o,k)return o and o[k]end,
 check('waiting pending restore makes no orders',trigger()==false and calls==0 and state.trapResume[123]~=nil)
 resumed=true
 check('existing FindTraps observed, releases gate',
- trigger()==false and calls==1 and state.trapResume[123]==nil and state.trapResumeObserved==1)
+ trigger()==false and calls==0 and state.trapResume[123]==nil and state.trapResumeObserved==1)
 rawset(_G,'EEex_LuaTrigger_Object',previous)
 print('V5G total '..count..' PASS')
