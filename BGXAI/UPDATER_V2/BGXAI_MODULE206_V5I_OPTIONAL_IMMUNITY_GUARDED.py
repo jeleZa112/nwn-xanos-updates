@@ -325,7 +325,7 @@ def install(game:Path,token:str)->dict:
     resource(game,PROOF).write_text(json.dumps({
        "schema":SCHEMA,"status":"V5I_PENDING_NATIVE_REVIEW_IF_STOP",
        "backup":str(save),"baselineSnapshot":before,
-       "baseWeiDUCount":174,"previousLuaSha256":OLD_SHA,
+       "baseWeiDUCount":175,"previousLuaSha256":OLD_SHA,
        "candidateLuaSha256":NEW_SHA},indent=2),encoding="utf-8")
     # One native WeiDU write only. No automatic retry or rollback on failure.
     native(game)
@@ -338,7 +338,7 @@ def install(game:Path,token:str)->dict:
        "schema":SCHEMA,
        "status":"V5I_OPTIONAL_IMMUNITY_INSTALLED_AWAITING_GAMEPLAY",
        "installed":True,"userApproved":True,"gameModified":True,
-       "baseWeiDUCount":174,"newWeiDUComponent":176,
+       "baseWeiDUCount":175,"newWeiDUComponent":176,
        "previousComponentPreserved":True,
        "previousLuaSha256":OLD_SHA,"installedLuaSha256":NEW_SHA,
        "classBcsSha256Unchanged":CLASS_SHA,
