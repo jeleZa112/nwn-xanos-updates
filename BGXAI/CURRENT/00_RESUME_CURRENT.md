@@ -1,3 +1,15 @@
+## 05.12.2026 — V5F #173 IMOEN LIVE: EQUIP BLOCKED ONLY DURING ACTIVE FINDTRAPS, IMMEDIATE EQUIP WHEN DISABLED, SEARCH RESUMES
+
+**USER DIRECT LIVE RESULT (authoritative, no re-test needed):** After guarded V5F module203 / WeiDU #173 installed, gave Imoen a weapon while she was **continuously searching for traps**; she did **not** equip it. When user **manually toggled Find Traps off**, Imoen **immediately equipped a bow**, and **Find Traps automatically restarted** afterward. This is a genuine live functional attribution to existing equip route on Imoen, not to the V5F relocation specifically: the owner can physically equip usable bow, and native BDAI returns to FindTraps after it. The user has NOT reported what script caused restart or provided actor-specific action HOLD. DO NOT attribute to unspecified script.
+
+**Root-cause scope upgraded:** `ModalState(NONE)` is a deliberate V5E Lua `isolated(actor)` guard; `context(actor,'TRIGGER')` requires action0, queue0, executing0. Active DETECTTRAPS mode fails the safety gate (unless some other idle gate also fails). This explains why moving the owner before FindTraps in V5F cannot retroactively equip while FindTraps already active. It is **NOT** an ITM-class-kit usability issue, an absent weapon, a broken native385 equipment dispatch, or proof V5F install failed.
+
+**CODE/TEST/DEPLOY/LIVE:** V5F relocation deployment PASS, gear equip live PASS when manual trap mode off; **automatic equip during continuous FindTraps live FAIL**; FindTraps **auto-restarted after manual off + equip** (live observed), so mode continuity in that specific scenario PASS. No new game installation or modified code in response; leave WeiDU #173 in place. Don't repeat the manual off test or ask user to hand off another bow.
+
+**Engineering next:** investigate whether the existing owner can safely handle an inventory delta during active trap detection without disabling/restarting detection or commandeering manual commands. Maintain strict no-action-cancellation policy and preserve Player1 manual/EPS. Do not simply remove `ModalState(NONE)`: native `XEquipItem` may end trap detection. No second owner or new global AI listener/updater. If engine cannot physically equip while skill modal is active, an explicit tradeoff/opt-in would be required for temporarily pausing and resuming detection; do **not** auto-toggle without verified safeguards and user approval. Focus existing V5E Lua `isolated` / owner gating and native equipment APIs. This is the first unresolved gap, not another preflight or reinstall.
+
+---
+
 ## 05.12.2026 — V5F MODULE203 INSTALLED #173; IMOEN LIVE TEST PENDING
 
 **USER WINDOWS NATIVE DEPLOY PROOF (authoritative):** Original one-file `BGXAI_UPDATE.cmd` → module203 → exact typed outer confirmation → V5F menu `3` → exact typed `INSTALL_BGXAI_V5F_RELOCATE_EXISTING_OWNER_BEFORE_FINDTRAPS_LAST173`. JSON schema `BGXAI_V5F_FINDTRAPS_PRIORITY_LAST173_GUARDED_V1`, status **`V5F_FINDTRAPS_PRIORITY_INSTALLED_AWAITING_GAMEPLAY`**, `installed=true`, `userApproved=true`, `gameModified=true`, WeiDU 172→**173**, `previousComponentPreserved=true`.
