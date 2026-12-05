@@ -1,3 +1,17 @@
+## 05.12.2026 — V5F MODULE203 LIVE READONLY PREFLIGHT PASS; INSTALL NOT YET PERFORMED
+
+**USER WINDOWS CONSOLE, authoritative:** Original `BGXAI_UPDATE.cmd` → module203 (outer exact token `INSTALL_BGXAI_V5F_FINDTRAPS_PRIORITY_GUARDED`) → menu choice `2 preflight RO`: `V5F_READONLY_PREVIEW_PASS`, `installed=false`, `gameModified=false`, `ordersSent=0`. This is native installed-game read-only preview; not an install, not an Imoen equip test.
+
+- `originalClassBcsSha256=2e2d9b44f8ef023a6fa8c5989c78b3682b35b6c9eccd9df0da5d9f022a41527b`
+- `candidateClassBcsSha256=6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`
+- `oldOwnerBlock=1167`, `newOwnerBlock=1002`, FindTraps before `[1002,1096]`, after `[1003,1097]`, modes `[1,2]`
+- Cross-script scan `DPLAYER`, `DPLAYER2`, `DPLAYER3`, `WTASIGHT`, `IMOEN_`: `findTrapsAction13OutsideScripts=[]`.
+- `blockCountUnchanged=true`, `allNonOwnerBlocksByteIdentical=true`, `newLuaOwnerAdded=false`.
+
+**RESULT:** Module203 candidate is native-preflight-eligible against this exact #172 baseline. The next step, if user chooses installation, is original updater module203 → option3 → separate exact typed `INSTALL_BGXAI_V5F_RELOCATE_EXISTING_OWNER_BEFORE_FINDTRAPS_LAST173`. Existing guarded script makes external backup and one WeiDU install call only; HOLD/STOP never auto retry/rollback. **No evidence yet of #173 installed or Imoen-specific live behavior.** Do not request the already supplied JSON again. Do not repeat preflight unless native baseline changes or future evidence requires it. The first next report needed is installation outcome, not another source build, user inventory re-give or Khalid retest.
+
+---
+
 ## 05.12.2026 — BGXAI 1.9.5 RESUME: IMOEN HOLD; V5F #203 PREPARED NOT INSTALLED; CI GATES REPAIRED
 
 **LIVE baseline remains unchanged:** last user-installed gameplay V5E module202 / WeiDU #172. User supplied Imoen with weapons, but she did not equip; Khalid's observed switching already existed before V5E, so no V5E-specific improvement is proven. Main character Player1 remains manual. No current Imoen-attributed V5E actor HOLD trace is available; cause remains `IMOEN_CAUSE_UNKNOWN`, not a proven kit ban or empty inventory.
