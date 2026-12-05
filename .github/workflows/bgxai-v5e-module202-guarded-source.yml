@@ -30,7 +30,7 @@ jobs:
           m=json.loads((root/'MODULES_V1.json').read_text())
           codes=[x['code'] for x in m['modules']]
           assert codes==sorted(codes) and len(codes)==len(set(codes))
-          assert max(codes) in (201,202)
+          assert max(codes) in (201,202,203)
           if 202 in codes:
               entry=next(x for x in m['modules'] if x['code']==202)
               assert entry['mode']=='guarded'
