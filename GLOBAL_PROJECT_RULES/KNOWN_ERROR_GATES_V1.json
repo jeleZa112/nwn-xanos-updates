@@ -1920,6 +1920,7 @@
         "https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/46490131604"
       ],
       "closure_condition": "173/173 V4 synthetic tests PASS on Lua5.3/5.4/LuaJIT; V3 source CI PASS. Runtime source-port proofs remain missing; DEPLOY/LIVE NO.",
+      "enforcement": "Existing V4 source bridge actor-ID/session plus structured finalRecheck proof guard and 173 source-only regression tests; no game install, native dispatch permission or runtime actor proof.",
       "scope": {
         "code": "SOURCE_ONLY_FIXED",
         "test": "CI_PASS_173_EACH_3_LUA_RUNTIMES",
