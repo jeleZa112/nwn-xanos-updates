@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""BGXAI V5H guarded LUA-only hit-chance diagnostic, V5G #174 -> V5H #175.
+"""BGXAI V5H: preserve the V5G owner and add one read-only hit-chance batch, V5G #174 -> V5H #175.
+
+The new probe runs only in the existing idle TRIGGER phase. It does not select or equip candidates, alter action queues, or add listeners. Existing V5G equipment behavior remains unchanged.
 
 Reuses existing one-file BGXAI_UPDATE.cmd, the existing class script owner at
 block #1002 and native385 physical equip. During peaceful unqueued DETECTTRAPS
@@ -69,7 +71,7 @@ def digest(b: bytes)->str:
 
 def resource(game:Path,name:str)->Path:
     if not name or name.startswith("/") or "\\" in name or ".." in name:
-        raise Hold("HOLD_V5G_BAD_RESOURCE_PATH")
+        raise Hold("HOLD_V5H_BAD_RESOURCE_PATH")
     p=game/name
     if game.resolve() not in p.resolve(strict=False).parents:
         raise Hold("HOLD_V5G_GAME_PATH_ESCAPE")
@@ -237,8 +239,8 @@ def installed(game:Path)->dict:
         p.get("noActionCancellation") is not True or
         p.get("stockFindTrapsScriptUnchanged") is not True or
         p.get("hitChanceProbeOnlyIdleTrigger") is not True or
-        p.get("candidateItemsNeverEquipped") is not True or
-        p.get("candidateItemsNeverSelected") is not True or
+        p.get("probeCandidatesNeverEquipped") is not True or
+        p.get("probeCandidatesNeverSelected") is not True or
         p.get("newListenerAdded") is not False or
         sha(resource(game,LUA))!=NEW_SHA or sha(resource(game,CLASS))!=CLASS_SHA or
         sha(resource(game,DPLAYER))!=DPLAYER_SHA):
@@ -274,7 +276,7 @@ def preflight(game:Path)->dict:
     return {**p,"status":"V5H_READONLY_PREVIEW_PASS",
             "existingOwnerReused":True,"newOwnerAdded":False,
             "probeReadOnly":True,"probeOnlyIdleTrigger":True,
-            "candidateItemsNeverEquipped":True,"candidateItemsNeverSelected":True,
+            "probeCandidatesNeverEquipped":True,"probeCandidatesNeverSelected":True,
             "candidateImmunitySlotSemanticsVerified":False,
             "noActionDispatch":True,"newListenerAdded":False}
 
@@ -326,7 +328,7 @@ def install(game:Path,token:str)->dict:
        "existingOwnerReused":True,"newOwnerAdded":False,
        "noActionCancellation":True,"stockFindTrapsScriptUnchanged":True,
        "hitChanceProbeOnlyIdleTrigger":True,
-       "candidateItemsNeverEquipped":True,"candidateItemsNeverSelected":True,
+       "probeCandidatesNeverEquipped":True,"probeCandidatesNeverSelected":True,
        "candidateImmunitySlotSemanticsVerified":False,
        "newListenerAdded":False,"ordersSentAtInstall":0,
        "backup":str(save),"baselineSnapshot":before,
