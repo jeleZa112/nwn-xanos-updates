@@ -17,7 +17,7 @@ local function fixture()
   nativeAbility0Source="EEEX117_ENGINE_CITEM_FIRST_ABILITY_RAW",
   nativeAbility0EEexVersionAssumed="v1.1.7",nativeAbility0={},
   nativeAbility0Count=0,nativeAbility0SingleCount=0,nativeAbility0MultiUnsafeCount=0,
-  engineFinalAlternateAPRVerified=false,nativeItemInstanceAuthenticated=false,
+  engineFinalAlternateAPRVerified=false,nativeItemInstanceAuthenticated=false,nativeResourceShaVerified=false,
   dispatchAuthorized=false,inventoryMoveAuthorized=false,
   backpack={slots={}},quick={},other={}}
  for s=0,38 do
@@ -114,7 +114,6 @@ local function safe(x)
 end
 test("batch probes three unique physical inventory items",function()
  local f=fixture();local x=run(f);safe(x)
- print("DEBUG",x.status,x.reason,x.candidateCount,x.candidateHitChanceReturnedCount)
  assert(x.status=="CANDIDATE_HIT_CHANCE_RAW_BATCH_COMPLETE" and x.candidateCount==3)
  assert(x.candidateHitChanceReturnedCount==3 and #f.calls.hit==4 and #f.calls.immune==4)
  assert(x.candidateRows[1].slot==18 and x.candidateRows[1].rawHitChancePercent==85)
