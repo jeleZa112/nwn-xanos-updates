@@ -1,5 +1,11 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 05.12.2026 — V5F MODULE203 INSTALLED #173; IMOEN LIVE TEST PENDING
+
+User Windows exact installation report confirms `installed=true`, `gameModified=true`, WeiDU #172→#173; `BDDEFAI.BCS` now SHA256 `6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`; existing gear owner 1167→1002 ahead of native FindTraps 1003/1097; all other blocks byte-identical, no new owner, no changed V5E Lua / DPLAYER scripts. Backup `C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5F_t_ial2ej`. **CODE/DEPLOY verified; LIVE Imoen equipment and FindTraps not yet verified** (`gameplayEquipVerified=false`, `FindTrapsGameplayPreserved=false` only mean no test). Continue with one Imoen gameplay observation using existing save and already-held gear, AI on, preserve trap detection; do not rerun module203 or retest Khalid. See `00_RESUME_CURRENT.md` for all exact evidence.
+
+
+
 ## 01.12.2026 — V5E MODULE202 #172 INSTALLED; NO OBSERVABLE IMPROVEMENT; REDUNDANT COMBAT SELECTOR
 
 **USER LIVE FEEDBACK (authoritative):** After installing #172, user reports: "все норм но так и было раньше что ты сделал?" This means the observed melee/ranged switching is not a new demonstrated result; the user already saw the same behavior before V5E. Retract the earlier assistant claim that the test demonstrated a new improvement. Do not ask the user to repeat the same weapon-switch test.
