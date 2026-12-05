@@ -1,3 +1,17 @@
+## 05.12.2026 — V5F MODULE203 INSTALLED #173; IMOEN LIVE TEST PENDING
+
+**USER WINDOWS NATIVE DEPLOY PROOF (authoritative):** Original one-file `BGXAI_UPDATE.cmd` → module203 → exact typed outer confirmation → V5F menu `3` → exact typed `INSTALL_BGXAI_V5F_RELOCATE_EXISTING_OWNER_BEFORE_FINDTRAPS_LAST173`. JSON schema `BGXAI_V5F_FINDTRAPS_PRIORITY_LAST173_GUARDED_V1`, status **`V5F_FINDTRAPS_PRIORITY_INSTALLED_AWAITING_GAMEPLAY`**, `installed=true`, `userApproved=true`, `gameModified=true`, WeiDU 172→**173**, `previousComponentPreserved=true`.
+
+**EXACT CHANGED RESOURCE:** `override/BDDEFAI.BCS` baseline SHA256 `2e2d9b44f8ef023a6fa8c5989c78b3682b35b6c9eccd9df0da5d9f022a41527b` → installed SHA256 `6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`. Existing gear-owner block moved from 1167 to **1002**; FindTraps action13 blocks shifted from `[1002,1096]` to `[1003,1097]`; modes `[1,2]`. Same block count, other blocks byte-identical, existing gear-owner byte-identical. No new owner or Lua owner. `DPLAYER`, `DPLAYER2`, `DPLAYER3`, `WTASIGHT`, V5E Lua unchanged; modal guard unchanged; no action cancellation; FindTraps action13 in outside scripts `[]`. User's original exact native preflight already passed before deployment.
+
+**SAFE BACKUP:** `C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5F_t_ial2ej`. `ordersSentAtInstall=0`. `noAutoRetry=true`, `noAutoRollback=true`.
+
+**IMPORTANT SEPARATION:** This is an installed-game deploy success, **not a gameplay proof**. `gameplayEquipVerified=false`, `FindTrapsGameplayPreserved=false` are **NOT YET TESTED**, not proof of FindTraps failure. The earlier Imoen failure with weapons already in inventory remains unresolved until live test; Khalid’s previous bow/sword behavior is not a new result. This relocation grants existing owner a chance *before* native FindTraps at safe idle; existing guard still refuses to equip during active trap-detection modal state to preserve it. Player1 stays manual.
+
+**FIRST NEXT STEP:** Load original save with Imoen's already supplied gear, AI enabled, no threat, watch whether Imoen equips before/as she begins automated FindTraps and whether FindTraps still functions. No updater rerun, no preflight repeat, no new installation, no automatic rollback, no Khalid retest. Report just Imoen's equip outcome and whether trap search continues. If it fails, inspect actor-specific idle/current-action/modal gates in existing V5E owner before coding; do not invent "no weapons" or kit issue. Maintain source/code/test/deploy/live status separation.
+
+---
+
 ## 05.12.2026 — V5F MODULE203 LIVE READONLY PREFLIGHT PASS; INSTALL NOT YET PERFORMED
 
 **USER WINDOWS CONSOLE, authoritative:** Original `BGXAI_UPDATE.cmd` → module203 (outer exact token `INSTALL_BGXAI_V5F_FINDTRAPS_PRIORITY_GUARDED`) → menu choice `2 preflight RO`: `V5F_READONLY_PREVIEW_PASS`, `installed=false`, `gameModified=false`, `ordersSent=0`. This is native installed-game read-only preview; not an install, not an Imoen equip test.
