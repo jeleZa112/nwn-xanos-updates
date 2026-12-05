@@ -1,3 +1,18 @@
+## 05.12.2026 — USER WINDOWS INSTALL V5I #176 PASS; ONE LIVE PROBE REMAINS
+
+**Authoritative user console result (BGXAI update/status action completed):**
+- `userApproved=true`, `gameModified=true`; exact WeiDU transition #175 → #176.
+- `previousComponentPreserved=true`; V5H installed Lua SHA256 `4b149bd7969dddcd435087d037ac607ed374eaa5837324dc2dec5ceca24dcb6b` → V5I installed Lua SHA256 `2408edfb14b5a79f1b13080b06be85b832c64d8c796b3eb93a60c6f6477879a4`.
+- `classBcsSha256Unchanged=true`; `existingOwnerReused=true`; `newOwnerAdded=false`; `newListenerAdded=false`; `noActionCancellation=true`; `stockFindTrapsScriptUnchanged=true`.
+- `hitChanceProbeOnlyIdleTrigger=true`; `probeCandidatesNeverEquipped=true`; `probeCandidatesNeverSelected=true`; `ordersSentAtInstall=0`.
+- `immunityOptionalForHitChance=true`; `candidateImmunitySlotSemanticsVerified=false`; `nativeHitChanceApiPresenceProven=false`.
+- Backup: `C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5I_4u5e5uqx`. User-supplied baseline snapshot SHA256s retained in the V5I proof file on game install.
+- No auto retry/rollback. This is a successful native deploy, not yet a live API proof.
+
+**SOURCE REVIEW / next runtime check:** V5I's probe runs from the existing NPC combat TRIGGER phase only after it sees a nearest enemy and passes existing safety gates; it reads selected weapon and backpack slots 18–33, and logs `HIT_PROBE_BASELINE_TARGET...`, `HIT_PROBE_CANDIDATE_TARGET...`, `HIT_PROBE_BATCH_DONE_TARGET...` or a specific `HOLD_HIT_PROBE_...` reason into `EEex.log`. The probe does not equip/select candidate items. The Khalid save already prepared for V5H is reused; do not edit or repackage the save again.
+
+**ONE meaningful user test:** load that same save, keep BGXAI enabled, enable Guard with F as in the earlier test setup, let Khalid see a hostile enemy without manually issuing an attack/weapon-switch order, then close the game normally and provide only the resulting `EEex.log`. No extra updater action, status run, module205 rerun, preflight, rollback, or additional report. If a HOLD appears, preserve it; do not retry. Do not claim hit API is proven until the actual baseline/batch lines appear. CODE/TEST PASS; WINDOWS DEPLOY #176 PASS; LIVE HIT-CHANCE PROBE PENDING.
+
 ## 05.12.2026 — V5I module206 READY IN SINGLE ONEFILE UPDATER; WAITING ONE USER APPROVED INSTALL
 
 The earlier user V5H #175 was installed and Khalid save loaded, but `BGXAI_V4R(9).log` showed `HOLD_HIT_PROBE_NATIVE_API_UNAVAILABLE` because the V5H source demanded both hit chance and OPTIONAL unverified immunity APIs. Prior work gate: no repeated saved-game editing, no extra diagnostic menu, no V5H reinstall or rollback.
