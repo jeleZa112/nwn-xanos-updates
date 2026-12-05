@@ -41,4 +41,6 @@ jobs:
             echo "RUN $cmd"
             "$cmd" BGXAI/BUILD/WEAPON_INVENTORY_CORRECTED_V3_20261126/test_backpack16_r37_v3.lua
             "$cmd" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_backpack16_priority_v4.lua
+            "$cmd" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5e_one_owner_combat.lua
+            "$cmd" BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/test_v5g_findtraps_modal_gear.lua
           done
