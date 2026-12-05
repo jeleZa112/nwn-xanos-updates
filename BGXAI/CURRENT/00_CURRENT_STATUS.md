@@ -1,3 +1,7 @@
+## 05.12.2026 — LATEST: V5H #175 LIVE HIT-CHANCE PROBE HOLD (USER LOG REVIEWED)
+
+After corrected save load, actual Khalid combat confirms selected slot 35 `SW1H04`, bow slot36 `BOW05`, arrows slot12 `AROW01`, and back to sword after two shots; old invalid selected value 65513 absent from runtime. Staff `STAF01` detected, but his offhand shield prevents unproven two-handed auto-equip, and no exact backpack cell is proven by this log. **V5H returned `HOLD_HIT_PROBE_NATIVE_API_UNAVAILABLE`, so target-specific candidate scoring DID NOT RUN.** Source gate requires both `EEex.GetWeaponHitChance` and the optional/unverified `EEex.IsImmuneToWeapon` to exist; log cannot tell which was missing. Do NOT repeat save edit, module205 install or blind gameplay test. NEXT: a source-only, distinct-function API presence diagnostic and decouple immunity from hit-chance probe; preserve V5H #175/no rollback, single existing updater, then separately approved last-only guarded update if justified. See [actual runtime checkpoint](BGXAI_INVENTORY_HIT_CHANCE_PROBE_V1_CHECKPOINT_20261205_RU.md) and source (same branch). **No game/user updater writes by this review.**
+
 ## 05.12.2026 — USER WINDOWS V5H #175 INSTALL PASS; RUNTIME PROBE NEXT
 
 **Authoritative user console from BG_EET_FOXX_NEW:** module205 V5H inner choice `3`, exact typed approval `INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_LAST175`; result `V5H_HIT_CHANCE_PROBE_INSTALLED_AWAITING_GAMEPLAY`, `installed=true`, `userApproved=true`, `gameModified=true`, base WeiDU #174 → new #175.
