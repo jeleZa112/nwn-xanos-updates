@@ -7,6 +7,8 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5j_fist_rescue_mock.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5j_hit_probe_compat_mock.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5j_fist_rescue_static.py'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE207_V5J_FIST_RECOVERY_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module207_v5j_static.py'
       - '.github/workflows/bgxai-v5j-fist-rescue-source-only.yml'
   workflow_dispatch:
 jobs:
@@ -33,6 +35,12 @@ jobs:
             echo "=== $lua hit probe compatibility ==="
             "$lua" "$r/test_v5j_hit_probe_compat_mock.lua"
           done
+      - name: Guarded onefile module207 no game writes and exact parent proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE207_V5J_FIST_RECOVERY_GUARDED.py
+          python3 BGXAI/UPDATER_V2/test_module207_v5j_static.py
       - name: Confirm no native Windows game or updater invoked
         run: |
           echo "V5J source-only candidate. Not installed. Original V5I #176 remains unchanged."
