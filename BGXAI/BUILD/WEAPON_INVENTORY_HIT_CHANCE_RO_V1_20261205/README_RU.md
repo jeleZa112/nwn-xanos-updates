@@ -1,0 +1,42 @@
+# BGXAI — read-only hit-chance probe for unequipped inventory CItems
+
+Дата: 05.12.2026. Статус: SOURCE ONLY; в EET, EEex, EPS, WeiDU и едином обновляторе не установлено.
+
+## Prior Work Gate
+
+Уже существуют:
+- R11: выбранное оружие → EEex.GetWeaponHitChance / EEex.IsImmuneToWeapon, source-only.
+- R12: target-bound cross-check выбранного оружия.
+- R37: один существующий action callback, стабильный top-level inventory 0..38 и native ability-0 capture.
+- R3: текущий игровой ITM/BIFF каталог с ability/effects/proficiency.
+- V4: validateNativeAbility0AgainstR3 и пакетный 16-slot planner.
+- V5G: существующий единый owner для экипировки/боевого пути; новый listener не нужен.
+
+Новая дельта: проверить, принимает ли native EEex.GetWeaponHitChance CItem из рюкзака (слоты 18..33), не надевая и не выбирая предмет. Дополнительно получить сырой IsImmuneToWeapon с аргументом свободного main-hand quickslot; семантика этого slot-параметра остаётся UNVERIFIED.
+
+## Реализация
+
+BGXAI_WEAPON_INVENTORY_HIT_CHANCE_RO_V1.lua — явный on-demand модуль, не auto-load и не listener. Caller передаёт тот же actor, action, target, R37 snapshot, R3 catalog и существующий V4 validator.
+
+Одна bounded серия:
+1. Проверяет R27 same-callback/queue contract, actor, target, action 105/134 и выбранный слот.
+2. Сверяет 39 top-level слотов R37 с R3 inventoryRawMap.
+3. Повторно использует V4.validateNativeAbility0AgainstR3: число способностей, тип атаки и proficiency.
+4. Перебирает все 16 слотов рюкзака; пропускает multi-ability, nonphysical, charged/stacked, нестандартные flags и дубли ResRef.
+5. Снимает baseline текущего оружия против той же цели.
+6. Вызывает GetWeaponHitChance(source,target,backpackCItem,0,false) для каждого подходящего кандидата. IsImmuneToWeapon вызывается с первым свободным quickslot как гипотетическим main-hand местом, но его slot semantics явно не считается доказанной.
+7. После каждого вызова перепроверяет actor/target/action, выбранный слот, очередь, stable-derived-stats gate и raw identity выбранного/кандидатного CItem.
+
+Нет XEquipItem, SelectWeaponAbility, Attack, Stop, ClearActions, перемещения предметов, записи LOCALS/файлов, регистрации callbacks/listeners или второго updater.
+
+## Интерпретация
+
+- CANDIDATE_HIT_CHANCE_RAW_BATCH_COMPLETE: все подходящие кандидаты вернули допустимое значение API. Это ещё не live-authenticated proof и не полный weapon ranking.
+- CANDIDATE_HIT_CHANCE_RAW_BATCH_PARTIAL: часть API-вызовов не вернула допустимый результат.
+- HOLD: дрейф actor/target/action/selection/inventory или нарушение исходных контрактов.
+
+Не доказываются APR/THAC0 альтернатив, эффекты предмета, полный активный эффект-лист, launcher/ammo, корректная семантика IsImmuneToWeapon для гипотетического quickslot, ручные/EPS origins, конец раунда и итоговая полезность оружия.
+
+## Test
+
+test_inventory_hit_chance_ro_v1.lua — synthetic mocks only; запускать на Lua 5.3, Lua 5.4 и LuaJIT. Моки проверяют контракты и защиту, но не исполняют native EEex и не заменяют LIVE проверку.

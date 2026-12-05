@@ -1,0 +1,39 @@
+name: BGXAI inventory CItem hit-chance probe SOURCE ONLY
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/**'
+      - '.github/workflows/bgxai-weapon-inventory-hit-chance-ro-v1.yml'
+  workflow_dispatch:
+jobs:
+  read-only-probe-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.3, Lua 5.4 and LuaJIT
+        run: sudo apt-get update -qq && sudo apt-get install -y lua5.3 lua5.4 luajit
+      - name: Run bounded candidate probe tests on three Lua runtimes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for runtime in lua5.3 lua5.4 luajit; do
+            echo "=== $runtime ==="
+            "$runtime" BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_inventory_hit_chance_ro_v1.lua
+          done
+      - name: Assert source-only safety boundary
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/BGXAI_WEAPON_INVENTORY_HIT_CHANCE_RO_V1.lua")
+          s=p.read_text(encoding="utf-8")
+          forbidden=("XEquipItem","SelectWeaponAbility","ClearActions","ActionOverride","EEex_Action_AddSpriteStartedActionListener","Infinity_OnLoad","io.open","os.execute")
+          for token in forbidden:
+              assert token not in s, f"forbidden token: {token}"
+          assert "GetWeaponHitChance" in s and "IsImmuneToWeapon" in s
+          assert "validateNativeAbility0AgainstR3" in s
+          assert "maxCandidates=16" in s
+          print("PASS source-only safety/static contract")
+          PY
