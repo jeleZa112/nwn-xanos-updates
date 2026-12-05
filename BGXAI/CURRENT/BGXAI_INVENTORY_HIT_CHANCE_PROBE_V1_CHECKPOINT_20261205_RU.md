@@ -1,3 +1,47 @@
+## 05.12.2026 — KHALID TACTICAL SETS TEST SAVE PREPARED
+
+User re-uploaded `BALDUR(4).gam` and `BALDUR(1).SAV`. Exact source SHA256:
+- GAM: `fcc7e8d7f0d4b0de6b2b19569e422d54867c4f140746e29254aea56564bd88a2`, 185732 bytes.
+- SAV: `86feed636fdf8456397dd4cb1344975d4444232ca5271ffe2d0c944236032695`, 28559 bytes.
+
+Khalid (party record `*HALID`, death variable `Khalid`) had:
+`HELM01, CHAN04, SHLD03A, SW1H04, BOW05, STAF01, AROW01(20), POTN08`.
+`SW1H04` remains in quick weapon slot 35 and remains the selected baseline; `BOW05` remains in slot 36; shield remains equipped; `STAF01` remains in backpack; `AROW01` stack 20 remains in quiver; potion unchanged.
+
+Added six candidates to Khalid's backpack (inventory cells 3–8), copying 20-byte item records from existing NPC CRE records in this same GAM, with no fabricated resrefs:
+- `BOW03` from `*ORAN` — longbow candidate (existing same-GAM resource; use current `AROW01` arrows).
+- `AX1H01` from `*AGAIN` — axe.
+- `BLUN01` from `*UAYLE_` — club / crushing.
+- `BLUN04` from `*ICONI` — mace / crushing.
+- `SW1H07` from `*ONTAR` — short sword / piercing.
+- `SPER01` from `*ALYG8` — spear / piercing / two-handed.
+
+Tactical groups available in backpack for V5H/V5I evaluation:
+- sword + shield: `SW1H04`;
+- axe + shield: `AX1H01`;
+- crushing one-hand + shield: `BLUN01` / `BLUN04`;
+- piercing one-hand + shield: `SW1H07`;
+- reach/piercing two-handed: `SPER01`;
+- reach/crushing two-handed: `STAF01`;
+- ranged longbow: `BOW03 + AROW01`;
+- ranged shortbow: `BOW05 + AROW01`.
+No candidate was automatically equipped. No gameplay command was sent.
+
+**Binary edit performed only in a separate output copy, not in the source attachment or installed game.** Khalid CRE item count changed 8→14; six 20-byte item records inserted before effects; effects offset and CRE size updated; six backpack slot indices assigned. All affected later GAM CRE offsets and section offsets shifted by +120 bytes. `BALDUR.SAV` was copied unchanged.
+
+Structural validation:
+- GAM `GAMEV2.0`, output 185852 bytes, SHA256 `8eed1f03b7d7ae9f3871079b512485ab8bd9d8919cce471c1d57994279ead0fe`.
+- All 6 party and 46 non-party CRE entries parsed; CRE boundaries and offsets validated; no overlaps.
+- Every non-Khalid CRE byte-identical to original at its shifted offset.
+- Khalid CRE byte-identical to original after removing the six inserted item records and restoring the intentionally changed item count/effects offset/backpack references.
+- Khalid has 14 inventory items; 14 live inventory slot references are valid and unique; original eight item records preserved.
+- SAV archive parses as 6 valid entries and remains byte-identical.
+- Delivery ZIP includes `BALDUR.GAM`, unchanged `BALDUR.SAV`, `README_RU.txt`, `KHALID_WEAPON_SETS.json`; ZIP testzip PASS. ZIP SHA256 `bd05863ff671839d61ab50b94dcde6400553804f3ee3f993048482e632def0a4`.
+
+**Status:** `SAVE_EDITED_STRUCTURAL_VALIDATION_PASS_AWAITING_GAME_LOAD`. This is not yet a game-load PASS, not V5H/V5I runtime PASS, and not proof of current installed ITM effect hashes. The five candidate ITMs were compared at basic-field level against the saved older project ITM archive snapshot; this does not replace verification of current installed resources. Do not reinstall modules or run rollback. Next user step: open this separate test save, confirm six new items appear in Khalid's backpack, then provide the V5H/V5I result once; no need to rearrange inventory manually.
+
+**Private save files were not committed to GitHub.** Only this status and hashes are recorded.
+
 ## 05.12.2026 — USER WINDOWS V5I #176 STATUS/PREFLIGHT PASS; LIVE TEST NEXT
 
 **Authoritative user console from BG_EET_FOXX_NEW:** same updater listed modules through 206. User entered module206, passed the outer guarded confirmation, then selected inner option `2` (read-only preflight). Result:
