@@ -4,7 +4,7 @@
 
 ## Результат
 
-**CODE: SOURCE PASS. TEST: 22/22 на Lua 5.3, 22/22 на Lua 5.4, 22/22 на LuaJIT. DEPLOY: НЕТ. LIVE: НЕТ.**
+**CODE: SOURCE PASS. TEST: 25/25 на Lua 5.3, 25/25 на Lua 5.4, 25/25 на LuaJIT. DEPLOY: НЕТ. LIVE: НЕТ.**
 
 Добавлен модуль:
 - BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/BGXAI_WEAPON_INVENTORY_HIT_CHANCE_RO_V1.lua
@@ -12,8 +12,8 @@
 - README_RU.md
 - workflow .github/workflows/bgxai-weapon-inventory-hit-chance-ro-v1.yml
 
-Commit: 4c01d0de18c0a49fb37762b2c79c84607452215f; test-fixture correction: ffea59ff33e0b457744caa91c55d0044c44f1323.
-Final CI: https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47508089645 — SUCCESS, 22/22 x3 Lua runtimes (66/66 total) + static source safety PASS.
+Initial probe commit: 4c01d0de18c0a49fb37762b2c79c84607452215f. Final expanded source/test commit: 77be52204acb5f0e4a3afac59781fb5a0cc0be8e.
+Final CI: https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47508628742 — SUCCESS, 25/25 x3 Lua runtimes (75/75 total) + static source safety PASS.
 
 ## Prior Work Gate
 
@@ -27,7 +27,7 @@ Final CI: https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/4750808964
 
 ## Новая дельта
 
-Один explicit on-demand source-only вызов принимает тот же actor, target, action 105/134, R27 sample, R37 native ability-0 snapshot, R3 current-game catalog and V4 validator.
+Один explicit on-demand source-only вызов принимает тот же actor, target, action 105/134, R27 sample, R37 native ability-0 snapshot, R3 metadata и V4 validator. Поддерживаются current-game R3/R37 join и module180 static catalog: для module180 current chitin SHA сверяется, а live inventory map строится только из R37; saved-GAM inventory map не используется как runtime-доказательство.
 
 За один bounded pass:
 1. Проверяет same actor/target/action, стабильный выбранный слот, m_bAllowEffectListCall=1, пустую очередь и исходный R27 callback contract.
