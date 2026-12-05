@@ -1,3 +1,15 @@
+## 05.12.2026 — USER WINDOWS V5H MODULE205 READONLY PREFLIGHT PASS
+
+**User supplied actual console output from BG_EET_FOXX_NEW:** same original BGXAI_UPDATE.cmd verified pinned updater `079ab8fbee0e`; verified `branch-raw` manifest, modules through 205, 201 NATIVE_OUTDIR_R3 pin correct. Module205 outer guarded entry token accepted. Inner choice `2` returned `V5H_READONLY_PREVIEW_PASS`.
+
+**Exact live-machine preflight evidence:** `installed=false`; `previousWeiDUCount=174`; source SHA256 `4b149bd7969dddcd435087d037ac607ed374eaa5837324dc2dec5ceca24dcb6b`; class BCS SHA256 `6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`; `probeReadOnly=true`; `probeOnlyIdleTrigger=true`; `newListenerAdded=false`; `gameModified=false`; `ordersSent=0`; `existingOwnerReused=true`; `newOwnerAdded=false`; `probeCandidatesNeverEquipped=true`; `probeCandidatesNeverSelected=true`; `noActionDispatch=true`.
+
+**Interpretation of `candidateImmunitySlotSemanticsVerified=false`: EXPECTED / intentionally unresolved, not a failed preflight.** Both `preflight()` and install receipt explicitly set this false. The candidate `EEex.IsImmuneToWeapon` call uses the first free quickslot as a hypothetical main-hand destination; its slot semantics are unverified. Lua emits `HIT_PROBE_IMMUNITY_RAW_UNVERIFIED...` only. It is diagnostic-only and does not filter candidates, rank/select weapons, or change combat. The actual V5H runtime goal is to determine whether native `EEex.GetWeaponHitChance` returns recognizable target-specific results for unequipped backpack CItems. Do not treat raw immunity as proven.
+
+**State:** user has NOT installed V5H. WeiDU remains #174. No game files modified and no orders sent by preflight. CODE/TEST/SOURCE and Windows PREFLIGHT PASS; DEPLOY/LIVE pending.
+
+**Next action, only with user's deliberate local approval:** close Baldur's Gate and InfinityLoader, run same BGXAI_UPDATE.cmd → module205 → option `3` and enter exact inner token `INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_LAST175`. This performs one guarded WeiDU component #175 install, reuses existing V5G owner, adds no listener, sends no gameplay orders, and has no auto retry/rollback. If not ready, exit; do not choose rollback. After successful install, collect one actor-attributed in-game report against a hostile target and inspect raw `HIT_PROBE_CANDIDATE_TARGET...` / `HIT_PROBE_BATCH_DONE...` diagnostics. Do not use immunity raw field as a proven result.
+
 # BGXAI — Inventory CItem hit-chance probe V1
 
 Дата: 05.12.2026. Branch: bg-eet-ai.
