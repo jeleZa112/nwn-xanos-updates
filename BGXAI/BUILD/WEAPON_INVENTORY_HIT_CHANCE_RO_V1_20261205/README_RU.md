@@ -51,3 +51,10 @@ test_inventory_hit_chance_ro_v1.lua — synthetic mocks only; запускать
 V5H использует существующий V5G native ITM reader и actor-specific usability checks. Он проверяет все уникальные подходящие single-ability physical CItems в backpack, сравнивает их hit chance с выбранным оружием против той же цели, а результаты пишет в существующий diagnostic log. Кандидатная иммунность остаётся raw/unverified. Результаты не влияют на выбор оружия и не меняют поведение V5G.
 
 Это подготовленный source candidate. Он НЕ установлен, не подключён к BGXAI_UPDATE.cmd и не меняет игру. Перед LIVE требуется отдельный typed guarded read-only deployment через тот же единственный updater.
+
+
+## Guarded runtime candidate
+
+V5H source is available as a diagnostic-only replacement for the already working V5G owner. It does not add an event listener and does not use the hit chance values to select/equip weapons. It runs one batch from the existing idle TRIGGER phase and logs target-specific raw results.
+
+The same onefile updater index now exposes guarded module205. It requires exact V5G #174 parent proof and V5G M_BGXAW SHA, installs as WeiDU #175, creates an external backup, and has last-only rollback. The module is not installed automatically. Run module205 option 2 for read-only preflight first; only install after PASS and explicit typed token.
