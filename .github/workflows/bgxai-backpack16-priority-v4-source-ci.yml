@@ -5,6 +5,8 @@ on:
     paths:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/**'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_CORRECTED_V3_20261126/**'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE203_V5F_FINDTRAPS_PRIORITY_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-backpack16-priority-v4-source-ci.yml'
   workflow_dispatch:
 jobs:
@@ -25,6 +27,13 @@ jobs:
           pattern='(XEquipItem|EquipItemEx|FillSlot|ClearActions|Stop|SelectWeaponAbility|EEex_Action_QueueResponseStringOnAIBase)[[:space:]]*\('
           printf 'FillSlot(' | grep -Eq "$pattern" || { echo "broken denylist"; exit 1; }
           if grep -En "$pattern" "$f"; then echo 'Engine action in pure planner'; exit 1; fi
+      - name: Verify existing V5F relocation and module203 guarded source (no game)
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_V5F_FINDTRAPS_PRIORITY_RELOCATE_SOURCE_ONLY.py \
+            BGXAI/UPDATER_V2/BGXAI_MODULE203_V5F_FINDTRAPS_PRIORITY_GUARDED.py
+          python3 -m unittest discover -s BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/ -p 'test_v5f_*.py' -v
       - name: Run existing V3 and new V4 on 3 independent Lua engines
         run: |
           set -euo pipefail
