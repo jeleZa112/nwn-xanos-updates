@@ -28,6 +28,15 @@ local function findUpvalue(fn,wanted,seen)
 end
 local probe=findUpvalue(_G.BGXAI_V4ActionGate,"probeInventoryHitChance")
 assert(type(probe)=="function","actual V5I probe closure not reachable")
+local function stateForProbe()
+ for i=1,200 do
+  local k,v=debug.getupvalue(probe,i)
+  if not k then break end
+  if k=="S" then assert(type(v)=="table");return v end
+ end
+ error("existing-owner state not captured")
+end
+local probeState=stateForProbe()
 local function setUp(fn,wanted,value)
  for i=1,200 do
   local name=debug.getupvalue(fn,i)
@@ -50,6 +59,7 @@ local originalPrint=print
 local n=0
 local function case(name,mode,expected,drift)
  local id=1000+n+1
+ probeState.currentActorId=id
  local logs={}
  print=function(msg)logs[#logs+1]=tostring(msg)end
  local function item(rr)
