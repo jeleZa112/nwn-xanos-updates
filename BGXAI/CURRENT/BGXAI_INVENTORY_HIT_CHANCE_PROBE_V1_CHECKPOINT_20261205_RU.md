@@ -75,7 +75,7 @@ Final CI: https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/4750862874
 - It scans unique suitable physical single-ability backpack CItems, obtains selected-weapon baseline and candidate hit chance against the same target, and logs raw values. The probe does not select/equip candidates, clear actions, send attacks, change the queue or register a listener. Existing V5G equipment actions remain as before.
 - Candidate IsImmuneToWeapon uses a hypothetical empty main-hand quickslot; slot semantics remain explicitly UNVERIFIED. No ranking or combat decision uses the diagnostic.
 
-**CI:** [run 47510033469](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47510033469) SUCCESS. Includes 25/25 tests on Lua 5.3, Lua 5.4 and LuaJIT; V5H syntax pass on all three; static no-new-listener/existing-owner checks; module205 Python syntax/static guards; manifest SHA/size validation.
+**CI:** [run 47510252862](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47510252862) SUCCESS. Includes 25/25 tests on Lua 5.3, Lua 5.4 and LuaJIT; V5H syntax pass on all three; static no-new-listener/existing-owner checks; module205 Python syntax/static guards; manifest SHA/size validation.
 
 **Same single updater — module205 added to BGXAI/UPDATER_V2/MODULES_V1.json.**
 - Code 205, guarded, approval token INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_RO_GUARDED.
