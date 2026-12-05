@@ -37,3 +37,14 @@ jobs:
           assert "maxCandidates=16" in s
           print("PASS source-only safety/static contract")
           PY
+      - name: Check V5H existing-owner Lua syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          f=BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5H_HIT_CHANCE_PROBE_SOURCE_ONLY.lua
+          luac5.3 -p "$f"
+          luac5.4 -p "$f"
+          luajit -b "$f" /tmp/bg_xai_v5h_probe.luac
+          echo "PASS V5H Lua syntax: Lua 5.3, Lua 5.4, LuaJIT"
+      - name: Check V5H no-new-listener and read-only integration
+        run: python3 BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5h_hit_probe_static.py
