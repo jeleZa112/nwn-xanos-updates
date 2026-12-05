@@ -4,6 +4,8 @@ on:
     branches: [bg-eet-ai]
     paths:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/**'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE205_V5H_HIT_CHANCE_PROBE_RO_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module205_v5h_static.py'
       - '.github/workflows/bgxai-weapon-inventory-hit-chance-ro-v1.yml'
   workflow_dispatch:
 jobs:
@@ -48,3 +50,13 @@ jobs:
           echo "PASS V5H Lua syntax: Lua 5.3, Lua 5.4, LuaJIT"
       - name: Check V5H no-new-listener and read-only integration
         run: python3 BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5h_hit_probe_static.py
+      - name: Check guarded module205 and Python syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE205_V5H_HIT_CHANCE_PROBE_RO_GUARDED.py BGXAI/UPDATER_V2/test_module205_v5h_static.py
+          python3 BGXAI/UPDATER_V2/test_module205_v5h_static.py
+      - name: Print exact V5H source SHA256 and byte length for module pin
+        run: |
+          sha256sum BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5H_HIT_CHANCE_PROBE_SOURCE_ONLY.lua
+          wc -c BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5H_HIT_CHANCE_PROBE_SOURCE_ONLY.lua
