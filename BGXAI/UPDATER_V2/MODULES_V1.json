@@ -1190,7 +1190,7 @@
     },
     {
       "code": 205,
-      "label": "V5H read-only backpack hit-chance probe, existing V5G owner last175",
+      "label": "V5H read-only backpack hit chance probe existing V5G owner last175",
       "language": "python",
       "mode": "guarded",
       "approval": "INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_RO_GUARDED",
