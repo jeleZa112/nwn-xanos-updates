@@ -1057,6 +1057,9 @@ local function run()
    others[slot]=snapshot[slot].empty and '' or snapshot[slot].resref
   end
  end
+ -- Capture state BEFORE queue; native385 may end DETECTTRAPS immediately.
+ -- It is not safe to infer the old mode after the engine accepts an action.
+ local wasDetectTraps=native('ModalState(DETECTTRAPS)',actor)
  local ok=pcall(queue,action,actor)
  local after=fld(fld(actor,'m_queuedActions'),'m_nCount')
  if not ok or not int(after,0,512) or after<=before then
@@ -1070,7 +1073,7 @@ local function run()
  -- Do not assume action385 automatically preserves a thief modal.
  -- Once issued in DETECTTRAPS, block subsequent gear staging until stock
  -- BDAI FindTraps(13) is observed again; do not cancel or toggle it ourselves.
- if native('ModalState(DETECTTRAPS)',actor) then
+ if wasDetectTraps then
   S.trapResume[id]={item=candidate.item,kind=candidate.kind}
   diagnostic('FINDTRAPS_NATIVE385_QUEUED_AWAIT_STOCK_RESUME')
  end
