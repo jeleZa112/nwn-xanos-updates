@@ -74,14 +74,14 @@ def resource(game:Path,name:str)->Path:
         raise Hold("HOLD_V5H_BAD_RESOURCE_PATH")
     p=game/name
     if game.resolve() not in p.resolve(strict=False).parents:
-        raise Hold("HOLD_V5G_GAME_PATH_ESCAPE")
+        raise Hold("HOLD_V5H_GAME_PATH_ESCAPE")
     return p
 
 def read(p:Path,required:bool=True)->bytes|None:
     if p.is_symlink() or (hasattr(p,"is_junction") and p.is_junction()):
-        raise Hold("HOLD_V5G_REPARSE_OR_SYMLINK")
+        raise Hold("HOLD_V5H_REPARSE_OR_SYMLINK")
     if not p.is_file():
-        if required: raise Hold("HOLD_V5G_RESOURCE_ABSENT")
+        if required: raise Hold("HOLD_V5H_RESOURCE_ABSENT")
         return None
     return p.read_bytes()
 
@@ -93,22 +93,22 @@ def protect(game:Path,closed:bool=False)->None:
     if (os.name!="nt" or
         os.path.normcase(os.path.abspath(game))!=os.path.normcase(os.path.abspath(GAME)) or
         game.is_symlink()):
-        raise Hold("HOLD_V5G_EXACT_WINDOWS_EET_ONLY")
+        raise Hold("HOLD_V5H_EXACT_WINDOWS_EET_ONLY")
     if sha(resource(game,"chitin.key"))!=KEY_SHA:
-        raise Hold("HOLD_V5G_CHITIN_KEY_DRIFT")
+        raise Hold("HOLD_V5H_CHITIN_KEY_DRIFT")
     if closed:
         p=subprocess.run(["tasklist.exe","/FO","CSV","/NH"],check=False,
             stdin=subprocess.DEVNULL,capture_output=True,text=True,
             errors="replace",timeout=20)
         if p.returncode!=0:
-            raise Hold("HOLD_V5G_PROCESS_CHECK_UNAVAILABLE")
+            raise Hold("HOLD_V5H_PROCESS_CHECK_UNAVAILABLE")
         forbidden={"baldur.exe","baldurii.exe","bg2ee.exe","infinityloader.exe",
           "weidu.exe","setup-enhanced-powergaming-scripts.exe",
           "setup-bgxv5d.exe","setup-bgxv5e.exe","setup-bgxv5f.exe",
           "setup-bgxv5g.exe","setup-bgxv5h.exe"}
         if any(row and row[0].strip().lower() in forbidden
                for row in csv.reader(io.StringIO(p.stdout))):
-            raise Hold("HOLD_V5G_GAME_OR_INSTALLER_RUNNING")
+            raise Hold("HOLD_V5H_GAME_OR_INSTALLER_RUNNING")
 
 def history(game:Path)->list[str]:
     b=read(resource(game,"WeiDU.log"))
@@ -178,7 +178,7 @@ def predecessor(game:Path)->dict:
 def compiler(game:Path)->Path:
     p=resource(game,"setup-enhanced-powergaming-scripts.exe")
     if sha(p)!=WEIDU_SHA:
-        raise Hold("HOLD_V5G_WEIDU_DRIFT")
+        raise Hold("HOLD_V5H_WEIDU_DRIFT")
     return p
 
 def snapshot(game:Path)->dict[str,str|None]:
@@ -189,14 +189,14 @@ def snapshot(game:Path)->dict[str,str|None]:
 def unchanged(game:Path,before:dict,except_names=())->None:
     if any(sha(resource(game,n),required=False)!=h
            for n,h in before.items() if n not in except_names):
-        raise Hold("HOLD_V5G_NATIVE_BASELINE_DRIFT")
+        raise Hold("HOLD_V5H_NATIVE_BASELINE_DRIFT")
 
 def backup(game:Path,before:dict)->Path:
     home=os.environ.get("USERPROFILE")
-    if not home: raise Hold("HOLD_V5G_PROFILE_MISSING")
+    if not home: raise Hold("HOLD_V5H_PROFILE_MISSING")
     root=Path(home)/"Documents"/"BGXAI_BACKUPS"
     if root.is_symlink() or (hasattr(root,"is_junction") and root.is_junction()):
-        raise Hold("HOLD_V5G_BACKUP_REPARSE")
+        raise Hold("HOLD_V5H_BACKUP_REPARSE")
     root.mkdir(parents=True,exist_ok=True)
     folder=Path(tempfile.mkdtemp(prefix="PRE_BGXV5H_",dir=root))
     for name,expected in before.items():
@@ -204,13 +204,13 @@ def backup(game:Path,before:dict)->Path:
         to=folder/name
         to.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(resource(game,name),to)
-        if sha(to)!=expected: raise Hold("HOLD_V5G_BACKUP_SHA_MISMATCH")
+        if sha(to)!=expected: raise Hold("HOLD_V5H_BACKUP_SHA_MISMATCH")
     (folder/"SHA256.json").write_text(json.dumps(before,indent=2),encoding="utf-8")
     return folder
 
 def native(game:Path,uninstall:bool=False)->None:
     p=resource(game,EXE)
-    if sha(p)!=WEIDU_SHA: raise Hold("HOLD_V5G_STAGED_WEIDU_DRIFT")
+    if sha(p)!=WEIDU_SHA: raise Hold("HOLD_V5H_STAGED_WEIDU_DRIFT")
     cmd=[str(p),"--noautoupdate","--no-exit-pause","--game",str(game),
          "--use-lang","ru_ru",
          "--force-uninstall" if uninstall else "--force-install","0"]
@@ -219,7 +219,7 @@ def native(game:Path,uninstall:bool=False)->None:
     log=(out.stdout or "")+"\n"+(out.stderr or "")
     if out.returncode!=0 or re.search(r"(?im)^\s*(ERROR:|FATAL ERROR:)",log):
         print("WEIDU_OUTPUT_TAIL_BEGIN\n"+log[-4000:]+"\nWEIDU_OUTPUT_TAIL_END")
-        raise Hold("HOLD_V5G_NATIVE_WEIDU_STOP_MANUAL_REVIEW")
+        raise Hold("HOLD_V5H_NATIVE_WEIDU_STOP_MANUAL_REVIEW")
 
 def installed(game:Path)->dict:
     h=history(game)
