@@ -37,6 +37,8 @@ BGXAI_WEAPON_INVENTORY_HIT_CHANCE_RO_V1.lua — явный on-demand модул�
 
 Не доказываются APR/THAC0 альтернатив, эффекты предмета, полный активный эффект-лист, launcher/ammo, корректная семантика IsImmuneToWeapon для гипотетического quickslot, ручные/EPS origins, конец раунда и итоговая полезность оружия.
 
-## Test
+## Источник R3 и test
+
+Модуль принимает два безопасных варианта R3 metadata: текущий R3/R37 joined catalog либо inert static catalog модуля180. Для module180 проверяет совпадение текущего SHA chitin.key, использует только static ITM resource bytes, а live 39-slot map строит заново из R37 callback. Сохранённую инвентарную карту GAM он не использует как доказательство текущего runtime-инвентаря. Если live слот содержит предмет, которого нет в полном static catalog, V4 validator переводит весь batch в HOLD.
 
 test_inventory_hit_chance_ro_v1.lua — synthetic mocks only; запускать на Lua 5.3, Lua 5.4 и LuaJIT. Моки проверяют контракты и защиту, но не исполняют native EEex и не заменяют LIVE проверку.
