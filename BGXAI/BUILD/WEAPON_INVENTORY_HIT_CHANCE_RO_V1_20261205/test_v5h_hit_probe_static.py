@@ -14,6 +14,9 @@ def require(condition, message):
 start = src.index("local function probeInventoryHitChance")
 end = src.index("local function combatCandidate", start)
 probe = src[start:end]
+stable_start = src.index("local function hitProbeStable")
+stable_end = src.index("local function hitProbeKey", stable_start)
+stable = src[stable_start:stable_end]
 
 require("if phase=='TRIGGER' then probeInventoryHitChance(actor,targetObj,target,a) end" in src,
         "probe must run only in existing idle TRIGGER phase")
@@ -23,9 +26,10 @@ require("pcall(immuneFn,actor,targetObj,destination,handle,0)" in probe,
         "candidate immunity must use a hypothetical main-hand quickslot")
 require("HIT_PROBE_IMMUNITY_RAW_UNVERIFIED" in probe,
         "candidate immunity slot semantics must remain unverified")
-require("stableEqual(first,after)" in probe and "context(actor,'TRIGGER')" in probe,
+require("hitProbeStable(actor,targetObj,targetId,first,selected,ability)" in probe and
+        "stableEqual(first,after)" in stable and "context(actor,'TRIGGER')" in stable,
         "inventory and existing idle callback context must be rechecked")
-require("m_bAllowEffectListCall" in probe and "combatTargetId(actor)~=targetId" in probe,
+require("m_bAllowEffectListCall" in stable and "combatTargetId(actor)~=targetId" in stable,
         "stable stats and same target must be checked")
 require("simpleUsableItem(actor,x.resref,'ANY_PHYSICAL',true)" in probe,
         "only actor-usable single-ability physical items may be probed")
