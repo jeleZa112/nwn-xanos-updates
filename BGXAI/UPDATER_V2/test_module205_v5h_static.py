@@ -12,6 +12,7 @@ def require(ok, why):
 
 require('SCHEMA="BGXAI_V5H_HIT_CHANCE_PROBE_LAST175_GUARDED_V1"' in mod, "wrong V5H schema")
 require('OLD_SHA="3a15cbfe332270d07c1db8f53e409f370dd3d0ceaa3f79c836929bbf437c75a2"' in mod, "V5G predecessor SHA not pinned")
+require('NEW_SHA="4b149bd7969dddcd435087d037ac607ed374eaa5837324dc2dec5ceca24dcb6b"' in mod and "NEW_BYTES=52340" in mod, "exact V5H source SHA/length pin missing")
 require('PARENT_PROOF="BGXV5G/PROOF.json"' in mod and 'PROOF="BGXV5H/PROOF.json"' in mod, "parent/current proof path mismatch")
 require('OPEN="INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_RO_GUARDED"' in mod, "onefile approval token missing")
 require('INSTALL="INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_LAST175"' in mod, "typed install token missing")
