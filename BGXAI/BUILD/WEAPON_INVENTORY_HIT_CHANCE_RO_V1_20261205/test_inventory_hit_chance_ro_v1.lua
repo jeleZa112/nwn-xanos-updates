@@ -244,6 +244,77 @@ test("candidate CItem drift during call holds",function()
  end
  local x=run(f);safe(x);assert(x.status=="HOLD")
 end)
+test("module180 static catalog joins live R37 map without trusting saved inventory map",function()
+ local f=fixture()
+ local status={}
+ for name in pairs(f.r3.items) do status[name]="ITM_RAW_PARSED_LINKED_RESOURCES_PRESENT" end
+ local saved={
+  schema="BGXAI_R3_GAM_SAVED_PARTY_STATIC_LUA_V1",
+  status="SAVED_PARTY_CATALOG_NON_EXECUTABLE",
+  sourceKind="SAVED_GAM_WITH_CURRENT_GAME_RESOURCE_BYTES",
+  items=f.r3.items,sourceResourceStatusByResref=status,
+  nativeResourceCoverageComplete=true,allPresentInventoryItemsHaveNativeITM=true,
+  unresolvedItemsCannotBeRankedOrEquipped=true,liveInventorySnapshotAuthenticated=false,
+  alternateSlotEffectiveAprVerified=false,alternateSlotEffectiveThac0Verified=false,
+  targetImmunitiesAndProtectionsVerified=false,manualEpsRoundBoundaryVerified=false,
+  dispatchAuthorized=false,inventoryMoveAuthorized=false,executable=false,
+  gameModified=false,ordersSent=0,chitinSha256=string.rep("a",64),
+  gamSha256=string.rep("b",64),
+  partyMembers={{partyIndex=0,inventoryRawMapFromSavedGAM={
+   [18]={slot=18,status="EMPTY",resref=nil}
+  }}}
+ }
+ f.r3=saved;f.context.currentChitinSha256=saved.chitinSha256
+ local x=run(f);safe(x)
+ assert(x.status=="CANDIDATE_HIT_CHANCE_RAW_BATCH_COMPLETE")
+ assert(x.r3CatalogOrigin=="MODULE180_SAVED_GAM_STATIC_CURRENT_GAME_RESOURCES_PLUS_R37_LIVE_MAP")
+ assert(x.catalogGAMSha256==saved.gamSha256)
+ assert(x.liveInventoryMapOrigin=="R37_CURRENT_CALLBACK")
+ assert(x.savedGamInventoryMapUsed==false)
+end)
+test("module180 catalog rejects mismatched current chitin hash",function()
+ local f=fixture()
+ local status={};for name in pairs(f.r3.items) do status[name]="ITM_RAW_PARSED_LINKED_RESOURCES_PRESENT" end
+ local saved={schema="BGXAI_R3_GAM_SAVED_PARTY_STATIC_LUA_V1",
+  status="SAVED_PARTY_CATALOG_NON_EXECUTABLE",
+  sourceKind="SAVED_GAM_WITH_CURRENT_GAME_RESOURCE_BYTES",
+  items=f.r3.items,sourceResourceStatusByResref=status,
+  nativeResourceCoverageComplete=true,allPresentInventoryItemsHaveNativeITM=true,
+  unresolvedItemsCannotBeRankedOrEquipped=true,liveInventorySnapshotAuthenticated=false,
+  alternateSlotEffectiveAprVerified=false,alternateSlotEffectiveThac0Verified=false,
+  targetImmunitiesAndProtectionsVerified=false,manualEpsRoundBoundaryVerified=false,
+  dispatchAuthorized=false,inventoryMoveAuthorized=false,executable=false,
+  gameModified=false,ordersSent=0,chitinSha256=string.rep("a",64),
+  gamSha256=string.rep("b",64)}
+ f.r3=saved;f.context.currentChitinSha256=string.rep("c",64)
+ local x=run(f);safe(x)
+ assert(x.status=="HOLD" and #f.calls.hit==0)
+end)
+test("module180 catalog skips a resource with unresolved linked spell",function()
+ local f=fixture()
+ local status={};for name in pairs(f.r3.items) do status[name]="ITM_RAW_PARSED_LINKED_RESOURCES_PRESENT" end
+ local saved={schema="BGXAI_R3_GAM_SAVED_PARTY_STATIC_LUA_V1",
+  status="SAVED_PARTY_CATALOG_NON_EXECUTABLE",
+  sourceKind="SAVED_GAM_WITH_CURRENT_GAME_RESOURCE_BYTES",
+  items=f.r3.items,sourceResourceStatusByResref=status,
+  nativeResourceCoverageComplete=true,allPresentInventoryItemsHaveNativeITM=true,
+  unresolvedItemsCannotBeRankedOrEquipped=true,liveInventorySnapshotAuthenticated=false,
+  alternateSlotEffectiveAprVerified=false,alternateSlotEffectiveThac0Verified=false,
+  targetImmunitiesAndProtectionsVerified=false,manualEpsRoundBoundaryVerified=false,
+  dispatchAuthorized=false,inventoryMoveAuthorized=false,executable=false,
+  gameModified=false,ordersSent=0,chitinSha256=string.rep("a",64),
+  gamSha256=string.rep("b",64)}
+ saved.sourceResourceStatusByResref.HAMM01="LINKED_SPELL_RESOURCE_UNAVAILABLE"
+ f.r3=saved;f.context.currentChitinSha256=saved.chitinSha256
+ local x=run(f);safe(x)
+ assert(x.status=="CANDIDATE_HIT_CHANCE_RAW_BATCH_COMPLETE")
+ assert(x.candidateCount==2)
+ local found=false
+ for _,row in ipairs(x.skippedCandidates) do
+  if row.slot==18 then found=row.reason=="R3_RESOURCE_OR_LINKED_SPELL_NOT_FULLY_PARSED" end
+ end
+ assert(found)
+end)
 test("manual EPS and round boundary are never fabricated",function()
  local f=fixture();local x=run(f);safe(x)
  assert(x.manualEPSOriginVerified==false and x.safeRoundBoundaryVerified==false)
