@@ -42,3 +42,12 @@ BGXAI_WEAPON_INVENTORY_HIT_CHANCE_RO_V1.lua — явный on-demand модул�
 Модуль принимает два безопасных варианта R3 metadata: текущий R3/R37 joined catalog либо inert static catalog модуля180. Для module180 проверяет совпадение текущего SHA chitin.key, использует только static ITM resource bytes, а live 39-slot map строит заново из R37 callback. Сохранённую инвентарную карту GAM он не использует как доказательство текущего runtime-инвентаря. Если live слот содержит предмет, которого нет в полном static catalog, V4 validator переводит весь batch в HOLD.
 
 test_inventory_hit_chance_ro_v1.lua — synthetic mocks only; запускать на Lua 5.3, Lua 5.4 и LuaJIT. Моки проверяют контракты и защиту, но не исполняют native EEex и не заменяют LIVE проверку.
+
+
+## V5H — интеграция в существующего боевого владельца (SOURCE ONLY)
+
+Дополнительно создан производный вариант текущего V5G: M_BGXAW_V5H_HIT_CHANCE_PROBE_SOURCE_ONLY.lua. Это не новая система управления и не новый listener: диагностический batch вызывается только из уже существующего combatCandidate в фазе TRIGGER, когда текущий actor находится в idle action/empty queue и видит конкретную цель.
+
+V5H использует существующий V5G native ITM reader и actor-specific usability checks. Он проверяет все уникальные подходящие single-ability physical CItems в backpack, сравнивает их hit chance с выбранным оружием против той же цели, а результаты пишет в существующий diagnostic log. Кандидатная иммунность остаётся raw/unverified. Результаты не влияют на выбор оружия и не меняют поведение V5G.
+
+Это подготовленный source candidate. Он НЕ установлен, не подключён к BGXAI_UPDATE.cmd и не меняет игру. Перед LIVE требуется отдельный typed guarded read-only deployment через тот же единственный updater.
