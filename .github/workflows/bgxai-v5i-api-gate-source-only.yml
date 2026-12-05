@@ -6,6 +6,8 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5I_API_GATE_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5i_api_gate_mock.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5i_api_gate_static.py'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE206_V5I_OPTIONAL_IMMUNITY_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module206_v5i_static.py'
       - '.github/workflows/bgxai-v5i-api-gate-source-only.yml'
   workflow_dispatch:
 jobs:
@@ -34,6 +36,12 @@ jobs:
             echo "=== $runtime ==="
             "$runtime" BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5i_api_gate_mock.lua
           done
+      - name: Verify next guarded onefile module206 without invoking install
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE206_V5I_OPTIONAL_IMMUNITY_GUARDED.py BGXAI/UPDATER_V2/test_module206_v5i_static.py
+          python3 BGXAI/UPDATER_V2/test_module206_v5i_static.py
       - name: Confirm source only, no installer or game mutation
         run: |
           echo "V5I is not a replacement for module205's immutable SHA-pinned V5H."
