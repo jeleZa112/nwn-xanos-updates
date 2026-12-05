@@ -1229,6 +1229,27 @@
           "sha256": "2408edfb14b5a79f1b13080b06be85b832c64d8c796b3eb93a60c6f6477879a4"
         }
       ]
+    },
+    {
+      "code": 207,
+      "label": "V5J NPC fist recovery + safe melee equip existing owner last177",
+      "language": "python",
+      "mode": "guarded",
+      "approval": "INSTALL_BGXAI_V5J_FIST_RECOVERY_GUARDED",
+      "commit": "ea11dc6970b7d090c12fbb97ff67586f917491dd",
+      "entry": "BGXAI/UPDATER_V2/BGXAI_MODULE207_V5J_FIST_RECOVERY_GUARDED.py",
+      "files": [
+        {
+          "path": "BGXAI/UPDATER_V2/BGXAI_MODULE207_V5J_FIST_RECOVERY_GUARDED.py",
+          "size": 21096,
+          "sha256": "7cad8c7b3b581b9539568518759b88832a8b21fa5dd13ddcc1b8b60484b6338c"
+        },
+        {
+          "path": "BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5J_FIST_RESCUE_SOURCE_ONLY.lua",
+          "size": 54537,
+          "sha256": "86a31b71da06de3fd32a9b40acd2412d7c1ef8f6b20dbfd2b691046db417adac"
+        }
+      ]
     }
   ]
 }
