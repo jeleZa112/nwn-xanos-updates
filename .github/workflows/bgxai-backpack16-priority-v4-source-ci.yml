@@ -6,6 +6,7 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/**'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_CORRECTED_V3_20261126/**'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE203_V5F_FINDTRAPS_PRIORITY_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE204_V5G_FINDTRAPS_MODAL_GUARDED.py'
       - 'BGXAI/UPDATER_V2/MODULES_V1.json'
       - '.github/workflows/bgxai-backpack16-priority-v4-source-ci.yml'
   workflow_dispatch:
@@ -34,6 +35,14 @@ jobs:
             BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/BGXAI_V5F_FINDTRAPS_PRIORITY_RELOCATE_SOURCE_ONLY.py \
             BGXAI/UPDATER_V2/BGXAI_MODULE203_V5F_FINDTRAPS_PRIORITY_GUARDED.py
           python3 -m unittest discover -s BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/ -p 'test_v5f_*.py' -v
+      - name: V5G existing-owner modal FindTraps guarded module204 tests (source only)
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE204_V5G_FINDTRAPS_MODAL_GUARDED.py
+          python3 -m unittest discover -s BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126 -p 'test_v5g_*.py' -v
+          for luac in luac5.3 luac5.4; do
+            "$luac" -p BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5G_SOURCE_ONLY.lua
+          done
       - name: Run existing V3 and new V4 on 3 independent Lua engines
         run: |
           set -euo pipefail
