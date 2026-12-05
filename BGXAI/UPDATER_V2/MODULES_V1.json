@@ -1208,6 +1208,27 @@
           "sha256": "4b149bd7969dddcd435087d037ac607ed374eaa5837324dc2dec5ceca24dcb6b"
         }
       ]
+    },
+    {
+      "code": 206,
+      "label": "V5I optional immunity API gate existing owner last176",
+      "language": "python",
+      "mode": "guarded",
+      "approval": "INSTALL_BGXAI_V5I_OPTIONAL_IMMUNITY_RO_GUARDED",
+      "commit": "49dbcd64742e4ecf142a30434a4a9295c244fb20",
+      "entry": "BGXAI/UPDATER_V2/BGXAI_MODULE206_V5I_OPTIONAL_IMMUNITY_GUARDED.py",
+      "files": [
+        {
+          "path": "BGXAI/UPDATER_V2/BGXAI_MODULE206_V5I_OPTIONAL_IMMUNITY_GUARDED.py",
+          "size": 20829,
+          "sha256": "da3b0b7fc0b2bfa83e365b3e45df9676b17c4cdf379f902ab22f184f92393248"
+        },
+        {
+          "path": "BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5I_API_GATE_SOURCE_ONLY.lua",
+          "size": 52925,
+          "sha256": "2408edfb14b5a79f1b13080b06be85b832c64d8c796b3eb93a60c6f6477879a4"
+        }
+      ]
     }
   ]
 }
