@@ -118,6 +118,29 @@ local function validate(source,target,action,eeex,r37,raw,r3,v4,c)
  if type(v4)~="table" or v4.schema~="BGXAI_BACKPACK16_PRIORITY_ADVISORY_V4" or
   type(v4.validateNativeAbility0AgainstR3)~="function" then
   return nil,"EXISTING_V4_NATIVE_ABILITY_VALIDATOR_MISSING" end
+ local actor=field(source,"m_id")
+ local targetId=field(target,"m_id")
+ local actionId=field(action,"m_actionID")
+ local actee=field(action,"m_acteeID")
+ local actionTarget=field(actee,"m_Instance")
+ if actor~=r37.actor or actor~=c.actor or targetId~=c.targetActor or
+  actor==targetId or actionId~=r37.actionRaw or actionTarget~=targetId then
+  return nil,"ACTOR_TARGET_ACTION_IDENTITY_MISMATCH" end
+ if field(source,"m_bAllowEffectListCall")~=1 then return nil,"SOURCE_DERIVED_STATS_NOT_STABLE" end
+ if field(field(source,"m_curAction"),"m_actionID")~=actionId or
+  field(field(source,"m_queuedActions"),"m_nCount")~=0 then
+  return nil,"CURRENT_ACTION_OR_QUEUE_NOT_STABLE" end
+ local eq=field(source,"m_equipment")
+ local items=field(eq,"m_items")
+ if items==nil or type(field(items,"get"))~="function" then
+  return nil,"NATIVE_INVENTORY_ACCESS_UNAVAILABLE" end
+ local selected=field(eq,"m_selectedWeapon")
+ local ability=field(eq,"m_selectedWeaponAbility")
+ if selected~=r37.selectedWeaponRaw or ability~=r37.selectedAbilityRaw then
+  return nil,"SELECTED_WEAPON_DOES_NOT_MATCH_R27" end
+ local selectedRaw=rawSlot(raw,selected)
+ if type(selectedRaw)~="table" or selectedRaw.status~="PRESENT_RAW" then
+  return nil,"SELECTED_WEAPON_RAW_ITEM_MISSING" end
  local validationR3,r3Origin=nil,nil
  local resourceStatus=r3.sourceResourceStatusByResref
  local gamSha,chitinSha=nil,nil
@@ -164,6 +187,14 @@ local function validate(source,target,action,eeex,r37,raw,r3,v4,c)
   gamSha=r3.gamSha256;chitinSha=r3.chitinSha256
  else
   return nil,"R3_CATALOG_SCHEMA_UNSUPPORTED"
+ end
+ for slot=0,38 do
+  local observed=rawSlot(raw,slot)
+  local archived=validationR3.inventoryRawMap[slot] or validationR3.inventoryRawMap[tostring(slot)]
+  if type(observed)~="table" or type(archived)~="table" or
+   observed.slot~=slot or archived.slot~=slot or observed.status~=archived.status or
+   observed.resref~=archived.resref then
+   return nil,"R3_R37_TOPLEVEL_SLOT_MAP_MISMATCH_"..slot end
  end
  local excluded,why=v4.validateNativeAbility0AgainstR3(raw,validationR3)
  if excluded==nil then return nil,why or "V4_NATIVE_ABILITY_VALIDATION_FAILED" end
