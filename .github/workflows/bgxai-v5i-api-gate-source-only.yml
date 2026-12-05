@@ -1,0 +1,40 @@
+name: BGXAI V5I optional immunity API gate SOURCE ONLY
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5I_API_GATE_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5i_api_gate_mock.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5i_api_gate_static.py'
+      - '.github/workflows/bgxai-v5i-api-gate-source-only.yml'
+  workflow_dispatch:
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.3, Lua 5.4 and LuaJIT
+        run: sudo apt-get update -qq && sudo apt-get install -y lua5.3 lua5.4 luajit
+      - name: Exact source diff and immutable V5H pin
+        run: python3 BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5i_api_gate_static.py
+      - name: V5I source syntax on three Lua engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          f=BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5I_API_GATE_SOURCE_ONLY.lua
+          luac5.3 -p "$f"
+          luac5.4 -p "$f"
+          luajit -b "$f" /tmp/bg_xai_v5i_probe.luac
+      - name: Mock REAL V5I probe closure, no game action
+        shell: bash
+        run: |
+          set -euo pipefail
+          for runtime in lua5.3 lua5.4 luajit; do
+            echo "=== $runtime ==="
+            "$runtime" BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5i_api_gate_mock.lua
+          done
+      - name: Confirm source only, no installer or game mutation
+        run: |
+          echo "V5I is not a replacement for module205's immutable SHA-pinned V5H."
+          echo "No WeiDU, EET, InfinityLoader, or local updater is invoked by this workflow."
