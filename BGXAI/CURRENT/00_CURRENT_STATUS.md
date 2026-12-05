@@ -1,5 +1,20 @@
 # BGXAI — КОРОТКАЯ ТОЧКА ВХОДА В НОВЫЙ ЧАТ
 
+## 05.12.2026 — ACTUAL V5G ALL-COMPANION AUDIT: 60/60 ×3 SOURCE PASS, NOT 100% LIVE
+
+**USER QUESTION:** «проверь эти правила работают на всех спутников все наши наработки?» Examined current V5G exact source, installed V5F shared class BCS owner placement, module204 only-Lua TP2, V3/V4 prototype planner and all applicable prior live evidence. **Verdict: universal by architecture for party slots1–5 provided their assigned class script is BDDEFAI, with safe native item/kit rules, but NOT all classes/items/gameplay/per-NPC LIVE verified.** Do not assert 100% live or that all historical code was installed.
+
+**NEW CODE/TEST proof, zero user game writes:** [GitHub Actions run 47506294191](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47506294191) **SUCCESS**. New test `test_v5g_party_scope.lua` executes actual V5G `context()/isolated()/gearModalAllowed()` + actual class/race/kit tables, covers **all NPC party slots 1–5** with NONE/DETECTTRAPS, Player1 excluded, current attack105 / move23 / FindTraps13 / queue / EPS / combat safety; checks class IDs1–21, race IDs1–7 and kit accepted/unknown HOLD. **60/60 PASS each** Lua5.3/Lua5.4/LuaJIT = 180 source/mock case executions, **NOT 5 real actor tests**. Existing tests of V5G modal and V5E combat also PASS. Source and installed V5F code unchanged by the audit.
+
+**CRITICAL coverage limits found:** Exactly one shared action472 owner in **`BDDEFAI.BCS`**; companion with other active class script may never invoke it. Historical saved Imoen and Jagan class script `BDDEFAI`; there is NO current complete saved/live assignment roster for other companions. Current V5G `M_BGXAW.lua` has 21 base class restriction mappings and 7 base race mappings, **NOT all kit support**: unmapped kit including raw `0x4007` and modded kits fail safe. Idle equipment ranks by proficiency pips, conservative ties/HOLD, free slots only, no manual re-arm/automatic re-evaluation after done. Only melee/ammo/bow-crossbow-sling/shield; does not transfer other NPC inventory, equip armor/wands automatically, or replace existing full slots. V5E combat selector within V5G selects **already-equipped** melee/ranged by distance hysteresis6/12, not true target-specific APR/THAC0/effects/resistance/DPR. Existing broader `BGXAI_BACKPACK16_PRIORITY_RO_V4.lua` exposes `planBattleDecision`, `reviewPendingAtBoundary`, `composeUniversalQueuedActionCandidate`, but **these are not called by active V5G Lua**; thus user's full actor→enemy intelligence is not live deployed. Khalid's extra arrows/action105/134 remains separate.
+
+**LIVE:** user «все заработало» confirms requested Imoen trap-search + gear workflow. No LIVE proof all companions, even though source gates universal. Native module204 Windows install JSON is not supplied; don't mislabel it `#174_DEPLOY_JSON_PASS`. No new installation or rollback. Do not request Imoen retest.
+
+**Detailed file:** [BGXAI/CURRENT/NPC_UNIVERSAL_AUDIT_20261205_RU.md](https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/BGXAI/CURRENT/NPC_UNIVERSAL_AUDIT_20261205_RU.md) commit [5b68f9a](https://github.com/jeleZa112/nwn-xanos-updates/commit/5b68f9abd6b2bbb805978f4a72eefa39d9fd4fca). First missing proof for all-party assurance is current per-NPC assigned script plus representative live equip observations; do not author one new module per NPC or repeat already-known user tests.
+
+---
+
+
 ## 05.12.2026 — V5G USER LIVE PASS (Imoen gear + FindTraps workflow)
 
 **User's direct latest report:** After being given V5G module204 last174 install instructions and the Imoen no-manual-toggle gameplay check, user replies **«все заработало»**. In this immediate context this is a **positive live functional confirmation of the requested Imoen equipment/FindTraps interaction**, replacing the previous V5F live FAIL. It is **not** a verbatim observation log of each internal BCS step. Do not demand repeat of that check or reset to V5F as the current conclusion.
