@@ -1,3 +1,17 @@
+## 05.12.2026 — USER WINDOWS V5H #175 INSTALL PASS; RUNTIME PROBE NEXT
+
+**Authoritative user console from BG_EET_FOXX_NEW:** module205 V5H inner choice `3`, exact typed approval `INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_LAST175`; result `V5H_HIT_CHANCE_PROBE_INSTALLED_AWAITING_GAMEPLAY`, `installed=true`, `userApproved=true`, `gameModified=true`, base WeiDU #174 → new #175.
+
+**Verified installation invariants:** previous V5G component preserved; previous Lua SHA256 `3a15cbfe332270d07c1db8f53e409f370dd3d0ceaa3f79c836929bbf437c75a2` → installed V5H Lua SHA256 `4b149bd7969dddcd435087d037ac607ed374eaa5837324dc2dec5ceca24dcb6b`; class BCS SHA unchanged `6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`; `existingOwnerReused=true`; `newOwnerAdded=false`; `newListenerAdded=false`; `noActionCancellation=true`; `stockFindTrapsScriptUnchanged=true`; `hitChanceProbeOnlyIdleTrigger=true`; `probeCandidatesNeverEquipped=true`; `probeCandidatesNeverSelected=true`; `ordersSentAtInstall=0`; `noAutoRetry=true`; `noAutoRollback=true`.
+
+**Backup:** `C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5H_t47ojt4x`. Baseline `WeiDU.log` SHA256 `84a1eaafbb26506fd0ca6c85c80942a98316a14e676a8299eabc766a6c30925f`; `chitin.key` `ad67498a222043421c39bcdb2026abf6cdf0fbd160cba51135ab61d6a85d9515`; parent V5G proof `79d2a1e368b813150abc61b63c5c53020921b1aa8bcde2a69913205a9ed91b15`.
+
+**Interpretation:** `candidateImmunitySlotSemanticsVerified=false` remains intentional. `IsImmuneToWeapon` is only logged as raw/unverified using a hypothetical free quickslot; it is not used for filtering/ranking. The actual runtime test is whether `EEex.GetWeaponHitChance` returns valid 0..100 values for backpack CItems.
+
+**NEXT USER TEST:** Keep V5H #175 installed. Start EET through the usual InfinityLoader, load a save, keep BGXAI enabled. Use one NPC companion other than Player1, not currently in FindTraps/modal mode, with a selected weapon already equipped and at least one distinct, uncharged, single-ability physical weapon in backpack slots 18..33 (not duplicated elsewhere in slots 0..38). Let that companion see a hostile enemy; do not manually order an attack or weapon change during the brief probe window. The probe only runs during the existing idle TRIGGER window with empty action queue and no modal/panic/helpless state. Do not disable Imoen's trap-search mode just for this test; use another eligible companion. After the encounter, close the game normally and retrieve `<game folder>\EEex.log`; filter for `[BGXAI V5E]` lines containing `HIT_PROBE_` or `HOLD_HIT_PROBE_`, then send the log or filtered text. Expected evidence: `HIT_PROBE_BASELINE_TARGET...`, one or more `HIT_PROBE_CANDIDATE_TARGET...`, and `HIT_PROBE_BATCH_DONE_TARGET...`. If only HOLD lines appear, preserve those too. No further install, rollback, updater action, or repeated preflight is needed.
+
+**State:** CODE/TEST/SOURCE PASS; Windows PREFLIGHT PASS; DEPLOY #175 PASS; LIVE runtime probe pending. No further code change authorized/needed until the real EEex log is reviewed.
+
 ## 05.12.2026 — USER WINDOWS V5H MODULE205 READONLY PREFLIGHT PASS
 
 **User supplied actual console output from BG_EET_FOXX_NEW:** same original BGXAI_UPDATE.cmd verified pinned updater `079ab8fbee0e`; verified `branch-raw` manifest, modules through 205, 201 NATIVE_OUTDIR_R3 pin correct. Module205 outer guarded entry token accepted. Inner choice `2` returned `V5H_READONLY_PREVIEW_PASS`.
