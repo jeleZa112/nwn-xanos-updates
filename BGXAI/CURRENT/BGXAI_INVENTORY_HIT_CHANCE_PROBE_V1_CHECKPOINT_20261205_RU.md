@@ -62,3 +62,30 @@ Final CI: https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/4750862874
 5. Отдельно подтвердить slot semantics IsImmuneToWeapon. До этого иммунность кандидата остаётся raw/unverified.
 
 Полный weapon ranking, APR/THAC0/effects/launcher-ammo, EPS/manual ownership и safe round boundary остаются HOLD.
+
+
+## V5H — existing V5G owner integration + guarded module205 (05.12.2026)
+
+**CODE/SOURCE + CI PASS. DEPLOY: NO. LIVE: NO.** The standalone R27/R37/V4 probe above remains source-only. For a practical one-time EET runtime check, created a separate V5H source candidate derived from the already user-confirmed V5G owner:
+
+- Source: BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5H_HIT_CHANCE_PROBE_SOURCE_ONLY.lua
+- Previous installed V5G SHA256: 3a15cbfe332270d07c1db8f53e409f370dd3d0ceaa3f79c836929bbf437c75a2
+- V5H source SHA256: 4b149bd7969dddcd435087d037ac607ed374eaa5837324dc2dec5ceca24dcb6b; bytes 52340.
+- It keeps the existing V5G M_BGXAW owner and existing gear/combat behavior. A diagnostic-only batch runs from the existing combatCandidate TRIGGER phase, only while actor is idle, action/queue are empty, derived stats are stable, and a concrete target is resolved.
+- It scans unique suitable physical single-ability backpack CItems, obtains selected-weapon baseline and candidate hit chance against the same target, and logs raw values. The probe does not select/equip candidates, clear actions, send attacks, change the queue or register a listener. Existing V5G equipment actions remain as before.
+- Candidate IsImmuneToWeapon uses a hypothetical empty main-hand quickslot; slot semantics remain explicitly UNVERIFIED. No ranking or combat decision uses the diagnostic.
+
+**CI:** [run 47510033469](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47510033469) SUCCESS. Includes 25/25 tests on Lua 5.3, Lua 5.4 and LuaJIT; V5H syntax pass on all three; static no-new-listener/existing-owner checks; module205 Python syntax/static guards; manifest SHA/size validation.
+
+**Same single updater — module205 added to BGXAI/UPDATER_V2/MODULES_V1.json.**
+- Code 205, guarded, approval token INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_RO_GUARDED.
+- Module asset commit: 3302f6e536002c18ee9b7e8a0a88338d1b8c5c82.
+- Module script SHA256 bc7dbb066b9f41fc5aa937f4683b9ff0386b77f08169613d78517287aae4de8e, bytes 19727.
+- V5H Lua SHA256/size as above.
+- Expected transition: exact current V5G WeiDU last #174 → V5H #175. Typed install token: INSTALL_BGXAI_V5H_HIT_CHANCE_PROBE_LAST175. Last-only rollback token: ROLLBACK_BGXAI_V5H_LAST175_ONLY.
+- Module205 preflights exact V5G parent proof, current M_BGXAW SHA, class/BCS invariants, game/InfinityLoader closed state, backup path and WeiDU history. Any mismatch = HOLD. No auto retry or auto rollback.
+- Only the module manifest was extended; BGXAI_UPDATE.cmd and BGXAI_HUB_V2.ps1 were not rewritten. No WeiDU install, game-file write or rollback has been performed.
+
+### Next user-side step
+
+Run the existing C:\Games\BG_EET_FOXX_NEW\BGXAI_UPDATE.cmd with network access, select module 205, then choose 2 (read-only preflight). Send the resulting JSON. Do not choose install until the preflight result is PASS. If module205 is not listed, do not run another module; the updater may be using its older offline fallback index.
