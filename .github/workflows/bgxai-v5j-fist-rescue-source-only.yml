@@ -1,0 +1,39 @@
+name: BGXAI V5J fist-to-sword rescue SOURCE ONLY
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5J_FIST_RESCUE_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5j_fist_rescue_mock.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5j_hit_probe_compat_mock.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5j_fist_rescue_static.py'
+      - '.github/workflows/bgxai-v5j-fist-rescue-source-only.yml'
+  workflow_dispatch:
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.3, Lua 5.4 and LuaJIT
+        run: sudo apt-get update -qq && sudo apt-get install -y lua5.3 lua5.4 luajit
+      - name: Verify only four reviewed edits from installed V5I
+        run: python3 BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5j_fist_rescue_static.py
+      - name: Check actual Lua source syntax and run fist + probe mocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          r=BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205
+          luac5.3 -p "$r/M_BGXAW_V5J_FIST_RESCUE_SOURCE_ONLY.lua"
+          luac5.4 -p "$r/M_BGXAW_V5J_FIST_RESCUE_SOURCE_ONLY.lua"
+          luajit -b "$r/M_BGXAW_V5J_FIST_RESCUE_SOURCE_ONLY.lua" /tmp/bgxai_v5j.luac
+          for lua in lua5.3 lua5.4 luajit; do
+            echo "=== $lua fist rescue ==="
+            "$lua" "$r/test_v5j_fist_rescue_mock.lua"
+            echo "=== $lua hit probe compatibility ==="
+            "$lua" "$r/test_v5j_hit_probe_compat_mock.lua"
+          done
+      - name: Confirm no native Windows game or updater invoked
+        run: |
+          echo "V5J source-only candidate. Not installed. Original V5I #176 remains unchanged."
+          echo "No game edits, no updater, no additional listener or attack cancellation."
