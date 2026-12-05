@@ -1166,6 +1166,27 @@
           "sha256": "742784bc8fa18d13383f4d30bce7e2c83ac4947d8d53a05cc6e3299d7d49a550"
         }
       ]
+    },
+    {
+      "code": 204,
+      "label": "V5G FindTraps temporary modal gear + stock auto-resume last174",
+      "language": "python",
+      "mode": "guarded",
+      "approval": "INSTALL_BGXAI_V5G_FINDTRAPS_MODAL_GUARDED",
+      "commit": "72ae83d6899efea7d444f96eaacdcdc5609bd940",
+      "entry": "BGXAI/UPDATER_V2/BGXAI_MODULE204_V5G_FINDTRAPS_MODAL_GUARDED.py",
+      "files": [
+        {
+          "path": "BGXAI/UPDATER_V2/BGXAI_MODULE204_V5G_FINDTRAPS_MODAL_GUARDED.py",
+          "size": 19147,
+          "sha256": "b5239dfbcbabf0d7756a51f03cadbf712081589c31b36222b9c5fe5c9964435c"
+        },
+        {
+          "path": "BGXAI/BUILD/WEAPON_INVENTORY_PRIORITY_V4_20261126/M_BGXAW_V5G_SOURCE_ONLY.lua",
+          "size": 45207,
+          "sha256": "3a15cbfe332270d07c1db8f53e409f370dd3d0ceaa3f79c836929bbf437c75a2"
+        }
+      ]
     }
   ]
 }
