@@ -1933,8 +1933,9 @@
     {
       "error_id": "GLOBAL_STALE_HANDOFF_ARTIFACT_QA_BYPASS_20261204",
       "project": "GLOBAL / BG Voice RU observation",
-      "type": "CONFIRMED_WORKFLOW_REGRESSION",
-      "status": "MITIGATED_BY_POLICY_AND_LOCAL_SELFTEST_NOT_GLOBAL_ENFORCEMENT",
+      "type": "CONFIRMED_FAILURE",
+      "status": "MITIGATED_SOURCE_ONLY",
+      "status_detail": "MITIGATED_BY_POLICY_AND_LOCAL_SELFTEST_NOT_GLOBAL_ENFORCEMENT",
       "discovered_at": "2026-12-04",
       "trigger": "Resuming an audio project from an old Project source while newer Library checkpoints and approved assets exist; delivering runnable ZIP/CMD without complete source-dependency review.",
       "observed_failure": "BG Voice RU Project source file dated 2026-11-19 versus Library R14 dated 2026-12-04; R14 internally references R13, R9 and R14; known prior packaging dependency/encoding failures; R13 proposed an unapproved narrow 0.6B training path, without actually training weights.",
@@ -1944,8 +1945,7 @@
       "closure_condition": "GitHub/Library instructions reachable; local guard selftest PASS (7 negative/positive cases). Per-project use and actual Windows live validation still separate; no platform-wide enforcement guaranteed.",
       "evidence": [
         "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/GLOBAL_PROJECT_RULES/GLOBAL_CONTEXT_ARTIFACT_INTEGRITY_V1_RU.md",
-        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/project_tools/artifact_delivery_guard.py",
-        "BG_VOICE_RU_PROJECT_STATE_R14_20261204.md (Library)"
+        "https://github.com/jeleZa112/nwn-xanos-updates/blob/bg-eet-ai/project_tools/artifact_delivery_guard.py"
       ],
       "enforcement": "AGENTS.md procedural entrypoint; GitHub Actions selftest for validator changes; no automatic blocking of user-side packages unless validator invoked; no new updater"
     }
