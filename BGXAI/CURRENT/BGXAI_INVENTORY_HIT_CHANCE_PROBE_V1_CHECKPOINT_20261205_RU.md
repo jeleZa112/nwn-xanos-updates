@@ -1,3 +1,16 @@
+## 05.12.2026 — USER WINDOWS V5I #176 STATUS/PREFLIGHT PASS; LIVE TEST NEXT
+
+**Authoritative user console from BG_EET_FOXX_NEW:** same updater listed modules through 206. User entered module206, passed the outer guarded confirmation, then selected inner option `2` (read-only preflight). Result:
+`V5I_OPTIONAL_IMMUNITY_INSTALLED_AWAITING_GAMEPLAY`, `installed=true`, `newWeiDUComponent=176`, `gameModified=false`.
+
+**Interpretation verified against module206 source:** `preflight()` calls `status()`; when WeiDU history already ends in exact V5I #176, it returns the installed status directly. It does NOT install. The `installed()` verifier only returns success after checking exactly 176 WeiDU entries; V5I #176 last, V5H #175 immediately before it (and V5G/V5F/V5E preceding); V5I proof schema/status/userApproved/base count/new count; pinned previous/installed Lua SHA; unchanged class BCS and DPLAYER; preserved previous component; existing owner reused; no new owner/listener; stock FindTraps unchanged; probe only on idle trigger; candidates never equipped or selected; optional-immunity gate flag true; baseline snapshot and unchanged-file checks. Therefore the user's local installation of V5I #176 is **confirmed by module status/preflight**, although this particular option-2 invocation made no writes (`gameModified=false`).
+
+**CODE/DEPLOY/LIVE:** V5I source and CI PASS; DEPLOY #176 confirmed locally; LIVE V5I hit-chance measurement still pending. Do NOT repeat module206 install, do NOT run rollback, and do NOT repeat the old V5H test as a blind replay.
+
+**NEXT MINIMUM USER TEST:** Keep V5I #176 installed. Start EET normally through InfinityLoader and load the already-prepared save. Use one NPC companion other than Player1, not in FindTraps/modal mode, with a valid weapon already selected/equipped and one distinct, uncharged, single-ability physical weapon in backpack slots 18..33, not duplicated anywhere in slots 0..38. Let the companion see a hostile enemy while the normal idle trigger can run; do not manually order an attack or weapon switch during the brief probe window. Do not alter Imoen's trap-search mode for this test. Close the game normally and send the current game's `EEex.log` (or lines containing `HIT_PROBE_` / `HOLD_HIT_PROBE_`).
+
+**Expected V5I evidence:** if `EEex.GetWeaponHitChance` exists and accepts the selected/backpack CItems, expect `HIT_PROBE_BASELINE_TARGET...`, one or more `HIT_PROBE_CANDIDATE_TARGET...`, and `HIT_PROBE_BATCH_DONE_TARGET...`. If only optional `EEex.IsImmuneToWeapon` is absent, `HIT_PROBE_IMMUNITY_API_UNAVAILABLE_OPTIONAL` is informational and must NOT veto hit measurement. If the primary API is absent, the specific fail-closed result is `HOLD_HIT_PROBE_HIT_CHANCE_API_UNAVAILABLE`; do not invent hit percentages or a fallback. Preserve any actor/target/state HOLD lines as well.
+
 ## 05.12.2026 — V5I OPTIONAL IMMUNITY GATE FIX SOURCE CI PASS; NOT INSTALLED
 
 **GLOBAL PRIOR WORK GATE:** Original V5H user test already completed (see next entry below): installed WeiDU #175, loaded corrected save, Khalid selected SW1H04/slot35, auto-switched bow to sword and killed target. Hit probe returned `HOLD_HIT_PROBE_NATIVE_API_UNAVAILABLE`; source confirmed one AND gate requiring both hit and optional immunity APIs. No further user replay of the same fight or save changes justified.
