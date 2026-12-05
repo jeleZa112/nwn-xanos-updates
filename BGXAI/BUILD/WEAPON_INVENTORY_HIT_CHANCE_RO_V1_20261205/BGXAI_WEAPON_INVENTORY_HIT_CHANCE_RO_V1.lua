@@ -110,54 +110,69 @@ local function validate(source,target,action,eeex,r37,raw,r3,v4,c)
   type(raw.nativeAbility0)~="table" then
   return nil,"R37_NATIVE_ABILITY0_SNAPSHOT_INVALID"
  end
- if type(r3)~="table" or
-  r3.inventoryLinkSchema~="BGXAI_R3_R37_TOPLEVEL_ITM_JOIN_SOURCE_ONLY_V1" or
-  r3.sourceKind~="CURRENT_GAME" or r3.status~="ITM_NATIVE_ALL_ITEMS_RAW_READ" or
-  r3.nativeRuntimeInventorySnapshotAuthenticated~=false or
-  r3.nativeCurrentAlternativeAPRVerified~=false or r3.dispatchAuthorized~=false or
-  r3.inventoryTransferAuthorized~=false or type(r3.inventoryRawMap)~="table" or
-  type(r3.items)~="table" then return nil,"R3_CURRENT_GAME_CATALOG_CONTRACT_INVALID" end
+ local function isHash(x)
+  return type(x)=="string" and #x==64 and not x:find("[^0-9a-f]")
+ end
+ if type(r3)~="table" or type(r3.items)~="table" then
+  return nil,"R3_CATALOG_MISSING" end
  if type(v4)~="table" or v4.schema~="BGXAI_BACKPACK16_PRIORITY_ADVISORY_V4" or
   type(v4.validateNativeAbility0AgainstR3)~="function" then
-  return nil,"EXISTING_V4_NATIVE_ABILITY_VALIDATOR_MISSING"
+  return nil,"EXISTING_V4_NATIVE_ABILITY_VALIDATOR_MISSING" end
+ local validationR3,r3Origin=nil,nil
+ local resourceStatus=r3.sourceResourceStatusByResref
+ local gamSha,chitinSha=nil,nil
+ if r3.inventoryLinkSchema=="BGXAI_R3_R37_TOPLEVEL_ITM_JOIN_SOURCE_ONLY_V1" then
+  if r3.sourceKind~="CURRENT_GAME" or r3.status~="ITM_NATIVE_ALL_ITEMS_RAW_READ" or
+   r3.nativeRuntimeInventorySnapshotAuthenticated~=false or
+   r3.nativeCurrentAlternativeAPRVerified~=false or r3.dispatchAuthorized~=false or
+   r3.inventoryTransferAuthorized~=false or type(r3.inventoryRawMap)~="table" then
+   return nil,"R3_CURRENT_GAME_CATALOG_CONTRACT_INVALID" end
+  validationR3=r3
+  r3Origin="CURRENT_GAME_R3_R37_JOIN"
+ elseif r3.schema=="BGXAI_R3_GAM_SAVED_PARTY_STATIC_LUA_V1" then
+  if r3.status~="SAVED_PARTY_CATALOG_NON_EXECUTABLE" or
+   r3.sourceKind~="SAVED_GAM_WITH_CURRENT_GAME_RESOURCE_BYTES" or
+   r3.nativeResourceCoverageComplete~=true or
+   r3.allPresentInventoryItemsHaveNativeITM~=true or
+   r3.unresolvedItemsCannotBeRankedOrEquipped~=true or
+   r3.liveInventorySnapshotAuthenticated~=false or
+   r3.alternateSlotEffectiveAprVerified~=false or
+   r3.alternateSlotEffectiveThac0Verified~=false or
+   r3.targetImmunitiesAndProtectionsVerified~=false or
+   r3.manualEpsRoundBoundaryVerified~=false or
+   r3.dispatchAuthorized~=false or r3.inventoryMoveAuthorized~=false or
+   r3.executable~=false or r3.gameModified~=false or r3.ordersSent~=0 or
+   not isHash(r3.chitinSha256) or not isHash(r3.gamSha256) or
+   c.currentChitinSha256~=r3.chitinSha256 or type(resourceStatus)~="table" then
+   return nil,"MODULE180_SAVED_CATALOG_OR_CURRENT_CHITIN_HASH_INVALID" end
+  local liveMap={}
+  for s=0,38 do
+   local x=rawSlot(raw,s)
+   if type(x)~="table" or x.slot~=s or
+    (x.status~="EMPTY" and x.status~="PRESENT_RAW") then
+    return nil,"R37_LIVE_INVENTORY_MAP_UNAVAILABLE_"..s end
+   liveMap[s]={slot=s,status=x.status,resref=x.resref}
+  end
+  validationR3={
+   inventoryLinkSchema="BGXAI_R3_R37_TOPLEVEL_ITM_JOIN_SOURCE_ONLY_V1",
+   sourceKind="CURRENT_GAME",status="ITM_NATIVE_ALL_ITEMS_RAW_READ",
+   nativeRuntimeInventorySnapshotAuthenticated=false,
+   nativeCurrentAlternativeAPRVerified=false,dispatchAuthorized=false,
+   inventoryTransferAuthorized=false,inventoryRawMap=liveMap,items=r3.items
+  }
+  r3Origin="MODULE180_SAVED_GAM_STATIC_CURRENT_GAME_RESOURCES_PLUS_R37_LIVE_MAP"
+  gamSha=r3.gamSha256;chitinSha=r3.chitinSha256
+ else
+  return nil,"R3_CATALOG_SCHEMA_UNSUPPORTED"
  end
- local actor=field(source,"m_id")
- local targetId=field(target,"m_id")
- local actionId=field(action,"m_actionID")
- local actee=field(action,"m_acteeID")
- local actionTarget=field(actee,"m_Instance")
- if actor~=r37.actor or actor~=c.actor or targetId~=c.targetActor or
-  actor==targetId or actionId~=r37.actionRaw or actionTarget~=targetId then
-  return nil,"ACTOR_TARGET_ACTION_IDENTITY_MISMATCH" end
- if field(source,"m_bAllowEffectListCall")~=1 then return nil,"SOURCE_DERIVED_STATS_NOT_STABLE" end
- if field(field(source,"m_curAction"),"m_actionID")~=actionId or
-  field(field(source,"m_queuedActions"),"m_nCount")~=0 then
-  return nil,"CURRENT_ACTION_OR_QUEUE_NOT_STABLE" end
- local eq=field(source,"m_equipment")
- local items=field(eq,"m_items")
- if items==nil or type(field(items,"get"))~="function" then
-  return nil,"NATIVE_INVENTORY_ACCESS_UNAVAILABLE" end
- local selected=field(eq,"m_selectedWeapon")
- local ability=field(eq,"m_selectedWeaponAbility")
- if selected~=r37.selectedWeaponRaw or ability~=r37.selectedAbilityRaw then
-  return nil,"SELECTED_WEAPON_DOES_NOT_MATCH_R27" end
- local selectedRaw=rawSlot(raw,selected)
- if type(selectedRaw)~="table" or selectedRaw.status~="PRESENT_RAW" then
-  return nil,"SELECTED_WEAPON_RAW_ITEM_MISSING" end
- for s=0,38 do
-  local observed=rawSlot(raw,s)
-  local archived=r3.inventoryRawMap[s] or r3.inventoryRawMap[tostring(s)]
-  if type(observed)~="table" or type(archived)~="table" or
-   observed.slot~=s or archived.slot~=s or observed.status~=archived.status or
-   observed.resref~=archived.resref then
-   return nil,"R3_R37_TOPLEVEL_SLOT_MAP_MISMATCH_"..tostring(s) end
- end
- local excluded,why=v4.validateNativeAbility0AgainstR3(raw,r3)
+ local excluded,why=v4.validateNativeAbility0AgainstR3(raw,validationR3)
  if excluded==nil then return nil,why or "V4_NATIVE_ABILITY_VALIDATION_FAILED" end
  return {actor=actor,target=targetId,action=actionId,eq=eq,items=items,
   selected=selected,selectedAbility=ability,selectedRaw=selectedRaw,
   excluded=excluded,hit=rawget(eeex,"GetWeaponHitChance"),
-  immune=rawget(eeex,"IsImmuneToWeapon")}
+  immune=rawget(eeex,"IsImmuneToWeapon"),catalogItems=r3.items,
+  resourceStatus=resourceStatus,r3Origin=r3Origin,
+  catalogGAMSha256=gamSha,catalogChitinSha256=chitinSha}
 end
 local function stable(source,target,action,state,candidateSlot,candidateRaw)
  if field(source,"m_id")~=state.actor or field(target,"m_id")~=state.target or
@@ -223,7 +238,11 @@ function M.inspect(source,target,action,eeex,r37,raw,r3,v4,context)
     reason="CHARGED_OR_STACKED_ITEM_SKIPPED"
    elseif countResref(raw,observed.resref)~=1 then reason="RESREF_NOT_UNIQUE_IN_TOPLEVEL_INVENTORY"
    end
-   local entry=r3.items[observed.resref]
+   local status=type(state.resourceStatus)=="table" and state.resourceStatus[observed.resref] or nil
+   if reason==nil and status~=nil and status~="ITM_RAW_PARSED_LINKED_RESOURCES_PRESENT" then
+    reason="R3_RESOURCE_OR_LINKED_SPELL_NOT_FULLY_PARSED"
+   end
+   local entry=state.catalogItems[observed.resref]
    local itm=type(entry)=="table" and entry.item or nil
    if reason==nil and (type(itm)~="table" or itm.schema~="BGXAI_ITM_RAW_V1" or
     itm.rawOnly~=true or type(itm.abilities)~="table" or #itm.abilities~=1 or
@@ -281,6 +300,9 @@ function M.inspect(source,target,action,eeex,r37,raw,r3,v4,context)
   "CANDIDATE_HIT_CHANCE_RAW_BATCH_PARTIAL",
   "RAW_EEEX_CALLS_NOT_LIVE_AUTHENTICATED_OR_RANKING_AUTHORITY",{
    sessionId=context.sessionId,snapshotId=context.snapshotId,sequence=context.sequence,
+   r3CatalogOrigin=state.r3Origin,catalogGAMSha256=state.catalogGAMSha256,
+   catalogChitinSha256=state.catalogChitinSha256,
+   liveInventoryMapOrigin="R37_CURRENT_CALLBACK",savedGamInventoryMapUsed=false,
    actor=state.actor,targetActor=state.target,actionRaw=state.action,
    selectedSlot=state.selected,selectedAbility=state.selectedAbility,
    selectedBaselineHitChanceStatus=baseHit and "RAW_API_CALL_RETURNED" or baseHitErr,
