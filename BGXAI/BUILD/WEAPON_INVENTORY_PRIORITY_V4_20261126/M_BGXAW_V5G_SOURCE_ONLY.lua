@@ -941,6 +941,8 @@ local function trigger()
    S.trapResume[id]=nil
    S.trapResumeObserved=S.trapResumeObserved+1
    diagnostic('FINDTRAPS_RESUMED_AFTER_NATIVE385')
+   -- Yield this script pass after confirmation; let existing trap AI run.
+   return false
   else
    diagnostic('WAIT_EXISTING_BDAI_FINDTRAPS_RESTART')
    return false
