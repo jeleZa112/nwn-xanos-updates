@@ -8,6 +8,8 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5l_*.py'
       - 'BGXAI/UPDATER_V2/BGXAI_MODULE209_V5L_RADAR_RESIST_GUARDED.py'
       - 'BGXAI/UPDATER_V2/test_module209_v5l_static.py'
+      - 'BGXAI/UPDATER_V2/MODULES_V1.json'
+      - 'BGXAI/UPDATER_V2/test_module209_v5l_index.py'
       - '.github/workflows/bgxai-v5l-radar-resistance-source-only.yml'
   workflow_dispatch:
 jobs:
@@ -40,5 +42,6 @@ jobs:
           set -euo pipefail
           python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE209_V5L_RADAR_RESIST_GUARDED.py
           python3 BGXAI/UPDATER_V2/test_module209_v5l_static.py
+          python3 BGXAI/UPDATER_V2/test_module209_v5l_index.py
       - name: Game not modified
         run: echo "Source only. No Windows game files, memory scans or native install performed."
