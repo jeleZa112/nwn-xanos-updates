@@ -444,3 +444,49 @@ After receipt: verify ZIP CRC and SHA; inspect RESULTS, QA, logs, actual A/B/C W
 - No verified universal TTS winner exists yet. No 85–90% first-pass acceptance has been measured. No new weights have been trained. No game deployment is authorized.
 
 **Resume status:** `R30.14.6 = GAME_VOICE_MASS_SYNTHESIS_PRIORITY_RESTORED + EN_REFERENCE_SHA_48_CAPTURED + VIDEO_SCENE_DISCOVERY_NONBLOCKING + DEVELOPMENT_BATCH_DESIGN_NEXT + 12_SPEAKER_UNSEEN_LOCKED + NO_NEW_TRAINING + NO_GAME_WRITE`.
+
+
+---
+
+## 13. R30.14.6 — SODCIN01 G01 R4 user rejection and phonetic rework (2026-12-06)
+
+### 13.1. New human listening feedback
+
+- User explicitly rejects the R4 synthetic laugh: it sounds like gasping/struggling, not laughter.
+- User additionally reports a hiss/whisper-like artifact, described exactly as `шепение на букв А`. The exact word/take position is not unambiguously identified; do not assign it to R4 A/B/C or a specific phoneme without clarification.
+- User reports incorrect spoken stress on `погубил`.
+- Important source fact: R4 TTS input already contained the acute stress mark `погуби́л`; explicit written stress did not guarantee correct spoken stress.
+
+### 13.2. R4 evidence and negative results retained
+
+- R4 report SHA256 `aa18db51b7576e57b29a3b6fe4c9f84175cda869a889f22355239cc38fe3035b`; ZIP CRC PASS.
+- A: 5.44 s; SHA `895dfd4acd533b4121009b36721d00803d055f22916ea5f0c2bf2eb5ce7f81fa`; SAFE_HOLD duration.
+- B: 4.48 s; SHA `da383205dc482723a1f523c134ac601ef99798970dff82da8d165b3eaa0cb5fa`; SAFE_HOLD because ending F0 still rises +4.42 semitones.
+- C: 3.84 s; SHA `1e8191b0e5d5b8f219ed02d4203d2df922c5b7a0b5ba5f70f3add69778a0dc7a`; SAFE_HOLD duration.
+- Synthetic laugh: 13.12 s; SHA `6c059b1ff579dfa51e4f702c7c1c9c67b5a9822ab9e41a4346659135e7168de1`; ASR output a prolonged HMMMM-like token at 7.54–8.94 s and did not validate nonverbal laughter. Human decision: REJECTED.
+
+### 13.3. Prior-work reconciliation
+
+- Historical V4.3.2 ending correction SHA `e618574a6cfe1df1bbb00eb9fadf954cde6869aae7b23868e8e51634bde814b0` is now reconciled from the later Markdown registry 1.0.9 and full project snapshot: later user decision was REJECTED_AS_SHOUT. Earlier consent to a narrow correction was not final approval.
+- R4 synthetic laugh route used the unvalidated VoxCPM2 `[chuckle]` text tag. Do not repeat the same route/settings.
+- Preserve the original SAREVO40 chuckle unchanged: SHA `fe4e376da3f7c8640991c0f8c7ca5faba68fd8c82dd47dab7c34e83fca501568`, 1.46 s. It remains the comparison/control audio.
+- Prior R3 D remains rejected because it joined different voice identities. No cross-generation speech stitching.
+
+### 13.4. Next action
+
+Run PRIOR WORK GATE over existing RUAccent/Shtorm/phonetic evidence before another GPU run. Then prepare one consolidated R5 package rather than a sequence of isolated retries:
+- one continuous full-sentence take per candidate, same locked V4.3.1 identity reference;
+- explicit independent spoken-stress verification for `погубил` (ASR word correctness is insufficient);
+- diagnose and remove the user-reported hiss/whisper artifact without erasing the accepted rasp;
+- avoid rising/sharp terminal cadence;
+- 4.20–5.06 s speech window;
+- preserve original SAREVO40 chuckle; synthetic laughter remains a separate research experiment and R4 route is rejected.
+
+### 13.5. Registry synchronization and safety
+
+- Human-readable GitHub Markdown projection updated to registry 1.0.10.
+- Append-only event file: `BG_VOICE_RU/CURRENT/CINEMATIC_REGISTRY_EVENTS/20261206_SODCIN01_G01_R4_USER_REVIEW.json`.
+- Full JSON registry 1.0.10 was prepared locally (SHA256 `9e7f62ec190e6163c139a6f975c305b304444de0652cc783c94236194356a36a`), but the repository's root JSON is an older 1.0.2 snapshot while the newer 1.0.8 source snapshot is not yet in GitHub. Do not overwrite the root JSON with the stale version. Full JSON mirror sync remains pending; append-only event is preserved in GitHub.
+- CODE/TEST only; no new TTS run in this checkpoint. DEPLOY not done. LIVE unchanged. No game/movie writes, no original WAV changes, no final mix, no human approval.
+
+**Resume status:** `R30.14.6 = R4_LAUGH_REJECTED + R4_SPEECH_PHONETIC_REWORK + V4.3.2_REJECTION_RECONCILED + ORIGINAL_SAREVO40_CHUCKLE_PROTECTED + R5_PRIOR_WORK_GATE_PENDING + JSON_MIRROR_SYNC_PENDING + NO_GAME_WRITE`.
