@@ -295,9 +295,9 @@ User needs to run this existing package once on Windows:
 **Game Voice resume status:** `EN_SHA_48_CAPTURED + EXACT_DUPLICATE_SCREEN_CLEAN + TIME_MAP_31_OF_40 + SCENE_ID_0_OF_40 + BENCHMARK_NOT_FROZEN + TARGETED_SCENE_METADATA_DISCOVERY_NEXT + NO_TTS + NO_TRAINING + NO_GAME_WRITE`.
 
 ### 10.5 Prepared next step — targeted scene metadata discovery
-- Prepared `ELIOT_SCENE_METADATA_DISCOVERY_V1_20261206.zip`; SHA256 `cbdc5cb07ba719edd17edb4071fdd2f1db5c01627693fd87c9b1b655e5c247f2`.
-- Scans only metadata extensions CSV/TSV/JSON/JSONL/TXT/MD under the existing `03_TIMECODES_AND_REPORTS` directory and matches only the already selected 48 IDs. It does not open WAV/MP4/OGG/archives or scan the 7,206/14,412 audio corpus.
-- Script syntax check PASS; synthetic read-only test PASS (a V7-style `resource` ID with start/end and explicit `scene_id` was detected 1/1). This is CODE + synthetic TEST only; it has not run on the user's Windows data yet.
+- Prepared `ELIOT_SCENE_METADATA_DISCOVERY_V1_20261206.zip`; SHA256 `10b57e3d98c7cf4f206edf72d5ff9a9e9b817c697c9c96b2c85b7765e9848096`.
+- Scans only metadata extensions CSV/TSV/JSON/JSONL/TXT/MD/LOG/XML/YAML under the existing `03_TIMECODES_AND_REPORTS` directory and matches only the already selected 48 IDs. It does not open WAV/MP4/OGG/archives or scan the 7,206/14,412 audio corpus.
+- Script syntax check PASS; synthetic read-only tests PASS for tab-separated V7-style `resource` ID + start/end + explicit `scene_id`, and for target IDs inside JSON arrays. CSV delimiter handling corrected for tabs. This is CODE + synthetic TEST only; it has not run on the user's Windows data yet.
 - **Next action:** user runs `START_SCENE_DISCOVERY_READONLY.cmd` and returns the ZIP from `OUTPUT`. If no explicit scene metadata exists for the remaining targets, record `DATA_NOT_AVAILABLE`; keep the scene-leakage gate HOLD.
 
 
