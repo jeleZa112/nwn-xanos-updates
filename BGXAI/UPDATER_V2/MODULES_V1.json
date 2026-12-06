@@ -1271,6 +1271,27 @@
           "sha256": "1a5ae780c0ed90abdbc8233778cc2aa18508ec2fb410d03633ecb4a4166eeaf4"
         }
       ]
+    },
+    {
+      "code": 209,
+      "label": "V5L radar live enemy physical resistance actor-first melee choice last179",
+      "language": "python",
+      "mode": "guarded",
+      "approval": "INSTALL_BGXAI_V5L_RADAR_RESIST_GUARDED",
+      "commit": "f506def8d2bbb7a5c7f67af004afbcd32180f8e3",
+      "entry": "BGXAI/UPDATER_V2/BGXAI_MODULE209_V5L_RADAR_RESIST_GUARDED.py",
+      "files": [
+        {
+          "path": "BGXAI/UPDATER_V2/BGXAI_MODULE209_V5L_RADAR_RESIST_GUARDED.py",
+          "size": 22836,
+          "sha256": "75692f022f46bc4b7a2ea1dbd434181ae33b856dc62b31d3ec983aabdbbbe4bb"
+        },
+        {
+          "path": "BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5L_TARGET_RESIST_SOURCE_ONLY.lua",
+          "size": 64022,
+          "sha256": "3174b48289836973a2565df9072f5649d4eb0ca026280ca4756092fd7160e084"
+        }
+      ]
     }
   ]
 }
