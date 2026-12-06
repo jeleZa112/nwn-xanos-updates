@@ -1,3 +1,19 @@
+## 06.12.2026 — USER INSTALL CONFIRMED: BGXAI V5K MODULE208 WEIDU #178, LIVE NEXT
+
+The user supplied the exact guarded module208 terminal receipt after entering the outer token `INSTALL_BGXAI_V5K_TARGET_MELEE_GUARDED` and inner choice 3 with `INSTALL_BGXAI_V5K_TARGET_MELEE_LAST178`:
+
+- `schema=BGXAI_V5K_TARGET_MELEE_LAST178_GUARDED_V1`
+- `status=V5K_TARGET_MELEE_INSTALLED_AWAITING_GAMEPLAY`, `installed=true`, `userApproved=true`, `gameModified=true`
+- `baseWeiDUCount=177`, `newWeiDUComponent=178`, `previousComponentPreserved=true`.
+- Previous Lua SHA256 `86a31b71da06de3fd32a9b40acd2412d7c1ef8f6b20dbfd2b691046db417adac`, new Lua SHA256 `1a5ae780c0ed90abdbc8233778cc2aa18508ec2fb410d03633ecb4a4166eeaf4`.
+- `classBcsSha256Unchanged=6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`, `existingOwnerReused=true`, `newOwnerAdded=false`, `newListenerAdded=false`, `noActionCancellation=true`, `stockFindTrapsScriptUnchanged=true`, `probeCandidatesNeverEquipped=true`, `probeCandidatesNeverSelected=true`.
+- `fistRecoveryEnabled=true`, `unarmedIdleMeleeRescueEnabled=true`, `targetMeleeHitChanceSwitchEnabled=true`, `nativeHitChanceApiPresenceProven=false`; `ordersSentAtInstall=0`.
+- Backup: `C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5K_if0082sd`; `noAutoRetry=true`, `noAutoRollback=true`.
+
+**Stage distinctions:** CODE PASS / OFFLINE CI PASS / DEPLOY WIN #178 PASS / LIVE TARGET-SPECIFIC CHOICE NOT YET PROVEN. Prior V5J real gameplay Khalid attacked with sword PASS (fist symptom fixed); do not repeat that test or rerun updater, rollback, or preflight.
+
+**Critical exact test loadout:** existing tactical save has `SW1H04` equipped weapon quickslot35 and `BOW05` quickslot36, with `BLUN04` and other melee alternatives only in the backpack. V5K `targetMeleeSwitch` examines **only occupied quick weapon slots 35–38**, excluding backpack 18–33. To exercise V5K, put one additional actor-legal melee weapon such as `BLUN04` into another **weapon quickslot**, retain `SW1H04` in slot35 as selected baseline; retain arrows/bow/other items safely elsewhere. Shield can remain. Have NPC Khalid see a nearby hostile with party AI+F guard on; do not manually attack/change slots during observation. This is one distinct target-choice gameplay check, not repeat of fist bug. V5K requires actual hit and immunity functions from installed EEex and a stable idle boundary, at least +15 percent-points advantage without loss of pips or current weapon immunity; absent API means leave weapon unchanged (no fabricated numbers). If no switch, obtain existing current `EEex.log` once; do not infer engine API from install proof.
+
 ## 06.12.2026 — BGXAI V5K #208 GUARDED SOURCE + CI PASS; USER GAME REMAINS WORKING V5J #177
 
 **Continuing from V5J LIVE sword PASS:** Khalid attacked with sword; fists regression closed for this scenario. No repeat of that battle, no new save preparation, no game rollback. Evaluated all prior BGXAI source-only V3/V4/V5 weapon priority, hit-chance V5H/V5I and active V5J single-owner combat code before implementation (GLOBAL PRIOR WORK GATE).
