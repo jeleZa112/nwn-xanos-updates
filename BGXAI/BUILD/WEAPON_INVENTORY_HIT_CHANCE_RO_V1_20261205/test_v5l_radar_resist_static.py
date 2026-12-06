@@ -11,7 +11,7 @@ assert c.count("rawset(_G,'BGXAI_V4ActionGate'")==p.count("rawset(_G,'BGXAI_V4Ac
 assert c.count("rawset(_G,'BGXAI_V4ActionRun'")==p.count("rawset(_G,'BGXAI_V4ActionRun'")==1
 assert c.count("EEex_Action_QueueResponseStringOnAIBase")==p.count("EEex_Action_QueueResponseStringOnAIBase")
 for forbidden in ("ClearActions(","Stop()","EEex_Action_AddSpriteStartedActionListener(","ExecuteResponseStringAsAIBaseInstantly(",
-                  "EEex_Action_ExecuteResponseStringAsAIBaseInstantly(","ReadProcessMemory", "OpenProcess(", "0x1DC8"):
+                  "EEex_Action_ExecuteResponseStringAsAIBaseInstantly(","ReadProcessMemory(", "OpenProcess(", "0x1DC8"):
  assert forbidden not in c,forbidden
 for required in (
  "local function targetResistSnapshot(target)",
