@@ -344,3 +344,63 @@ After receipt: verify ZIP CRC and SHA; inspect RESULTS, QA, logs, actual A/B/C W
 - Original/approved WAVs: protected and unchanged.
 
 **Resume status:** R30.14.4 = REAL_CUDA_R4_RUN_CONFIRMED + A_DURATION_FAIL + B_DURATION_PASS_BUT_OTHER_GATE_HOLD + C_DURATION_FAIL + SYNTH_LAUGH_EXPERIMENTAL_PENDING_QA + RUN_REPORT_ZIP_PENDING.
+
+
+---
+
+## 12. R30.14.5 — R4 report fully audited; no approved candidate (2026-12-06)
+
+### 12.1. Report integrity
+
+- Uploaded report: \`SEND_TO_CHATGPT_ELIOT_G01_ONE_VOICE_R4_20261206_132614_512012.zip\`.
+- ZIP SHA256 verified: \`aa18db51b7576e57b29a3b6fe4c9f84175cda869a889f22355239cc38fe3035b\` (matches prior console receipt).
+- ZIP CRC: PASS; 13 entries.
+- Real generated WAVs extracted and verified against \`GENERATION_RECEIPT.json\`:
+  - A speech SHA256 \`895dfd4acd533b4121009b36721d00803d055f22916ea5f0c2bf2eb5ce7f81fa\`, 5.44 s.
+  - B speech SHA256 \`da383205dc482723a1f523c134ac601ef99798970dff82da8d165b3eaa0cb5fa\`, 4.48 s.
+  - B + original chuckle SHA256 \`3345f3e6e97580c665e37663ad999b6f6fc5ae7ea50f8dbd54f33df2effbdfa9\`, 6.02 s.
+  - C speech SHA256 \`1e8191b0e5d5b8f219ed02d4203d2df922c5b7a0b5ba5f70f3add69778a0dc7a\`, 3.84 s.
+  - Synthetic laugh SHA256 \`6c059b1ff579dfa51e4f702c7c1c9c67b5a9822ab9e41a4346659135e7168de1\`, 13.12 s.
+- WAVs are 48 kHz mono PCM. Actual run used local VoxCPM2 CUDA; no game/movie write.
+
+### 12.2. Exact SAFE_HOLD causes
+
+- A: \`TIMING_OUTSIDE_4p20_5p06_SPEECH\`; 5.44 s, pitch end-minus-start +1.64 semitones, no F0 warning. Too long.
+- B: \`ENDING_F0_STILL_RISES\`; 4.48 s and timing gate PASS, but pitch end-minus-start +4.42 semitones, end P90 271 Hz, F0 warning true. This reproduces the unwanted bright/rising ending and correctly remains HOLD.
+- C: \`TIMING_OUTSIDE_4p20_5p06_SPEECH\`; 3.84 s, pitch end-minus-start -1.42 semitones, no F0 warning. Too short.
+- All speech ASR outputs have WER 0.1111, with one systematic ASR token difference: expected \`саревок\`, actual \`соревок\`. This may be ASR spelling normalization rather than a real spoken-word error; human Russian review is required. Word timing exists for all candidates.
+- All candidates used the same locked \`V4_3_1_RU_SPEECH_VOICE_REFERENCE.wav\`; no cross-generation speech splice occurred. Human approval remains false.
+- B + original chuckle total 6.02 s is within the 6.60 s cue limit, but inherits B's F0 HOLD; not an approved final take.
+
+### 12.3. Synthetic laugh result
+
+- Generated separate same-reference laugh, but duration is 13.12 s and \`duration_ok=false\`.
+- ASR status: \`INCONCLUSIVE_ASR_FAILED_2_\`.
+- Status remains \`SYNTHETIC_LAUGH_TEST_PENDING_HUMAN_NOT_APPROVED\`. It is not a validated nonverbal chuckle and must not replace original SAREVO40.
+- Do not rerun a full laugh synthesis blindly. First inspect the laugh WAV / generator settings and determine why it produced 13.12 s; next attempt should be a bounded short nonverbal chuckle with explicit duration stop, but only after prior-work review of the existing laugh generation path.
+
+### 12.4. Listening review package
+
+- Created Russian-only review bundle: \`ELIOT_G01_R4_RU_REVIEW_VERIFIED_20261206.zip\`.
+- Bundle SHA256: \`d2b68b51445b5d506bf4b052fdd6dcfd3aff2d6e1dff074f21be7cf1e3d068aa\`.
+- Contains A/B/C speech, B+original chuckle, synthetic laugh experiment, status, receipts, ASR JSONs, SHA manifest and RU-only HTML player.
+- This is a listening/review bundle, not an approval or deployment artifact.
+
+### 12.5. Next minimal action
+
+1. Present the Russian-only A/B/C and B+original-chuckle listening bundle; user reviews Russian audio only.
+2. B is the only timing-compliant speech candidate, but its rising ending is the critical unresolved defect. Do not select it automatically.
+3. Do not repeat A/B/C same seeds or full R4 route. Use the report's exact hold reasons to design one causal next test: retain same voice reference and one continuous utterance, control final phrase prosody without stitching different voices, and enforce the 4.20–5.06 s speech window.
+4. Keep synthetic laugh separate; do not merge it with speech until it passes duration and nonverbal QA.
+5. After user review, append the exact variant/SHA decision to the cinematic JSON registry as well as this state file; do not silently treat preference as final approval.
+
+### 12.6. State separation
+
+- CODE: R4 code/package unchanged.
+- TEST: real CUDA inference and report audited; all speech candidates SAFE_HOLD; laugh experimental and overlong.
+- DEPLOY: not done.
+- LIVE: no game/movie writes.
+- Human approval: none.
+- Original/approved WAVs: unchanged.
+
+**Resume status:** R30.14.5 = R4_REPORT_SHA_AND_CRC_PASS + A_TOO_LONG + B_F0_RISE_HOLD + C_TOO_SHORT + LAUGH_13_12S_UNVALIDATED + RU_REVIEW_BUNDLE_READY + NO_APPROVAL + NO_GAME_WRITE.
