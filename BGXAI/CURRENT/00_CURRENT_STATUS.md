@@ -1,4 +1,25 @@
-## 06.12.2026 — V5L RADAR SOURCE + GUARDED ONEFILE MODULE209 FULL CI PASS, DEPLOY PENDING
+## 06.12.2026 — USER INSTALLED V5L #179 SUCCESS; LIVE RESISTANCE TEST NEXT
+
+**Authoritative user Windows install receipt (user supplied 06.12.2026):**
+- `schema=BGXAI_V5L_RADAR_RESIST_LAST179_GUARDED_V1`
+- `status=V5L_RADAR_RESIST_INSTALLED_AWAITING_GAMEPLAY`; `installed=true`, `userApproved=true`, `gameModified=true`
+- WeiDU exact transition `178 -> 179`; V5K previous component preserved.
+- Previous Lua SHA256 `1a5ae780c0ed90abdbc8233778cc2aa18508ec2fb410d03633ecb4a4166eeaf4`; installed Lua SHA256 `3174b48289836973a2565df9072f5649d4eb0ca026280ca4756092fd7160e084` (matches pinned V5L source).
+- `BDDEFAI.BCS` unchanged SHA256 `6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`; existing owner reused, no new owner/listener, no action cancellation; stock FindTraps unchanged.
+- Fist recovery, idle unarmed melee rescue, V5K target melee path, V5L target resistance path all enabled; `ordersSentAtInstall=0`; `noAutoRetry=true`, `noAutoRollback=true`. Backup: `C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5L_p_urw8mt`.
+- `candidateImmunitySlotSemanticsVerified=false` and `nativeHitChanceApiPresenceProven=false` remain explicit; immunity/hit-chance API are not claimed verified. Resistance path is separate.
+- CI and manifest status remain PASS: [workflow 47618007893](https://github.com/jeleZa112/nwn-xanos-updates/actions/runs/47618007893); module209 in original onefile index.
+
+**Next single live test (do not repeat old bow→sword test):**
+1. Load the existing prepared tactical save. Khalid: `SW1H04` sword in quickslot35, `BOW03` in another weapon quickslot, and move `BLUN04` from backpack into quickslot37 or 38. Keep sword selected (slot35). V5L considers only already-equipped melee weapon quickslots35–38; a backpack-only mace cannot be evaluated.
+2. Enable BGXAI and Guard (F). Do not issue a manual attack or manual weapon-switch command.
+3. Use BG Radar Overlay to identify a visible hostile with **Slashing resistance >=100% and Crushing resistance <=50%**. This is the decisive threshold that permits V5L to prefer the blunt candidate even if Khalid has fewer proficiency pips in it. Let the enemy come within the existing close-range <=6-foot gate.
+4. Observe whether Khalid autonomously selects `BLUN04`. If no enemy with that exact resistance contrast is available, do not interpret no switch as a failure.
+5. Exit normally and send the observed weapon choice plus the relevant `EEex.log` lines. Diagnostic markers to look for: `TARGET_RESIST_ADVANTAGE_TARGET...`, `COMBAT_92_QUEUED_TARGET_MELEE...`, `HOLD_TARGET_RESIST_LIVE_ACTIVE_STATS_UNAVAILABLE`, or `HOLD_TARGET_RESIST_SNAPSHOT_DRIFT`.
+
+**Important scope:** V5L only scores currently equipped pure physical damage types 1–4 and currently equipped melee slots35–38. It does not yet scan/equip backpack alternatives, score mixed damage types6–8, weapon-specific enchantment immunity, elemental on-hit effects, APR or full DPR. User deployment PASS; live target-resistance selection still PENDING. Do not rerun module209, preflight, or rollback; next action is the single gameplay test above.
+
+
 
 **THE EXACT USER IDEA IS NOW IMPLEMENTED IN SOURCE AND GUARDED UPDATER.** Live enemy resistance data like BG2RadarOverlay is accessed natively through `targetObj:getActiveStats()` + `m_nResistPiercing/Crushing/Slashing/Missile`, with IESDP ITM v1 first extended-ability damage-type offset 0x1c. No external memory reader or overlay dependency. Original `tapahob/BG2RadarOverlay` MIT attribution maintained; its process offsets are NOT ported. Actor-first kit/class/usable weapon/proficiency + first ability role, then target-specific double-read current stats and bounded resistance delta; missing any proof returns no switch. V5I/V5J/V5K behavior preserved in same owner.
 
