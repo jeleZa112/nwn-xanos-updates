@@ -1,0 +1,36 @@
+name: BGXAI V5L Radar live enemy resistance source only
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5L_TARGET_RESIST_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5l_*.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5l_*.py'
+      - '.github/workflows/bgxai-v5l-radar-resistance-source-only.yml'
+  workflow_dispatch:
+jobs:
+  native-read-source-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua interpreters
+        run: sudo apt-get update -qq && sudo apt-get install -y lua5.3 lua5.4 luajit
+      - name: Exact parent and safety
+        run: python3 BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5l_radar_resist_static.py
+      - name: Native API + ITM reader mocks and existing owner regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          r=BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205
+          luac5.3 -p "$r/M_BGXAW_V5L_TARGET_RESIST_SOURCE_ONLY.lua"
+          luac5.4 -p "$r/M_BGXAW_V5L_TARGET_RESIST_SOURCE_ONLY.lua"
+          luajit -b "$r/M_BGXAW_V5L_TARGET_RESIST_SOURCE_ONLY.lua" /tmp/bgxai-v5l.luac
+          for lua in lua5.3 lua5.4 luajit; do
+            for test in test_v5l_radar_resist_mock.lua test_v5l_fist_compat_mock.lua test_v5l_hit_probe_compat_mock.lua test_v5l_target_melee_compat_mock.lua; do
+              echo "=== $lua $test ==="
+              "$lua" "$r/$test"
+            done
+          done
+      - name: Game not modified
+        run: echo "Source only. No Windows game files, memory scans or native install performed."
