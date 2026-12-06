@@ -69,5 +69,45 @@
     "original_audio_modified": false,
     "final_mix": false,
     "human_approved": false
+  },
+  "prior_work_gate": {
+    "date": "2026-12-06",
+    "findings": [
+      {
+        "item": "R4 laughter implementation",
+        "evidence": "R4 plan uses VoxCPM2 same-reference text '(A brief, low, raspy, nonverbal chuckle, without any spoken words.)[chuckle]'. README explicitly says the tag was not confirmed in this installed model. Selftest checked only that literal 'хе-хе' was absent; it did not verify tag support. Actual output was 13.12 s and ASR produced a prolonged HMMMM-like token.",
+        "decision": "NEGATIVE_CONTROL; do not repeat this exact VoxCPM2 [chuckle] route."
+      },
+      {
+        "item": "R4 candidate A direction",
+        "evidence": "R4 A prompt included the word 'quietly' in 'Speak steadily, quietly and naturally'.",
+        "decision": "Likely source of whisper-like delivery if the user's 'на букв А' refers to candidate A; remove 'quietly' and explicitly prohibit whispering in the next controlled prompt."
+      },
+      {
+        "item": "R4 candidate B conditioning",
+        "evidence": "Hi-Fi candidate B reused V4.3.1 Russian speech WAV as both reference and prompt; measured end-minus-start F0 was +4.42 semitones.",
+        "decision": "Do not use the V4.3.1 full-speech WAV as the only prosody prompt when trying to remove its own rising contour."
+      },
+      {
+        "item": "Prior G01 methods",
+        "evidence": "V4.3.1 used protected G04 V3_C Russian identity reference plus same-actor SAREVO10 acting prompt; user preferred V4.3.1 but reported sharp/rising emphasis. V4.4 used G04 as both identity and prompt and was too soft. V4.3.2 was later rejected as shout. R3 D was rejected because two voice identities were joined.",
+        "decision": "Reuse the protected G04 identity anchor, avoid exact V4.3.1/V4.4 repeats, and generate only full uninterrupted single-voice candidates."
+      },
+      {
+        "item": "Stress verification",
+        "evidence": "R4 target input already had 'погуби́л'. Project policy says Accentik is text-side only; TeraAnaly is a limited acoustic hypothesis and requires independent calibration. ASR/WER does not prove stress.",
+        "decision": "Add a separate spoken-stress diagnostic for the exact R5 WAV; never auto-pass stress from written accent marks or ASR."
+      }
+    ],
+    "proposed_r5": {
+      "candidates": 2,
+      "architecture": "one continuous full sentence per candidate; same protected G04 V3_C identity reference",
+      "candidate_A": "VoxCPM2 controllable, calm ominous narrator, slight rasp, natural speaking volume; explicitly NOT whispered and NOT shouted; no sharp word attacks or rising ending; omit the word 'quietly'.",
+      "candidate_B": "VoxCPM2 Hi-Fi using G04 identity reference plus same-actor SAREVO10 speech prompt at a lower CFG than V4.3.1; full sentence in one pass.",
+      "stress_gate": "Explicitly inspect spoken stress on 'погубил'; run existing TeraAnaly only if its already-installed runtime and weights are verified, otherwise HOLD. RUAccent/Accentik are expected-text hints only.",
+      "laugh": "Use immutable original SAREVO40 chuckle (1.46 s) unchanged; no synthetic laugh in R5. Research another laugh-generation route separately.",
+      "timing": "Russian speech 4.20–5.06 s; complete cue <=6.60 s.",
+      "safety": "No cross-generation splice, no original WAV overwrite, no final mix, no game write."
+    }
   }
 }
