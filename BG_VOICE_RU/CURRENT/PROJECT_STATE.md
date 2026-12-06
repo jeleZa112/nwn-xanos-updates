@@ -258,3 +258,38 @@ User needs to run this existing package once on Windows:
 - Human approval: none for R4.
 
 **Resume status:** `R30.14.3 = CINEMATIC_SODCIN01_G01_R4_PACKAGE_READY + WINDOWS_GPU_RUN_PENDING + NO_NEW_WAV + NO_FINAL_MIX + NO_GAME_WRITE`.
+
+
+---
+
+## 10. R30.14.2 — 48-ID EN SHA capture and leakage screen (2026-12-06)
+
+**Input evidence:** user-run read-only archive `SEND_TO_CHATGPT_ELIOT_48_SOURCE_QA_20261206_210829.zip`; archive SHA256 `aae822f14cf3429002301a8c9384bf2ae3be523dced9a843e63be172be38f711`. ZIP CRC PASS; all 7 entries listed in `SHA256_MANIFEST.json` independently match. The source R5 archive SHA matches `794fb3a281e27f2865c538ad12cd5b5a59fe9a26d21c3b56f2d256ee0015edfc`; benchmark roster ZIP matches `6c541ab4f27759258ba128fc9e2fd85df34c503b4d855478604a5c093425880a`.
+
+### 10.1 English reference WAV — captured, not retroactively pre-verified
+- 48/48 selected Sound IDs have a resolved EN WAV path, captured live SHA256, R5 byte-size match, and readable WAV header.
+- 48 unique paths and 48 unique audio SHA256; no exact audio duplicate in the 48-ID roster.
+- All 48 are mono, 16 kHz, 16-bit PCM in the reported headers.
+- **Important distinction:** R5 did not contain an expected per-cue English audio SHA. This run records a new current Windows SHA baseline and confirms path/size/header; it does not compare to an older expected EN WAV SHA. `registry_english_source_sha256_not_en_reference_sha256` is not an audio SHA and must never be substituted.
+
+### 10.2 Text/audio duplicate screen
+- Reported cross-split exact EN audio duplicates: 0.
+- Exact EN text pairs: 0; near EN text candidates: 0; exact RU registry-text pairs: 0.
+- These are exact/near lexical and exact-audio screens only; they do not prove semantic or scene independence. Russian registry text remains unverified as actually spoken for 48/48; SFT gold remains 0.
+
+### 10.3 Timecode/scene coverage — HOLD, with a console count correction
+- The two discovered copies of `V7_ORIGINAL_TIMECODES.csv` are byte-identical (493,726 bytes; SHA256 `fd4d6d22d86e061f9207d89d772a6e00f54e88674f7fc199d523e1516562aeda`; 2,113 rows). The two copies of `VOICE_OWNER_AUDIT_V2.csv` are byte-identical (5,473,555 bytes; SHA256 `87c95ac22a20ff4b7098dcf536b29147595b94b7f4e13bd2a5e9bc1bcaff32d2`; 16,035 rows).
+- V7 schema has `character, video, number, resource, english_start_s, english_end_s, ...`; no explicit scene ID. The audit file has `strref` and ownership fields, but no scene/time columns. Source discovery reports schema detection as not usable for a complete scene map; scene IDs found: 0.
+- **Correct coverage:** 34 total roster IDs have start/end timecodes, of which 3 are regression-only. Therefore only **31/40 development+holdout IDs** have start/end timecodes (development 13/16, speaker-seen 8/12, speaker-unseen 10/12); **9/40 remain unmapped**: `D1SARE01, IMOENJ50, OH102426, OH80894, OH81461, OH82465, OH88056, PPDRIM07, VICONIB3`. The console line `TIME_MAP_IDS: 34 / 40 non-regression target` overstates coverage; the JSON and row-level files support 31/40, not 34/40.
+- No scene IDs are present for any of the 40 development/holdout targets. Scene-level leakage is therefore **not cleared**.
+- One cross-split proximity flag: `IMOEN74` DEVELOPMENT → `IMOEN75` REGRESSION_ONLY, same `NPC_IMOEN_EN.mp4`, gap 0.45 s; intervals do not overlap. This is a candidate adjacency, not proof of same narrative scene. AERIE95/AERIE96 are also 0.45 s apart in the same video but both are DEVELOPMENT (within-split, not a holdout leak). Among the 31 time-mapped development/holdout IDs, no same-video development↔holdout overlap or <5 s adjacency was found; this cannot clear the 9 unmapped IDs or the absent scene map.
+
+### 10.4 Gate verdict and next minimal step
+- `EN_SHA_CAPTURED_48_OF_48` / `EN_SIZE_MATCH_48_OF_48` / `WAV_HEADER_READABLE_48_OF_48` / `48_UNIQUE_EN_SHA` / `LEXICAL_DUPLICATE_SCREEN_ZERO_FLAGS`.
+- `SCENE_LEAKAGE_HOLD` / `TIME_MAP_31_OF_40` / `SCENE_ID_0_OF_40` / `RU_SPOKEN_TEXT_VERIFIED_0_OF_48` / `SFT_GOLD_0` / `FIRST_PASS_ACCEPTANCE_NOT_MEASURED`.
+- **Benchmark remains PROVISIONAL and NOT FROZEN.** Do not start model A/B as if the holdout were fully independent; do not train; do not run TTS; do not regenerate or edit source WAVs.
+- Next safe step: targeted read-only discovery of existing scene/timecode metadata for the 9 unmapped development/holdout IDs and any explicit scene identifiers in the existing `03_TIMECODES_AND_REPORTS` source folder. Use only the 48-ID roster/40 non-regression targets; no 7,206/14,412 full scan. If no source exists, record `DATA_NOT_AVAILABLE` and keep scene gate HOLD. Correct the console summary to 31/40.
+
+**Safety receipt:** TTS=False; model loading=False; GPU=False; audio written=False; source modified=False; game accessed/modified=False; Russian WAV rehashed=False; full-corpus scan=False.
+
+**Resume status:** `R30.14.3 = EN_SHA_48_CAPTURED + EXACT_DUPLICATE_SCREEN_CLEAN + TIME_MAP_31_OF_40 + SCENE_ID_0_OF_40 + BENCHMARK_NOT_FROZEN + TARGETED_SCENE_METADATA_DISCOVERY_NEXT + NO_TTS + NO_TRAINING + NO_GAME_WRITE`.
