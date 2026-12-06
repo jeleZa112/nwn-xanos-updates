@@ -1,0 +1,73 @@
+{
+  "schema": "BGVOICE_CINEMATIC_REVIEW_EVENTS_APPEND_ONLY_V1",
+  "date": "2026-12-06",
+  "movie_id": "SODCIN01",
+  "cue_id": "SODCIN01_G01",
+  "source_registry_snapshot": "BGVOICE_CINEMATIC_DECISION_REGISTRY_V1_1_0_8.json",
+  "registry_update": "1.0.10",
+  "report": {
+    "filename": "SEND_TO_CHATGPT_ELIOT_G01_ONE_VOICE_R4_20261206_132614_512012.zip",
+    "sha256": "aa18db51b7576e57b29a3b6fe4c9f84175cda869a889f22355239cc38fe3035b",
+    "zip_crc": "PASS"
+  },
+  "historical_reconciliation": [
+    {
+      "candidate_id": "V4.3.2_TERMINAL_ENDING_CORRECTION",
+      "wav_sha256": "e618574a6cfe1df1bbb00eb9fadf954cde6869aae7b23868e8e51634bde814b0",
+      "duration_seconds": 6.5,
+      "later_user_decision": "REJECTED_AS_SHOUT",
+      "source": "BGVOICE_CINEMATIC_DECISION_REGISTRY_V1_RU_1_0_9.md + BG_VOICE_RU_PROJECT_STATE_UPDATED_G01_FULL_R4_20261206.md",
+      "note": "Initial consent to a narrow ending correction was not final approval."
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "R4_A",
+      "wav_sha256": "895dfd4acd533b4121009b36721d00803d055f22916ea5f0c2bf2eb5ce7f81fa",
+      "duration_seconds": 5.44,
+      "machine_status": "SAFE_HOLD_TIMING_OUTSIDE_4p20_5p06"
+    },
+    {
+      "candidate_id": "R4_B",
+      "wav_sha256": "da383205dc482723a1f523c134ac601ef99798970dff82da8d165b3eaa0cb5fa",
+      "duration_seconds": 4.48,
+      "f0_end_minus_start_semitones": 4.42,
+      "machine_status": "SAFE_HOLD_ENDING_F0_STILL_RISES"
+    },
+    {
+      "candidate_id": "R4_C",
+      "wav_sha256": "1e8191b0e5d5b8f219ed02d4203d2df922c5b7a0b5ba5f70f3add69778a0dc7a",
+      "duration_seconds": 3.84,
+      "machine_status": "SAFE_HOLD_TIMING_OUTSIDE_4p20_5p06"
+    },
+    {
+      "candidate_id": "R4_SYNTH_LAUGH",
+      "wav_sha256": "6c059b1ff579dfa51e4f702c7c1c9c67b5a9822ab9e41a4346659135e7168de1",
+      "duration_seconds": 13.12,
+      "asr_hypothesis": "HMMMMMMMM... 7.54–8.94 s",
+      "machine_status": "HOLD_LAUGH_CROP_CONTAINS_WORDS_AND_DURATION_FAIL",
+      "user_decision": "REJECTED_AS_GASPING_NOT_LAUGHING"
+    }
+  ],
+  "user_feedback": {
+    "laugh": "The synthetic laugh sounds like gasping/struggling, not laughter.",
+    "additional_artifact": "User described a hiss/whisper-like sound as 'шепение на букв А'; exact word/take position not unambiguously identified.",
+    "speech_stress": "User reports incorrect stress on 'погубил'.",
+    "speech_take_binding": "Not bound to R4 A/B/C exact SHA; do not infer which speech take or exact phoneme position."
+  },
+  "decisions": {
+    "repeat_r4_chuckle_text_tag_route": false,
+    "preserve_original_sarevo40_chuckle": true,
+    "original_sarevo40_chuckle_sha256": "fe4e376da3f7c8640991c0f8c7ca5faba68fd8c82dd47dab7c34e83fca501568",
+    "original_sarevo40_chuckle_duration_seconds": 1.46,
+    "note": "R4 target text already contained the acute stress mark 'погуби́л'; explicit text stress did not guarantee correct spoken stress.",
+    "next": "Prior-work gate on RUAccent/Shtorm phonetic evidence; then one consolidated R5 test, full uninterrupted single-voice speech, preserved V4.3.1 rasp, verified spoken stress, no hiss/whisper artifact, controlled ending cadence, 4.20–5.06 s. Keep laughter separate; explore a different method only if justified. No cross-generation splice, final mix, or game write."
+  },
+  "safeguards": {
+    "game_modified": false,
+    "movie_modified": false,
+    "original_audio_modified": false,
+    "final_mix": false,
+    "human_approved": false
+  }
+}
