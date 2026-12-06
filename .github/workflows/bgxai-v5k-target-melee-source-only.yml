@@ -6,6 +6,8 @@ on:
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5K_TARGET_MELEE_SOURCE_ONLY.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5k_*.lua'
       - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5k_*.py'
+      - 'BGXAI/UPDATER_V2/BGXAI_MODULE208_V5K_TARGET_MELEE_GUARDED.py'
+      - 'BGXAI/UPDATER_V2/test_module208_v5k_static.py'
       - '.github/workflows/bgxai-v5k-target-melee-source-only.yml'
   workflow_dispatch:
 jobs:
@@ -32,5 +34,11 @@ jobs:
               "$lua" "$r/$script"
             done
           done
+      - name: Module208 exact WeiDU parent and source asset no-game guards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile BGXAI/UPDATER_V2/BGXAI_MODULE208_V5K_TARGET_MELEE_GUARDED.py
+          python3 BGXAI/UPDATER_V2/test_module208_v5k_static.py
       - name: Source only — no game files
         run: echo "V5K source-only, target-aware melee code never run in Windows game by CI."
