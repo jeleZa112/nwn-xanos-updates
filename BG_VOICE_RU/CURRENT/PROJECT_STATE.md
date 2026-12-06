@@ -411,3 +411,36 @@ After receipt: verify ZIP CRC and SHA; inspect RESULTS, QA, logs, actual A/B/C W
 - Original/approved WAVs: unchanged.
 
 **Resume status:** R30.14.5 = R4_REPORT_SHA_AND_CRC_PASS + A_TOO_LONG + B_F0_RISE_HOLD + C_TOO_SHORT + LAUGH_13_12S_UNVALIDATED + RU_REVIEW_BUNDLE_READY + NO_APPROVAL + NO_GAME_WRITE.
+
+
+---
+
+## 13. R30.14.6 — GAME VOICE priority correction: no video dependency (2026-12-06)
+
+**User correction:** The active objective in this chat is the GAME VOICE / 7,206 Sound ID mass-synthesis system. Do not redirect the user into video/scene inspection as a prerequisite. The separate CINEMATIC / VIDEO queue remains separate and must not displace the mass-synthesis goal.
+
+### 13.1 What is already complete
+- The 48-ID read-only QA archive `SEND_TO_CHATGPT_ELIOT_48_SOURCE_QA_20261206_210829.zip` was received and verified: SHA256 `aae822f14cf3429002301a8c9384bf2ae3be523dced9a843e63be172be38f711`; ZIP CRC PASS; all seven manifest entries match.
+- English source WAV paths/SHA captured for 48/48; R5 byte sizes match 48/48; readable WAV headers 48/48; 48 unique audio SHA; exact audio duplicates 0. Important: these are live captured hashes, not comparisons to historical expected EN audio SHA, because R5 did not contain per-cue expected EN WAV SHA.
+- Exact/near English text duplicate screen and exact Russian registry text duplicate screen returned zero candidate pairs. This is not proof of semantic/scene independence.
+- 48-ID roster is available with 16 DEVELOPMENT, 12 provisional HOLDOUT_SPEAKER_SEEN, 12 provisional HOLDOUT_SPEAKER_UNSEEN and 8 REGRESSION_ONLY. It contains Russian text registry, English text registry, per-character EN reference paths and historical Stable/Per_line Russian WAV SHA.
+
+### 13.2 Correction to the previous next-step recommendation
+- `ELIOT_SCENE_METADATA_DISCOVERY_V1_20261206.zip` was prepared because the scene/timecode leakage gate remained unresolved. **It is not required for the next GAME VOICE development experiment. Do not ask the user to run it now; no video, MP4, scene or timecode review is a prerequisite to improving the TTS system.**
+- Scene/timecode mapping may later qualify the strength of an independent holdout claim, but it does not block a development-only batch comparison of already selected text/audio inputs. Keep the old scene gate recorded as HOLD; do not claim scene independence or benchmark freeze.
+- The separate cinematic R4/SODCIN01 queue and its Russian-only review bundle are unrelated to this mass GAME VOICE objective. Do not conflate their per-cue retakes with the 7,206-line generator project.
+
+### 13.3 Actual next work — system-level batch synthesis
+- Start a single multi-line, multi-character development batch using existing source records and existing local model installations; no new downloads, no training and no changes to source/approved WAVs.
+- Reuse the existing R30 model registry and exact API distinctions: VoxCPM2 Hi-Fi (EN reference + prompt WAV + transcript where the transcript contract is satisfied); VoxCPM2 Controllable (EN reference-only mode); Shtorm-VoxCPM2-RU as a model-specific phonetic route using its own `+` stress syntax. Never pass Shtorm `+` markers to base VoxCPM2; do not mislabel reference-only as true Hi-Fi.
+- Before constructing the runner, inspect/reuse the existing V6/V6.1/V71/R30 generator code and all receipts; do not create a parallel updater or repeat old one-ID A/B experiments. Use one shared text/lexicon preparation stage, with model-specific renderers and immutable input SHA.
+- Proposed early batch pool: DEVELOPMENT + speaker-seen validation items plus protected regression controls (including OH85857, OH80870, OH86185), approximately 30–40 lines after exact roster reconciliation. Keep the 12 speaker-unseen items locked for the final independent voice-generalization check; do not tune on them. The exact roster and control inclusion must be verified from the source CSV before code is authored.
+- Batch outputs go only to a new isolated candidate directory. Automatically check missing/extra words, duration, clipping/silence, abrupt endings, F0/prosody warnings and pronunciation-risk tokens. ASR/F0 metrics are triage only, not proof of correct stress, voice identity or acting. Prepare one compact Russian-only blind-review page for the most informative candidates.
+- Measure first-pass acceptance and defects by model, character, length and error class. Do not promote a model based on one cue. Do not train LoRA or modify weights until this batch demonstrates a repeatable system-level limit.
+
+### 13.4 Explicit current blockers and non-blockers
+- **Not a blocker:** video/scene metadata package; full 7,206/14,412 rescan; further EN WAV SHA capture; more generic preflight.
+- **Real blockers before Windows GPU batch:** exact existing model/runtime paths and revisions must be matched to the receipts; prompt-transcript contract must be satisfied for every Hi-Fi job or that job must use a correctly labelled alternative mode; all 30–40 job texts and model-specific stress markup must pass static validation; existing generator modules must be reused or adapted without changing protected files.
+- No verified universal TTS winner exists yet. No 85–90% first-pass acceptance has been measured. No new weights have been trained. No game deployment is authorized.
+
+**Resume status:** `R30.14.6 = GAME_VOICE_MASS_SYNTHESIS_PRIORITY_RESTORED + EN_REFERENCE_SHA_48_CAPTURED + VIDEO_SCENE_DISCOVERY_NONBLOCKING + DEVELOPMENT_BATCH_DESIGN_NEXT + 12_SPEAKER_UNSEEN_LOCKED + NO_NEW_TRAINING + NO_GAME_WRITE`.
