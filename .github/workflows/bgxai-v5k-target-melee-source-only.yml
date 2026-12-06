@@ -1,0 +1,36 @@
+name: BGXAI V5K target-aware melee source-only
+on:
+  push:
+    branches: [bg-eet-ai]
+    paths:
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/M_BGXAW_V5K_TARGET_MELEE_SOURCE_ONLY.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5k_*.lua'
+      - 'BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5k_*.py'
+      - '.github/workflows/bgxai-v5k-target-melee-source-only.yml'
+  workflow_dispatch:
+jobs:
+  pure-source-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua interpreters
+        run: sudo apt-get update -qq && sudo apt-get install -y lua5.3 lua5.4 luajit
+      - name: Exact parent and forbidden action guard
+        run: python3 BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205/test_v5k_exact_delta_static.py
+      - name: Actual Lua closures 3 runtimes
+        shell: bash
+        run: |
+          set -euo pipefail
+          r=BGXAI/BUILD/WEAPON_INVENTORY_HIT_CHANCE_RO_V1_20261205
+          luac5.3 -p "$r/M_BGXAW_V5K_TARGET_MELEE_SOURCE_ONLY.lua"
+          luac5.4 -p "$r/M_BGXAW_V5K_TARGET_MELEE_SOURCE_ONLY.lua"
+          luajit -b "$r/M_BGXAW_V5K_TARGET_MELEE_SOURCE_ONLY.lua" /tmp/bgxai_v5k.luac
+          for lua in lua5.3 lua5.4 luajit; do
+            for script in test_v5k_target_melee_mock.lua test_v5k_fist_compat_mock.lua test_v5k_hit_probe_compat_mock.lua; do
+              echo "=== $lua $script ==="
+              "$lua" "$r/$script"
+            done
+          done
+      - name: Source only — no game files
+        run: echo "V5K source-only, target-aware melee code never run in Windows game by CI."
