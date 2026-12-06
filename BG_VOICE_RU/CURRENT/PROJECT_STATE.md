@@ -293,3 +293,54 @@ User needs to run this existing package once on Windows:
 **Safety receipt:** TTS=False; model loading=False; GPU=False; audio written=False; source modified=False; game accessed/modified=False; Russian WAV rehashed=False; full-corpus scan=False.
 
 **Resume status:** `R30.14.3 = EN_SHA_48_CAPTURED + EXACT_DUPLICATE_SCREEN_CLEAN + TIME_MAP_31_OF_40 + SCENE_ID_0_OF_40 + BENCHMARK_NOT_FROZEN + TARGETED_SCENE_METADATA_DISCOVERY_NEXT + NO_TTS + NO_TRAINING + NO_GAME_WRITE`.
+
+
+---
+
+## 11. R30.14.4 — SODCIN01 G01 R4 real CUDA run; detailed report pending (2026-12-06)
+
+### 11.1. Runtime receipt from user console
+
+- R4 self-test PASS; source SHA256 gate PASS.
+- Same-voice, one-uncut-speech generation per candidate PASS.
+- Separate synthetic laughter experiment PASS as a generation step only.
+- Earlier preferred V4.3.1 F0 rise reproduced: 6.76 semitones (diagnostic observation; not a voice-quality verdict).
+- No game/movie writes PASS.
+- Real local VoxCPM2 model loaded once on CUDA device cuda:0, dtype bfloat16. Model snapshot: 32279effe8c19989596f05d353d1447f51d9e915.
+- User console report: SEND_TO_CHATGPT_ELIOT_G01_ONE_VOICE_R4_20261206_132614_512012.zip
+- Report SHA256: aa18db51b7576e57b29a3b6fe4c9f84175cda869a889f22355239cc38fe3035b.
+- The report ZIP itself has NOT yet been attached/inspected in this chat. Do not claim its contents were audited.
+
+### 11.2. Speech results (console summary only)
+
+- A: 5.44 s, WER 0.1111, SAFE_HOLD. Target duration is 4.20–5.06 s; A is over max.
+- B: 4.48 s, WER 0.1111, SAFE_HOLD. Duration is inside range, but status still HOLD.
+- C: 3.84 s, WER 0.1111, SAFE_HOLD. C is below min duration.
+- WER ceiling in plan is 0.25, so 0.1111 alone does not explain SAFE_HOLD. The runner also requires every critical token and a permitted SAREVOK name variant; it can additionally HOLD on ending F0 warning. Exact ASR tokens, candidate F0, detailed hold reasons and timing JSON are in the missing run report and must not be guessed.
+- B is currently the only duration-compliant speech candidate, but it is NOT cleared for human review until its lexical/ending gates are inspected in the actual report.
+
+### 11.3. Laughter
+
+- Same-reference synthetic laugh generation completed.
+- Console status: LAUGH_SAME_VOICE_GENERATED_EXPERIMENTAL_NOT_VALIDATED.
+- This is not proof that the output is a natural nonverbal chuckle. Must inspect actual laugh WAV and ASR laughter QA; human listening remains mandatory.
+- Original SAREVO40 chuckle remains immutable control.
+
+### 11.4. Next action — exact missing evidence
+
+User to attach the existing Windows report:
+SEND_TO_CHATGPT_ELIOT_G01_ONE_VOICE_R4_20261206_132614_512012.zip
+Expected location on user's PC: Downloads.
+
+After receipt: verify ZIP CRC and SHA; inspect RESULTS, QA, logs, actual A/B/C WAVs, exact ASR token lists, candidate F0 diagnostics, duration and laugh ASR. Then prepare the smallest targeted next run only for the failed gates. Do not repeat successful source checks or full R4 generation without evidence.
+
+### 11.5. State separation
+
+- CODE: R4 runner/package verified; package ZIP SHA256 6049756bcdb91068a7736aed6c8f9323dfaa21bb9f41d5004ed956fc1e2b1236.
+- TEST: static package checks PASS; real Windows CUDA inference occurred; speech/laugh output QA remains HOLD.
+- DEPLOY: not done.
+- LIVE: no game/movie write.
+- Human approval: none for R4 candidates.
+- Original/approved WAVs: protected and unchanged.
+
+**Resume status:** R30.14.4 = REAL_CUDA_R4_RUN_CONFIRMED + A_DURATION_FAIL + B_DURATION_PASS_BUT_OTHER_GATE_HOLD + C_DURATION_FAIL + SYNTH_LAUGH_EXPERIMENTAL_PENDING_QA + RUN_REPORT_ZIP_PENDING.
