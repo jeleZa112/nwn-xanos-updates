@@ -204,3 +204,57 @@ The prepared SODCIN01 G01 retake package is source-only. Do not claim Windows GP
 No repeated R30.13 EN-reference-only/style A/B. No full 14,412-WAV ASR. No model training on current pseudo-labels. No game write. No original WAV edits. No new parallel updater. Keep all new candidates isolated and SHA-bound.
 
 **Resume status:** `R30.14.2 = GITHUB_CANONICAL_CREATED + R30.14.1_RECONCILED + 48_ID_EN_SHA_AND_SCENE_LEAK_QA_PENDING + CINEMATIC_G01_SOURCE_ONLY + NO_SFT_GOLD + NO_TTS_TRAINING + NO_GAME_WRITE`.
+
+
+---
+
+## 10. R30.14.3 — SODCIN01 G01 ELIOT R4 prepared; runtime pending (2026-12-06)
+
+### 10.1. Prior-work reconciliation
+
+Latest user goal: continue Russian video-intro translation/voice work. Immediate active cue remains `SODCIN01_G01`, because its Russian voice is the current unresolved human review item. Other SODCIN01 cues retain their existing protections and text-approval HOLDs; do not regenerate protected takes.
+
+Recent human decisions:
+- V4.3.1 remains the best user-preferred G01 voice/rasp baseline, but its Russian prosody has unwanted sharp/high emphasis on some words.
+- V4.7 rejected by user ("хуже всех").
+- ELIOT Hybrid R1 A/B did not beat V4.3.1.
+- Prosody R2 A/B held for lexical/ASR mismatch.
+- R3 D rejected by user because two different voice identities were joined in one sentence.
+- A processed V4.3.1 smooth preview was supplied but is NOT user-approved.
+- Explicit requirement: no cross-generation speech joins; one narrator identity and one continuous speech take.
+
+### 10.2. R4 package — verified artifact, not generated audio
+
+Exact package present in current workspace:
+`ELIOT_BGVOICE_G01_ONE_VOICE_R4_WINDOWS_RUN_20261206.zip`
+
+- ZIP SHA256: `6049756bcdb91068a7736aed6c8f9323dfaa21bb9f41d5004ed956fc1e2b1236`.
+- ZIP CRC: PASS; 13 entries.
+- Python compile of `RUN_ELIOT_G01_R4.py`: PASS.
+- Code SHA256: `b975aa1a0ca0aea07ac4e7c25d4fa50bb650ec5a8849d00ef356cad9b5df4843`.
+- Plan SHA256: `6ecc101afa5da0d2445c09ac5c0ebac8340b163d4dcd75903de96abccf6440a5`.
+- Three full-sentence same-reference speech candidates: A controllable, B Hi-Fi, C reference-only. Same locked V4.3.1 voice reference; no foreign G04 voice prompt; no speech stitching.
+- Separate same-reference experimental chuckle generation. This is unproven: literal words / spoken "хе-хе" instead of nonverbal chuckle are failure; generated laugh never auto-approved. Original SAREVO40 chuckle remains immutable comparison control.
+- Candidate review only. No game/movie writes, no overwrites, no downloads, no model installs.
+- Package contains only locked input/reference WAVs and internal EN QA cue; **no generated output WAVs**. Thus Windows RTX 4060 runtime and all new audio remain PENDING.
+
+### 10.3. Next action
+
+User needs to run this existing package once on Windows:
+1. Extract to a new isolated folder.
+2. Run `START_HERE.cmd`.
+3. Send the generated `SEND_TO_CHATGPT_ELIOT_G01_ONE_VOICE_R4_*.zip` report from Downloads.
+4. Audit receipts and SHA for each output, Russian lexical content, word timing, speech duration <= 5.06 s, total <= 6.60 s, pitch diagnostics, voice continuity by listening, and whether synthetic laugh is truly nonverbal.
+5. Present Russian-only blind listening options. Never ask the user to review English audio.
+6. Preserve V4.3.1 and original chuckle. Do not claim R4 success until real GPU output and human review.
+
+### 10.4. Status separation
+
+- CODE: R4 package and runner prepared; compile PASS.
+- TEST: static ZIP/code checks PASS; dummy orchestration only per build audit, not acoustic proof.
+- DEPLOY: not done.
+- LIVE: no game or movie files changed.
+- TTS/GPU: not run in current environment.
+- Human approval: none for R4.
+
+**Resume status:** `R30.14.3 = CINEMATIC_SODCIN01_G01_R4_PACKAGE_READY + WINDOWS_GPU_RUN_PENDING + NO_NEW_WAV + NO_FINAL_MIX + NO_GAME_WRITE`.
