@@ -1,0 +1,206 @@
+# BG Voice RU — каноническое состояние проекта
+
+**CHECKPOINT: R30.14.2 — 2026-12-06 — GITHUB CANONICAL INITIALIZED.**  
+**Главный источник актуального состояния:** этот файл в GitHub, ветка `bg-voice-ru`.  
+**Предыдущая проверенная точка:** R30.14.1 от 06.12.2026.  
+**Текущий приоритет:** проверить английские source WAV SHA только для подготовленных 48 Sound ID и выполнить scene/text duplicate-leak QA. Benchmark пока PROVISIONAL; TTS training и game deployment не выполнены.
+
+---
+
+## 1. GitHub — единственный источник актуального состояния
+
+- Repository: `jeleZa112/nwn-xanos-updates`
+- Branch: `bg-voice-ru`
+- Canonical file: `BG_VOICE_RU/CURRENT/PROJECT_STATE.md`
+- Снимки в ChatGPT Project, старые ZIP/MD/JSON и пересказы чатов не обновляются автоматически. Они могут быть полезными доказательствами, но не заменяют более свежую версию этого файла.
+- Старый полный Project snapshot: `BG_VOICE_RU_PROJECT_STATE.md`, 3,843 строки, 433,390 байт, SHA256 `2531c78cff066d5b91b77293b02ece1e8d847c6999ca0e1521c1c66814946c29`. Он остаётся историческим подробным источником в Project, но не является канонической точкой восстановления.
+
+### При старте каждого нового чата
+
+1. Прочитать этот файл из GitHub branch `bg-voice-ru`; записать blob SHA и ссылку.
+2. Сверить его с более свежими первичными отчётами, архивами, JSON, SHA256 и решениями пользователя в текущем Project.
+3. Продолжить с первого незавершённого действия. Не повторять успешные проверки, генерации, ASR, экспорты или аудиты.
+4. Разделять CODE / TEST / DEPLOY / LIVE. Подготовленный код, selftest и ZIP не доказывают Windows runtime, GPU inference или установку в игру.
+5. При недоступной истории писать HISTORY_INCOMPLETE / DATA_NOT_AVAILABLE, а не NOT_IMPLEMENTED.
+
+### После каждого существенного результата
+
+1. Перед записью заново прочитать этот файл и использовать его текущий blob SHA.
+2. Объединить изменения с актуальным содержимым, сохранить чужие изменения, предыдущие решения, ошибки, отрицательные результаты и SHA.
+3. Обновить только этот канонический файл и создать commit в `bg-voice-ru`.
+4. Повторно прочитать файл и проверить публикацию. Сообщить ссылку на commit и полный SHA.
+5. При неудаче явно сообщить `CHECKPOINT_NOT_SAVED`; не выдавать подготовленный текст за сохранённый.
+
+### Неизменяемые правила
+
+Не менять оригинальные WAV, утверждённые озвучки, установленные игровые файлы, BGXAI, BG EET RU или игровые настройки без отдельного разрешения. Не устанавливать новые кандидаты автоматически. История старых состояний сохраняется коммитами этого файла.
+
+---
+
+## 2. Цель и границы проекта
+
+Создать качественную, узнаваемую русскую озвучку Baldur’s Gate EET/EE и видеозаставок: постоянная идентичность персонажей, контекстная актёрская подача, точный текст, проверенные ударения, естественный темп и сохранение смеха/дыхания/других звуковых событий.
+
+Разделять два независимых контура:
+- **GAME VOICE:** игровые Sound ID и библиотека 7,206 реплик.
+- **CINEMATIC / VIDEO:** отдельные ключи `movie_id + cue_id`; не объединять их с игровым Sound ID.
+
+Защита: оригинальное английское аудио, существующие Stable/Per_line WAV, принятые человеческие варианты, модели и игровые файлы неизменяемы без отдельного разрешения. Генерация — только отдельные кандидаты; установка — только после отдельного разрешения.
+
+---
+
+## 3. Обязательные политики
+
+### 3.1. MASS SYNTHESIS FIRST
+
+Пользовательское правило `BGVOICE_ELIOT_MASS_SYNTHESIS_FIRST_V1`: приоритет — массовое улучшение системы синтеза, а не бесконечная адресная правка тысяч реплик.
+
+Перед новым тестом/моделью/TTS:
+- PRIOR WORK + SUCCESS/FAIL REUSE;
+- сохранить лучший ранее подтверждённый baseline и отрицательные контроли;
+- применить общий метод к категории ошибок;
+- заморозить разнообразный benchmark 30–50 Sound ID с независимым holdout;
+- оценить реальные WAV слепым человеческим способом;
+- только после доказанного системного результата решать вопрос о редких индивидуальных исключениях.
+
+Не повторять тот же режим, текст, reference, prompt и seed после известного FAIL без нового причинного фактора. Относительное предпочтение A/B не является абсолютным одобрением и не становится автоматически SFT gold.
+
+Каноническая политика: `BG_VOICE_RU/POLICIES/BGVOICE_ELIOT_PROGRAM_SCALE_SYNTHESIS_POLICY_V1_RU.md`.  
+GitHub blob SHA проверенной копии: `005f91f62d3400caeb5d325dec89599e68d0fd2e`.  
+Исходный policy SHA256: `a18831807725f302e47ab9bf47f6361009e856c48b4bb27ab11d0187f7ec56f2`.  
+Machine gates SHA256: `d4d809efaee9b45b68f1cbbe9c6aa7dc9522cc7b7a1d527b953c2b8c72a94cb8`.
+
+### 3.2. PRIOR WORK GATE
+
+До новой реализации или теста обязательно проверить существующий код, обновляторы, отчёты, архивы, receipts и SHA. Зафиксировать: уже сделано → доказательство → что сработало/не сработало → минимальная новая дельта. Не строить параллельные системы и не просить повторно уже доступные данные.
+
+### 3.3. RU-only human review
+
+Пользователь оценивает только русский текст и русское аудио. Нельзя просить слушать, расшифровывать или оценивать английскую речь. Ассистент отвечает за проверку английского источника, смысла, говорящего, имён, перевода и соответствия сцене. Если источник не подтверждён — HISTORY_INCOMPLETE / ASR_HYPOTHESIS_ONLY.
+
+Review policy file SHA256: `443b62880ee7389db3d56c3a65a301eab7f68d9b39ad656adc9364c4c8985554`.
+
+### 3.4. Решения и реестр
+
+Кинематографический JSON — источник истины; Markdown — читаемая проекция. Решения append-only: новые события добавляются, старые не стираются. Защищённые WAV проверяются по точному SHA. `REWORK` относится к конкретному WAV/SHA, а не автоматически ко всему cue.
+
+---
+
+## 4. GAME VOICE — текущее состояние
+
+### 4.1. R30.7 / Evidence Hub R5
+
+Проверенная база:
+- 7,206 Sound ID соединены с точным RU text registry, двумя RU WAV SHA и ASR.
+- 14,412/14,412 Windows RU SHA сохранены в evidence.
+- 759 человеческих review решений сопоставлены: 707 exact selected WAV SHA, 40 без selected SHA, 10 other/special SHA, 2 cinematic records вне игрового реестра.
+- 707 selected/alternate pairs имеют provenance; 592 APPROVE exact-SHA, 115 KEEP_* defect, 10 clean multi-axis positive controls, 100 low-ASR concerns.
+- 759 относительных решений не являются 759 абсолютными gold labels. SFT gold пока 0.
+- Actor-group split: 415 train / 88 dev / 89 test — предварительно; сцены ещё не проверены.
+- Исследовательский, непроизводственный logistic relative-selection probe: 65.17% accuracy на 89 test pairs против 51.69% у always-STABLE baseline. Production ranker не сохранён.
+- WavLM/ECAPA калибровки не прошли; их предсказания не являются ground truth и не должны автоматически выбирать голос.
+- Никаких новых весов модели не обучено. Не запускать GPU training на псевдометках.
+
+### 4.2. R30.9–R30.13 — реальные аудиодоказательства и решения
+
+- R30.9: 14/14 русских WAV и 4/4 английских reference WAV физически SHA-проверены. AERIE09 имеет объективный boundary cue, но пользователь подтвердил естественный конец; не делать auto-fade/cut.
+- R30.10: шесть точечных человеческих проверок сохранены. ASR false alarms: AERIE05, AERIE07, OH81736, OH86174. AERIE08 имеет текст-аудио расхождение («Ах-х» vs слышимое «Хм»); не включать в SFT без согласования полного произнесённого текста. Не считать непроверенные ударения подтверждёнными.
+- R30.13: Windows archive с 6 новыми generated candidates и 9 blind WAV прошёл SHA 6/6; WAV физически проверены. OH86185: C = REFERENCE_ONLY, человеческая оценка 5/5 и absolute accepted; сохранить как защищённый кандидат/positive anchor, но не устанавливать в игру автоматически. OH85857: все варианты отклонены; пользователь слышит `дЕлами` даже при входном `дела́ми`. OH80870: все варианты отклонены; пользователь слышит `проигранна`; заметка о `Шаар` сохраняется без навязывания нового написания.
+- Тот же EN-reference-only / style-prompt A/B повторять нельзя: он не исправил русское ударение и не доказал пользу acting-style.
+- Нет обучения весов, нет установки в игру, оригинальные WAV не изменялись.
+
+### 4.3. R30.14.1 — benchmark roster
+
+Из существующего R5 master сформирован source-only пакет:
+- `ELIOT_BENCHMARK_48_SOURCE_ONLY_V1_20261206.zip`
+- SHA256: `6c541ab4f27759258ba128fc9e2fd85df34c503b4d855478604a5c093425880a`
+- 48 реальных Sound ID, 24 voice groups.
+- 16 development, 12 provisional holdout speaker-seen, 12 provisional holdout speaker-unseen, 8 protected regression-only.
+- 48/48 русских Stable + Per_line исторических SHA найдены в R5.
+- English reference SHA не подтверждены независимым источником; scene/text duplicate leakage ещё не проверен. Holdout пока provisional. Benchmark не заморожен и не PASS.
+
+**Следующее действие GAME VOICE:** проверить EN WAV SHA только для этих 48 ID, используя уже существующие файлы/отчёты; затем выполнить scene/text duplicate-leak QA. При отсутствии источника отметить DATA_NOT_AVAILABLE. Не повторять полный 7,206-ID / 14,412-WAV scan, старый ASR, R27–R30 tests, старые A/B или генерации.
+
+---
+
+## 5. ELIOT — архитектура и ограничения
+
+Существующие сильные части, которые следует переиспользовать:
+- VoxCPM2 Hi-Fi — основной baseline голоса актёра; true Hi-Fi требует точного EN actor WAV, prompt WAV и human-verified prompt transcript.
+- VoxCPM2 Controllable — выборочная актёрская подача; не превращать один хороший пример в универсальный preset.
+- Shtorm-VoxCPM2-RU — фонетический диагностический маршрут; положительные примеры сохранять как regression controls.
+- RUAccent + curated lexicon + SHA-bound human gate — текстовая/орфоэпическая подсказка, но не доказательство фактически произнесённого ударения.
+- Tempo Guard V2 / VAD / word timestamps — read-only сигнал о темпе и временных границах, не автоматическая оценка актёрской игры.
+- Faster-Whisper — проверка содержания и примерных временных меток, не подтверждение ударений или качества актёрской игры.
+- ECAPA/WavLM — не использовать для автоматического production score после провала калибровки.
+
+Аудит существующих наработок R1 от 04.12.2026: SHA256 `4b0cccfd2add1d41609f10c68add8a869c31d83846fb89a4defc8154547d7dc7`. Вывод: сильная оркестрация/QA и несколько полезных генераторных маршрутов, но подтверждённой универсальной обученной TTS-модели нет. R13 Qwen3 LoRA — технический/CPU selftest, не реальное обучение речи. SODCIN01 G01 V3.1 был реальным GPU экспериментом, но провалил timing gate; не считать готовой озвучкой.
+
+---
+
+## 6. CINEMATIC / VIDEO — отдельный контур
+
+### 6.1. Источники и правила
+
+- JSON registry: `BGVOICE_CINEMATIC_DECISION_REGISTRY_V1.json`, version 1.0.4, updated 2026-12-03; SHA256 `c6f9361a5b8b0572ef1b24e0c98f3630a17e4b86eda117ed57b9e137b837ef93`. JSON — source of truth; Markdown projection SHA256 `ab6d02e10b8c7e71fa4ed610571a43f729a0fe80ad85a0d98c8315974b6c2834`.
+- Movie state snapshot SHA256 `ff1dafcc7d6109acb0576cc76285242367086248a0db96bed0f8afc956f3ed45`; updated document's latest section is 2026-12-03.
+- Эталон качества snapshot SHA256 `5cc9e92f8140b9871da02183acba80f72ab9765d5f4cd08389e68a468b70f153`; это стандарт качества и исторический контекст, но не замена текущим LIVE receipts.
+- Original SODCIN01 OGG archived source SHA256 `544bbd8880e9fdd7065e72ec0922a902d8d72db561151bf8656250071f0e5aac`; archived source verified. Current live game WBM not verified.
+- 11 historical English ASR hypotheses are hypotheses only, none human-verified. Exact approved Russian subtitle text was not recovered; local Lua strrefs are candidates only. Final mix not approved; game install not allowed; final TTS not allowed.
+
+### 6.2. SODCIN01 cue protection
+
+- G02 narrator B pilot SHA `7c5b747e0ae3a2c778b5d6890d14a46bb493960d0e2398a2fc59170c9b4756ff`: approved as voice-reference pilot only, not final film approval; text remains HOLD.
+- G03 OLD_RU, G04 V3_C, G05 NEXT4_PHONETIC, G06 OLD_RU, G09 OLD_RU are protected user-selected takes; do not regenerate.
+- G08 voice accepted, but text not approved.
+- G10 REWORK_STRESS applies to a specific old candidate; do not generalize to the entire cue.
+- G01 has a tentative user preference; ACCENT_A ACTING rework package is source-only and awaits Windows GPU run. Package SHA256 `18e3818a381cd428690a8cb72605f5c09d08822b7d91a30b6ec23ec8b262e39a`. No actual generation or human approval from this package yet.
+- G07/G11 variant-level preference events do not establish an exact approved take/SHA; do not infer one.
+- Registry next safe action: run only the prepared G01 retake using existing QWEN5_RUNTIME, then audit actual WAV SHA, ASR/word timing, spoken stress and Russian human listening. No game write, final mix or automatic approval.
+- RU-only review: user sees Russian text/audio only; assistant owns all English source and transcript QA.
+
+---
+
+## 7. Protected decisions and known negative results
+
+- Preserve the 759 relative review decisions and their event history. Do not convert APPROVE into absolute gold.
+- Preserve positive anchors: OH86185 accepted new candidate; OH94242-B strong controllable example; OH80325, OH86187, OH81736-A, OH89882-A, OH86174-A positive examples; OH80338-A near-ready but acting lower.
+- OH85857 Shtorm C remains a useful phonetic positive control for `дела́ми`; a different EN-reference-only route failed. Do not erase either result.
+- OH80870 Shtorm C remains a positive diagnostic control; later VoxCPM2 candidates were rejected. Keep the distinction.
+- IMOEN75 is a protected approved voice reference; do not replace.
+- KHALD11: user preferred old Stable; Hi-Fi is not a universal winner.
+- Sarevok: Per_line selected for D1SARE01, D1SARE02, SAREVO09; SAREVO09 adult reference, D1SARE01 supplemental. D1SARE02 word «одного» requires checking without changing voice identity.
+- AERIE09: objective endpoint cue remains in metrics, but user heard a natural complete ending; no automatic edit.
+- Keep ASR false alarms and text/audio mismatch records; do not silently normalize them.
+- No new TTS model weights, no SFT gold, no game deployment.
+
+---
+
+## 8. Source snapshots and provenance
+
+These are historical/supporting Project files, not live mirrors. Compare their content only when relevant; this canonical file remains the current status source.
+
+| File | SHA256 | Role |
+|---|---|---|
+| `BG_VOICE_RU_PROJECT_STATE.md` | `2531c78cff066d5b91b77293b02ece1e8d847c6999ca0e1521c1c66814946c29` | Full 3,843-line R30.14.1 source snapshot |
+| `VIDEO_PROJECT_STATE_CURRENT_UPDATED_2026-12-03.md` | `ff1dafcc7d6109acb0576cc76285242367086248a0db96bed0f8afc956f3ed45` | Cinematic/video history |
+| `BGVOICE_USER_REVIEW_POLICY_20261202.md` | `443b62880ee7389db3d56c3a65a301eab7f68d9b39ad656adc9364c4c8985554` | RU-only user review rule |
+| `BGVOICE_CINEMATIC_DECISION_REGISTRY_V1.json` | `c6f9361a5b8b0572ef1b24e0c98f3630a17e4b86eda117ed57b9e137b837ef93` | Cinematic append-only decision source |
+| `BGVOICE_CINEMATIC_DECISION_REGISTRY_V1_RU.md` | `ab6d02e10b8c7e71fa4ed610571a43f729a0fe80ad85a0d98c8315974b6c2834` | Human-readable registry projection |
+| `ELIOT_EXISTING_WORK_AUDIT_R1_20261204.md` | `4b0cccfd2add1d41609f10c68add8a869c31d83846fb89a4defc8154547d7dc7` | Existing-work audit; superseded where newer R30 evidence exists |
+| `ЭЛИОТ_ЭТАЛОН_BG_VOICE_RU.md` | `5cc9e92f8140b9871da02183acba80f72ab9765d5f4cd08389e68a468b70f153` | Quality standard / historical decisions |
+
+---
+
+## 9. Current resume actions
+
+### Main game voice — first action
+Verify English-reference WAV SHA for only the 48 Sound IDs in `ELIOT_BENCHMARK_48_SOURCE_ONLY_V1_20261206.zip`, then scene/text duplicate-leak QA. Reuse existing Windows files and receipts. If unavailable, mark DATA_NOT_AVAILABLE. Do not rebuild the 48-ID roster or rescan the full 7,206-ID corpus.
+
+### Cinematic — separate queue
+The prepared SODCIN01 G01 retake package is source-only. Do not claim Windows GPU generation, approval, final mix or installation. If the user asks to continue this queue, use the existing package and QWEN5_RUNTIME; do not regenerate protected cues or expose English audio to the user.
+
+### Global no-repeat / no-write rules
+No repeated R30.13 EN-reference-only/style A/B. No full 14,412-WAV ASR. No model training on current pseudo-labels. No game write. No original WAV edits. No new parallel updater. Keep all new candidates isolated and SHA-bound.
+
+**Resume status:** `R30.14.2 = GITHUB_CANONICAL_CREATED + R30.14.1_RECONCILED + 48_ID_EN_SHA_AND_SCENE_LEAK_QA_PENDING + CINEMATIC_G01_SOURCE_ONLY + NO_SFT_GOLD + NO_TTS_TRAINING + NO_GAME_WRITE`.
