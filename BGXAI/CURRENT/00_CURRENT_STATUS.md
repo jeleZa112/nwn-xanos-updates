@@ -1,3 +1,11 @@
+## 06.12.2026 — V5J #177 LIVE SWORD ATTACK CONFIRMED BY USER
+
+**User gameplay report:** after installing guarded V5J #177 and loading prepared tactical save, Khalid **attacked with a sword** rather than fists. This is direct positive evidence that the V5J fist-to-weapon recovery path achieves the observable goal in this encounter (LIVE PASS for symptom "fists despite available sword"). Distinguish observed behavior from internal native mechanism: the report alone does not prove the exact native92/385 action fired, or that the sword was automatically equipped from the backpack versus selected from an existing weapon quickslot.
+
+**No extra test/report required** to accept this gameplay result. Do not claim universal actor/target ranking, enemy-specific hit-chance calculations, or live backpack combat equip complete. Keep V5J #177 as installed, retain existing onefile updater and working save, no rollback/reinstallation.
+
+**Next development objective:** with a proven wielded weapon baseline, reuse existing inventory/ITM and actor-first ranking and then target-specific hit-chance/weapon effectiveness where supported; verify primary EEex API presence from actual compatible version, and preserve safe Player1/FindTraps/queue gates. Prior Work Gate: do not repeat the fixed fist test or build another diagnostic-only module by default.
+
 ## 05.12.2026 — USER V5J #177 INSTALLED; LIVE FIST-RECOVERY TEST PENDING
 
 **Authoritative user module207 install receipt:** `schema=BGXAI_V5J_FIST_RECOVERY_LAST177_GUARDED_V1`, `status=V5J_FIST_RECOVERY_INSTALLED_AWAITING_GAMEPLAY`, `installed=true`, `userApproved=true`, `gameModified=true`, `baseWeiDUCount=176`, `newWeiDUComponent=177`, `previousComponentPreserved=true`. Previous Lua SHA256 `2408edfb14b5a79f1b13080b06be85b832c64d8c796b3eb93a60c6f6477879a4` → installed Lua SHA256 `86a31b71da06de3fd32a9b40acd2412d7c1ef8f6b20dbfd2b691046db417adac`. `classBcsSha256Unchanged=6e24e4ef8bcd2bd5c9ae460ddb9440e58dba2fdfc2d99199ccb90e6cdd9b4a00`. `existingOwnerReused=true`, `newOwnerAdded=false`, `newListenerAdded=false`, `noActionCancellation=true`, `stockFindTrapsScriptUnchanged=true`, `fistRecoveryEnabled=true`, `unarmedIdleMeleeRescueEnabled=true`. No gameplay orders at install. User backup `C:\Users\Drevo\Documents\BGXAI_BACKUPS\PRE_BGXV5J_p4_2llwv`. Automatic retry/rollback disabled.
