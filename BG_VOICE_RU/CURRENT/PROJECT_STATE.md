@@ -490,3 +490,38 @@ Run PRIOR WORK GATE over existing RUAccent/Shtorm/phonetic evidence before anoth
 - CODE/TEST only; no new TTS run in this checkpoint. DEPLOY not done. LIVE unchanged. No game/movie writes, no original WAV changes, no final mix, no human approval.
 
 **Resume status:** `R30.14.6 = R4_LAUGH_REJECTED + R4_SPEECH_PHONETIC_REWORK + V4.3.2_REJECTION_RECONCILED + ORIGINAL_SAREVO40_CHUCKLE_PROTECTED + R5_PRIOR_WORK_GATE_PENDING + JSON_MIRROR_SYNC_PENDING + NO_GAME_WRITE`.
+
+
+---
+
+## 14. R30.14.7 — R4 causal prior-work gate completed; R5 design bounded (2026-12-06)
+
+### 14.1. Exact causes found in existing R4 code
+
+- Synthetic laugh route was VoxCPM2 text: `(A brief, low, raspy, nonverbal chuckle, without any spoken words.)[chuckle]`. The R4 README itself states that this tag was not confirmed in the installed model. Selftest checked that literal `хе-хе` was absent; it did not prove that the model supports `[chuckle]`. Actual output was 13.12 s, ASR found a prolonged HMMMM-like token, and the user heard gasping rather than laughter. This exact route is a confirmed negative control; do not repeat.
+- R4 candidate A's acting direction explicitly included `Speak steadily, quietly and naturally`. If the user's phrase «шепение на букв А» refers to candidate A, this is a plausible cause of whisper-like delivery. Remove `quietly` and explicitly prohibit whispering; keep natural speaking volume.
+- R4 candidate B reused the V4.3.1 Russian speech WAV as both reference and Hi-Fi prompt. That WAV already contains the unwanted rising prosody; B ended at +4.42 semitones. Do not use it as the only prosody prompt when trying to remove its own cadence.
+- R4 target text already contained `погуби́л`; the user's spoken-stress correction is not solved by adding the same written accent mark again.
+
+### 14.2. Existing methods reconciled — no repeats
+
+- V4.3.1: protected G04 V3_C identity reference + same-actor SAREVO10 acting prompt; user preferred its voice/rasp, but reported bright/sharp emphasis and a rising contour.
+- V4.4: G04 identity and prompt from the same calm narrator take; user considered it too soft.
+- V4.3.2: isolated ending correction later rejected as shout.
+- V4.7: rejected by user as worst.
+- R3 D: rejected because it joined different voice identities. No speech stitching ever again.
+- Original SAREVO40 nonverbal chuckle remains protected and usable; do not replace it with R4 synthetic laugh.
+
+### 14.3. Bounded R5 design — not yet generated
+
+If proceeding with another G01 voice pass, make one consolidated Windows run with two complete, uninterrupted speech candidates:
+- A: protected G04 V3_C identity reference; controllable restrained/ominous delivery, accepted slight rasp, natural speaking volume; no whisper, no shout, no sharp word attacks, no rising ending. Do not use the R4 word `quietly`.
+- B: same protected G04 identity reference plus same-actor SAREVO10 prompt, lower CFG than V4.3.1; full utterance in one pass.
+- Reuse original SAREVO40 chuckle unchanged (1.46 s); no synthetic laugh generation in R5.
+- Speech target 4.20–5.06 s; full cue <=6.60 s; ASR for lexical/timing only.
+- Spoken stress on `погубил` gets a separate diagnostic. TeraAnaly may be run only if the existing local runtime/weights are verified; it remains a hypothesis until calibrated. RUAccent/Accentik and ASR are not acoustic stress proof.
+- No cross-generation joins, no game/movie writes, no original WAV changes, no final mix, no automatic approval.
+
+**One unresolved wording detail:** the user's phrase «шепение на букв А» is preserved exactly. The R5 design treats it as a possible whisper defect in candidate A, but does not claim that interpretation is certain.
+
+**Resume status:** `R30.14.7 = R4_LAUGH_ROUTE_NEGATIVE_CONTROL + R4_A_QUIETLY_PROMPT_IDENTIFIED + R4_B_INHERITED_RISING_PROSODY + SPOKEN_STRESS_GATE_REQUIRED + R5_TWO_CANDIDATE_DESIGN_READY_NOT_GENERATED + ORIGINAL_SAREVO40_PROTECTED`.
