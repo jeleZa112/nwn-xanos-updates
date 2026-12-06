@@ -12,7 +12,7 @@ edits=[
 ("  c=launcher;mode='FAR_LAUNCHER'\n end\n if not c then return nil end","  c=launcher;mode='FAR_LAUNCHER'\n elseif close and not ranged and int(sel,35,38) then\n  -- Target-aware path cannot override an existing ranged->melee rescue.\n  -- Requires observed item-specific native odds and immunity for both slots.\n  local better=targetMeleeSwitch(actor,targetObj,target,a,sel,phase)\n  if better then c=better;mode='TARGET_MELEE' end\n end\n if not c then return nil end")
 ]
 # The string above intentionally contains a Lua newline marker; assert exact source.
-edits[1]=(edits[1][0].replace("\\\\n","\\n"),edits[1][1])
+edits[1]=(edits[1][0].replace("\\n","\n"),edits[1][1])
 for before,after in edits:
  assert p.count(before)==1,(before[:80],p.count(before))
  p=p.replace(before,after,1)
